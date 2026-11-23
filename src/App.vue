@@ -41,6 +41,7 @@ import FilterChip from './components/FilterChip.vue'
 import PlanDetail from './components/PlanDetail.vue'
 import PlanOverview from './components/PlanOverview.vue'
 import TrendPanel from './components/TrendPanel.vue'
+import AdPerformanceBoard from './components/AdPerformanceBoard.vue'
 
 const ImportDialog = defineAsyncComponent(() => import('./components/ImportDialog.vue'))
 
@@ -211,6 +212,14 @@ const weeks = ref([]) // [{ id, filename, startDate, endDate, rowCount, imported
 const currentWeekId = ref('') // 始终是最新一周（weeks[0]）
 const currentWeek = ref(null) // { columns, rows: [{ asin, values }] }
 const currentWeekMeta = computed(() => weeks.value.find((w) => w.id === currentWeekId.value) || null)
+const listingAdRange = computed(() => {
+  const files = currentWeek.value?.listingFiles || []
+  for (const name of files) {
+    const m = String(name || '').match(/(\d{4}-\d{2}-\d{2})_(\d{4}-\d{2}-\d{2})/)
+    if (m) return `${m[1].slice(5).replace('-', '/')}–${m[2].slice(5).replace('-', '/')}`
+  }
+  return ''
+})
 const restockConfig = ref({}) // { coverMonths, shipMonths, eventWeeks, ... }，见 src/data/restockConfig.js
 const restockBasis = ref({}) // 'shopId::ASIN' → 月销量和提示（中间件按全部周快照算好）
 
@@ -2100,7 +2109,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="app" :class="{ 'compact-13': compact13Mode }">
     <div v-if="toast.show" class="toast" :class="`toast-${toast.type}`">
-      <span class="loading-dot toast-icon">✓</span>
+      <span class="toast-icon" aria-hidden="true">{{ toast.type === 'success' ? '✓' : '!' }}</span>
       <span>{{ toast.text }}</span>
     </div>
     <header class="topbar">
@@ -2464,11 +2473,16 @@ onBeforeUnmount(() => {
                   </button>
                 </div>
 
-                <TrendPanel
-                  v-if="rowDetailTab(item.row) === 'trend'"
-                  :series="rowTrendSeries(item.row)"
-                  :loading="trendLoading"
-                />
+                <div v-if="rowDetailTab(item.row) === 'trend'" class="trend-tab-pane">
+                  <AdPerformanceBoard
+                    :product="rowProduct(item.row)"
+                    :date-range="listingAdRange"
+                  />
+                  <TrendPanel
+                    :series="rowTrendSeries(item.row)"
+                    :loading="trendLoading"
+                  />
+                </div>
 
                 <PlanDetail
                   v-else-if="rowDetailTab(item.row) === 'plan'"

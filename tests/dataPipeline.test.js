@@ -383,4 +383,44 @@ describe('dataPipeline: listing row mapping', () => {
     expect(mapped.packageSize).toBe('22×11×5')
     expect(mapped.packageType).toBe('塑封')
   })
+
+  it('maps and normalizes all 10 ad performance metrics from listing CSV', () => {
+    const cols = [
+      'ASIN',
+      '广告曝光',
+      '广告点击',
+      '广告点击率(%)',
+      '广告花费',
+      '广告CPC',
+      '广告订单',
+      '广告销售额',
+      '广告转化率(%)',
+      'ACOS(%)',
+      'ACoAS(%)',
+    ]
+    const idx = Object.fromEntries(cols.map((c, i) => [c, i]))
+    const row = ['B0AD1', '80,054', '525', '0.6558%', '$220.26', '0.42', '46', '684.51', '8.7619', '32.1778', '8.7987']
+    const mapped = buildListingRowRecord(row, idx)
+    expect(mapped.adImpressions).toBe(80054)
+    expect(mapped.adClicks).toBe(525)
+    expect(mapped.adCtr).toBe(0.6558)
+    expect(mapped.adSpend).toBe(220.26)
+    expect(mapped.adCpc).toBe(0.42)
+    expect(mapped.adOrders).toBe(46)
+    expect(mapped.adSales).toBe(684.51)
+    expect(mapped.adCvr).toBe(8.7619)
+    expect(mapped.adAcos).toBe(32.1778)
+    expect(mapped.adAcoas).toBe(8.7987)
+
+    const normalized = normalizeInventoryProduct({
+      adImpressions: '1,200',
+      adCtr: '1.25%',
+      adSpend: '$12.50',
+      adAcos: '',
+    })
+    expect(normalized.adImpressions).toBe(1200)
+    expect(normalized.adCtr).toBe(1.25)
+    expect(normalized.adSpend).toBe(12.5)
+    expect(normalized.adAcos).toBe('')
+  })
 })

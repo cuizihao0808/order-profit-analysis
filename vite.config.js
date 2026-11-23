@@ -19,6 +19,7 @@ import { resolve, dirname } from 'node:path'
 import { createRequire } from 'node:module'
 import { pathToFileURL } from 'node:url'
 import {
+  AD_PERF_FIELDS,
   buildListingRowRecord,
   choosePreferredFile,
   isListingStockFile,
@@ -1080,6 +1081,7 @@ function importWeekBundle(bundle) {
       monthOrders: product.monthOrders,
       dailySales: product.dailySales,
       vineGiftSales: product.vineGiftSales,
+      ...Object.fromEntries(AD_PERF_FIELDS.map((k) => [k, product[k]])),
       sellable: product.sellable,
       inbound: product.inbound,
       unsellable: product.unsellable,
@@ -1116,6 +1118,7 @@ function importWeekBundle(bundle) {
     product.monthOrders = listingRow.monthOrders
     product.dailySales = listingRow.dailySales
     product.vineGiftSales = listingRow.vineGiftSales
+    for (const k of AD_PERF_FIELDS) product[k] = listingRow[k] ?? ''
     product.sellable = listingRow.sellable
     product.inbound = listingRow.inbound
     product.unsellable = listingRow.unsellable
@@ -1148,6 +1151,7 @@ function importWeekBundle(bundle) {
       monthOrders: product.monthOrders,
       dailySales: product.dailySales,
       vineGiftSales: product.vineGiftSales,
+      ...Object.fromEntries(AD_PERF_FIELDS.map((k) => [k, product[k]])),
       sellable: product.sellable,
       inbound: product.inbound,
       unsellable: product.unsellable,
@@ -1277,6 +1281,7 @@ function importWeekBundle(bundle) {
           monthOrders: '',
           dailySales: '',
           vineGiftSales: '',
+          ...Object.fromEntries(AD_PERF_FIELDS.map((k) => [k, ''])),
           packageSize: '',
           packageType: '',
           packageCost1: '',
@@ -1453,6 +1458,7 @@ function importWeekBundle(bundle) {
           monthOrders: listingRow?.monthOrders ?? '',
           dailySales: listingRow?.dailySales ?? '',
           vineGiftSales: listingRow?.vineGiftSales ?? '',
+          ...Object.fromEntries(AD_PERF_FIELDS.map((k) => [k, listingRow?.[k] ?? ''])),
           packageSize: listingRow?.packageSize ?? '',
           packageType: listingRow?.packageType ?? '',
           packageCost1: listingRow?.packageCost1 ?? '',
@@ -1671,6 +1677,7 @@ function apiPlugin() {
               monthOrders: body.monthOrders ?? '',
               dailySales: body.dailySales ?? '',
               vineGiftSales: body.vineGiftSales ?? '',
+              ...Object.fromEntries(AD_PERF_FIELDS.map((k) => [k, body[k] ?? ''])),
               packageSize: body.packageSize ?? '',
               packageType: body.packageType ?? '',
               packageCost1: body.packageCost1 ?? '',
@@ -2013,6 +2020,7 @@ function apiPlugin() {
                 monthOrders: product.monthOrders,
                 dailySales: product.dailySales,
                 vineGiftSales: product.vineGiftSales,
+                ...Object.fromEntries(AD_PERF_FIELDS.map((k) => [k, product[k]])),
                 sellable: product.sellable,
                 inbound: product.inbound,
                 unsellable: product.unsellable,
@@ -2049,6 +2057,7 @@ function apiPlugin() {
               product.monthOrders = listingRow.monthOrders
               product.dailySales = listingRow.dailySales
               product.vineGiftSales = listingRow.vineGiftSales
+              for (const k of AD_PERF_FIELDS) product[k] = listingRow[k] ?? ''
               product.sellable = listingRow.sellable
               product.inbound = listingRow.inbound
               product.unsellable = listingRow.unsellable
@@ -2083,6 +2092,7 @@ function apiPlugin() {
                 monthOrders: product.monthOrders,
                 dailySales: product.dailySales,
                 vineGiftSales: product.vineGiftSales,
+                ...Object.fromEntries(AD_PERF_FIELDS.map((k) => [k, product[k]])),
                 sellable: product.sellable,
                 inbound: product.inbound,
                 unsellable: product.unsellable,
@@ -2185,6 +2195,7 @@ function apiPlugin() {
                 monthOrders: listingRow.monthOrders,
                 dailySales: listingRow.dailySales,
                 vineGiftSales: listingRow.vineGiftSales,
+                ...Object.fromEntries(AD_PERF_FIELDS.map((k) => [k, listingRow[k] ?? ''])),
                 packageSize: listingRow.packageSize,
                 packageType: listingRow.packageType,
                 packageCost1: listingRow.packageCost1,

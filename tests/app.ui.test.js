@@ -116,6 +116,11 @@ describe('ASIN 工作台', () => {
 
     await tabs()[1].trigger('click')
     await settle()
+    expect(wrapper.find('.ad-board').text()).toContain('广告表现看板')
+    expect(wrapper.find('.ad-board').text()).toContain('09/11–10/10')
+    expect(wrapper.findAll('.ad-board .ad-card')).toHaveLength(10)
+    expect(wrapper.find('.ad-board').text()).toContain('80,054')
+    expect(wrapper.find('.ad-board').text()).toContain('32.18%')
     expect(wrapper.find('.trend-panel').text()).toContain('+100.0%')
     expect(wrapper.find('.trend-notes').text()).toContain('2周10整箱')
 

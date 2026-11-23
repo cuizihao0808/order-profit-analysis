@@ -292,13 +292,20 @@ function batchStatusText(b) {
   gap: 10px;
 }
 .po-kpi {
-  background: var(--accent-soft-2);
-  border-radius: 8px;
-  padding: 8px 10px;
+  background: #f8fafc;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  padding: 10px 12px;
   min-width: 0;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+.po-kpi:hover {
+  border-color: #cbd5e1;
+  background: #ffffff;
 }
 .po-kpi-warn {
-  background: #fdf3f2;
+  background: var(--red-soft);
+  border-color: #fecaca;
 }
 .po-kpi-label {
   color: var(--muted);
@@ -349,23 +356,26 @@ function batchStatusText(b) {
   padding-bottom: 4px;
 }
 .po-batch {
-  flex: 0 0 132px;
+  flex: 0 0 138px;
   text-align: left;
   font: inherit;
   color: var(--text);
   border: 1px solid var(--line);
   border-radius: 10px;
-  padding: 8px 10px;
-  background: #fff;
+  padding: 9px 11px;
+  background: #ffffff;
   cursor: pointer;
-  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, transform 0.15s ease;
 }
-.po-batch:hover {
-  border-color: #888;
+.po-batch:hover:not(:disabled) {
+  border-color: #94a3b8;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
 }
 .po-batch.active {
-  border-color: #111;
-  box-shadow: inset 0 0 0 1px #111;
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent), 0 4px 12px rgba(15, 23, 42, 0.08);
 }
 .po-batch.is-done {
   background: #f3faf6;

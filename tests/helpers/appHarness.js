@@ -30,6 +30,7 @@ function fixtures() {
     snapshots: {
       '2周': {
         columns: COLUMNS,
+        listingFiles: ['Listing销售库存_2026-09-11_2026-10-10.csv'],
         rows: [
           row('B0A1', 'B0P1', TZH, '10', '50', '-20', '20%'),
           row('B0A2', 'B0P1', TZH, '5', '30', '-10'),
@@ -62,6 +63,16 @@ function fixtures() {
         amazonMainImage: 'https://img.test/a1-main.jpg',
         productImages: ['https://img.test/a1-main.jpg', 'https://img.test/a1-2.jpg'],
         listingDetailImages: ['https://img.test/a1-detail.jpg'],
+        adImpressions: 80054,
+        adClicks: 525,
+        adCtr: 0.6558,
+        adSpend: 220.26,
+        adCpc: 0.42,
+        adOrders: 46,
+        adSales: 684.51,
+        adCvr: 8.7619,
+        adAcos: 32.1778,
+        adAcoas: 8.7987,
       },
       { asin: 'B0A2', parentAsin: 'B0P1', shopId: 'shop-2', name: '白垫高块', category: '正常', fbaTotal: 999, restockCycle: 2, localWarehouse: 12 },
       { asin: 'B0B1', shopId: 'shop-2', name: '收纳包', category: '正常', fbaTotal: 500, restockCycle: 2 },

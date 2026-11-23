@@ -90,43 +90,47 @@ function emergencyClass(text) {
 .plan-detail {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   font-size: 12px;
   line-height: 1.6;
 }
 .pd-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 14px;
+  align-items: center;
+  gap: 6px 14px;
   color: var(--muted);
 }
 .pd-head strong {
   color: var(--text-strong);
   font-size: 13px;
+  font-weight: 700;
 }
 .pd-batches {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 .pd-batch {
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-width: 64px;
-  padding: 4px 8px;
+  min-width: 72px;
+  padding: 6px 10px;
   border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #fff;
+  border-radius: 10px;
+  background: #ffffff;
   color: var(--text-strong);
   font: inherit;
   line-height: 1.35;
   cursor: pointer;
-  transition: border-color 0.12s, background 0.12s;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
 .pd-batch:hover:not(:disabled) {
-  border-color: #111;
+  border-color: var(--accent);
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.07);
 }
 .pd-batch:disabled {
   cursor: progress;
@@ -136,58 +140,77 @@ function emergencyClass(text) {
   color: var(--muted);
 }
 .pd-batch strong {
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .pd-batch small {
   font-size: 10px;
-  color: #946200;
+  font-weight: 600;
+  color: var(--amber);
 }
 .pd-batch.shipped {
-  background: #e8f5ee;
-  border-color: #bfe3cf;
-  color: #13795b;
+  background: var(--green-soft);
+  border-color: #a7f3d0;
+  color: var(--green);
 }
 .pd-batch.shipped small {
-  color: #13795b;
+  color: var(--green);
 }
 .pd-batch.overdue {
-  background: #fdf3f2;
-  border-color: #f3c7c5;
-  color: #b42318;
+  background: var(--red-soft);
+  border-color: #fecaca;
+  color: var(--red);
 }
 .pd-batch.overdue small {
-  color: #b42318;
+  color: var(--red);
 }
 .pd-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px 14px;
+  gap: 8px;
+}
+.pd-grid > div {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line-soft);
+  background: var(--panel);
+  color: var(--text-strong);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 .pd-grid span,
 .pd-block span {
   display: block;
   color: var(--muted);
   font-size: 11px;
+  font-weight: 500;
+  margin-bottom: 2px;
 }
-.pd-grid > div {
-  color: var(--text-strong);
-  font-variant-numeric: tabular-nums;
+.pd-block {
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line-soft);
+  background: var(--panel);
+  color: var(--text);
 }
 .pd-tag {
   font-style: normal;
+  display: inline-block;
   padding: 1px 8px;
   border-radius: 999px;
   background: var(--tag-bg);
   color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
 }
 .pd-tag-red {
-  background: #ffe8e6;
-  color: #b42318;
+  background: var(--red-soft);
+  color: var(--red);
 }
 .pd-tag-amber {
-  background: #fff5dc;
-  color: #946200;
+  background: var(--amber-soft);
+  color: var(--amber);
 }
 @media (max-width: 1280px) {
   .pd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

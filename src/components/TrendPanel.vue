@@ -103,9 +103,13 @@ const notes = computed(() => props.series.filter((s) => s.note).reverse())
   gap: 12px;
 }
 .trend-empty {
-  padding: 18px 0;
+  padding: 20px 14px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: var(--panel);
   color: var(--muted);
   text-align: center;
+  font-size: 12px;
 }
 .trend-kpis {
   display: grid;
@@ -115,57 +119,74 @@ const notes = computed(() => props.series.filter((s) => s.note).reverse())
 .trend-kpi {
   background: var(--panel);
   border: 1px solid var(--line-soft);
-  border-radius: 8px;
-  padding: 7px 10px;
+  border-radius: 10px;
+  padding: 9px 11px;
   min-width: 0;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.trend-kpi:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
 }
 .trend-kpi-label {
   color: var(--muted);
   font-size: 11px;
+  font-weight: 500;
 }
 .trend-kpi-value {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--text-strong);
-  margin: 2px 0;
+  margin: 3px 0 2px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .trend-kpi-delta {
   font-size: 11px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 .trend-split {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: 14px;
+  gap: 12px;
+}
+.trend-split > div {
+  padding: 12px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: var(--shadow-xs);
 }
 .trend-section-title {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-strong);
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   display: flex;
   align-items: center;
   gap: 12px;
 }
 .legend {
-  font-weight: 400;
+  font-weight: 500;
+  font-size: 11px;
   color: var(--muted);
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
 }
 .legend-bar {
   width: 10px;
   height: 10px;
-  border-radius: 2px;
-  background: #c9c9c9;
+  border-radius: 3px;
+  background: #cbd5e1;
 }
 .legend-line {
   width: 14px;
-  height: 2px;
-  background: #111111;
+  height: 2.5px;
+  border-radius: 2px;
+  background: #0f172a;
 }
 .trend-chart {
   width: 100%;
@@ -173,17 +194,28 @@ const notes = computed(() => props.series.filter((s) => s.note).reverse())
   max-height: 200px;
   display: block;
 }
-.chart-bar { fill: #d4d4d4; }
-.chart-bar:hover { fill: #b5b5b5; }
+.chart-bar {
+  fill: #cbd5e1;
+  transition: fill 0.15s ease;
+}
+.chart-bar:hover {
+  fill: #64748b;
+}
 .chart-line {
   fill: none;
-  stroke: #111111;
+  stroke: #0f172a;
   stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
-.chart-dot { fill: #111111; }
+.chart-dot {
+  fill: #0f172a;
+  stroke: #ffffff;
+  stroke-width: 1.5;
+}
 .chart-zero {
-  stroke: #c0392b;
+  stroke: #dc2626;
   stroke-dasharray: 3 3;
   vector-effect: non-scaling-stroke;
 }
@@ -199,21 +231,27 @@ const notes = computed(() => props.series.filter((s) => s.note).reverse())
   overflow: auto;
 }
 .trend-note {
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: #fffbeb;
+  border: 1px solid #fef3c7;
   font-size: 12px;
-  color: #946200;
+  color: #92400e;
   line-height: 1.5;
 }
 .trend-note span {
   display: inline-block;
   min-width: 42px;
   margin-right: 6px;
-  color: var(--muted);
+  font-weight: 600;
+  color: #b45309;
 }
 .trend-table-wrap {
   overflow-x: auto;
   border: 1px solid var(--line-soft);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--panel);
+  box-shadow: var(--shadow-xs);
 }
 .trend-table {
   width: 100%;
@@ -224,10 +262,11 @@ const notes = computed(() => props.series.filter((s) => s.note).reverse())
 .trend-table th,
 .trend-table td {
   position: static;
-  padding: 6px 10px;
+  padding: 7px 11px;
   text-align: right;
   white-space: nowrap;
   border-bottom: 1px solid var(--line-soft);
+  height: auto;
 }
 .trend-table th {
   background: var(--header-bg);
@@ -238,6 +277,9 @@ const notes = computed(() => props.series.filter((s) => s.note).reverse())
   font-weight: 400;
   color: var(--muted);
 }
+.trend-table tbody tr:hover td {
+  background: var(--row-hover);
+}
 .trend-table th:first-child,
 .trend-table td.metric-name {
   text-align: left;
@@ -245,6 +287,10 @@ const notes = computed(() => props.series.filter((s) => s.note).reverse())
   left: 0;
   background: var(--panel);
   color: var(--text-strong);
+  font-weight: 600;
+}
+.trend-table tbody tr:hover td.metric-name {
+  background: var(--row-hover);
 }
 .trend-table th:first-child {
   background: var(--header-bg);

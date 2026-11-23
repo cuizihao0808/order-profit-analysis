@@ -5,6 +5,7 @@ import FilterChip from '../src/components/FilterChip.vue'
 import PlanDetail from '../src/components/PlanDetail.vue'
 import PlanOverview from '../src/components/PlanOverview.vue'
 import TrendPanel from '../src/components/TrendPanel.vue'
+import AdPerformanceBoard from '../src/components/AdPerformanceBoard.vue'
 import { buildShippingSummary } from '../src/lib/replenishmentPlan.js'
 import { buildSeries } from '../src/lib/trendMetrics.js'
 
@@ -247,6 +248,83 @@ describe('TrendPanel', () => {
     const wrapper = mount(TrendPanel, { global, props: { series: quiet } })
     expect(wrapper.text()).toContain('最近几周没有备注')
     expect(wrapper.findAll('.trend-kpi-delta.muted').length).toBeGreaterThan(0)
+  })
+})
+
+describe('AdPerformanceBoard', () => {
+  it('renders all 10 ad performance metrics, funnel and health status', () => {
+    const wrapper = mount(AdPerformanceBoard, {
+      global,
+      props: {
+        dateRange: '10/24–11/22',
+        product: {
+          adImpressions: 80054,
+          adClicks: 525,
+          adCtr: 0.6558,
+          adSpend: 220.26,
+          adCpc: 0.42,
+          adOrders: 46,
+          adSales: 684.51,
+          adCvr: 8.7619,
+          adAcos: 32.1778,
+          adAcoas: 8.7987,
+        },
+      },
+    })
+    const text = wrapper.text()
+    expect(text).toContain('广告表现看板')
+    expect(text).toContain('10/24–11/22')
+    expect(text).toContain('需持续优化')
+    expect(wrapper.find('.ad-funnel').exists()).toBe(true)
+    const cards = wrapper.findAll('.ad-card')
+    expect(cards).toHaveLength(10)
+    expect(cards.map((c) => c.find('.ad-card-label').text())).toEqual([
+      '广告曝光',
+      '广告点击',
+      '广告点击率(%)',
+      '广告订单',
+      '广告转化率(%)',
+      '广告花费',
+      '广告CPC',
+      '广告销售额',
+      'ACOS(%)',
+      'ACoAS(%)',
+    ])
+    expect(text).toContain('80,054')
+    expect(text).toContain('0.66%')
+    expect(text).toContain('$220.26')
+    expect(text).toContain('$0.42')
+    expect(text).toContain('$684.51')
+    expect(text).toContain('8.76%')
+    expect(text).toContain('32.18%')
+    expect(text).toContain('8.80%')
+  })
+
+  it('handles high cost, spend-without-orders, zero activity and missing data states', () => {
+    const noConv = mount(AdPerformanceBoard, {
+      global,
+      props: { product: { adImpressions: 2323, adClicks: 31, adSpend: 18.27, adOrders: 0, adSales: 0, adAcoas: 22.86 } },
+    })
+    expect(noConv.find('.ad-status-pill').text()).toBe('有花费无转化')
+    expect(noConv.find('.ad-status-pill').classes()).toContain('tone-bad')
+
+    const healthy = mount(AdPerformanceBoard, {
+      global,
+      props: { product: { adImpressions: 10000, adClicks: 120, adSpend: 50, adOrders: 20, adSales: 400, adAcos: 12.5, adAcoas: 6.2 } },
+    })
+    expect(healthy.find('.ad-status-pill').text()).toBe('投放表现健康')
+    expect(healthy.find('.ad-status-pill').classes()).toContain('tone-good')
+
+    const idle = mount(AdPerformanceBoard, {
+      global,
+      props: { product: { adImpressions: 0, adClicks: 0, adSpend: 0, adOrders: 0, adSales: 0 } },
+    })
+    expect(idle.find('.ad-status-pill').text()).toBe('未投放广告')
+    expect(idle.find('.ad-funnel').exists()).toBe(false)
+
+    const empty = mount(AdPerformanceBoard, { global, props: { product: {} } })
+    expect(empty.find('.ad-status-pill').text()).toBe('暂无广告数据')
+    expect(empty.findAll('.ad-card')).toHaveLength(10)
   })
 })
 

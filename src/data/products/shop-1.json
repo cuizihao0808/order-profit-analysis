@@ -40,7 +40,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": "",
+    "adClicks": "",
+    "adCtr": "",
+    "adSpend": "",
+    "adCpc": "",
+    "adOrders": "",
+    "adSales": "",
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0CYCGY6NM",
@@ -89,7 +99,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 94494,
+    "adClicks": 1268,
+    "adCtr": 1.3419,
+    "adSpend": 860.29,
+    "adCpc": 0.68,
+    "adOrders": 46,
+    "adSales": 973.51,
+    "adCvr": 3.6278,
+    "adAcos": 88.3699,
+    "adAcoas": 59.7722
   },
   {
     "asin": "B0CYCH1Y2T",
@@ -135,7 +155,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0D3HJPD2P",
@@ -181,7 +211,17 @@
     "maxCartonQty1": 40,
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 310336,
+    "adClicks": 2314,
+    "adCtr": 0.7456,
+    "adSpend": 967.79,
+    "adCpc": 0.42,
+    "adOrders": 405,
+    "adSales": 3990.16,
+    "adCvr": 17.5022,
+    "adAcos": 24.2544,
+    "adAcoas": 18.2379
   },
   {
     "asin": "B0DP4868XV",
@@ -227,7 +267,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0FCG3761P",
@@ -270,7 +320,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": "",
+    "adClicks": "",
+    "adCtr": "",
+    "adSpend": "",
+    "adCpc": "",
+    "adOrders": "",
+    "adSales": "",
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0FJ8GRR41",
@@ -316,7 +376,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0FJ8N1Q66",
@@ -362,7 +432,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0FMY425XS",
@@ -408,7 +488,17 @@
     "maxCartonQty1": 30,
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0FMY8F3ST",
@@ -454,7 +544,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0FPLZCXZX",
@@ -503,7 +603,17 @@
     "maxCartonQty1": 18,
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0FT3347D9",
@@ -549,7 +659,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0FWC2T3BW",
@@ -595,7 +715,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0FWKQPPCG",
@@ -644,7 +774,17 @@
     "maxCartonQty1": 40,
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0G1MQMB8M",
@@ -690,7 +830,17 @@
     "maxCartonQty1": 75,
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0G2BBF1HD",
@@ -739,7 +889,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0G2BQS2SS",
@@ -788,7 +948,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0G2LZ4S3Q",
@@ -837,7 +1007,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0GF1N5T6Z",
@@ -883,7 +1063,17 @@
     "maxCartonQty1": 75,
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0GF226LY2",
@@ -929,7 +1119,17 @@
     "maxCartonQty1": 75,
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0GF5ZF4G4",
@@ -978,7 +1178,17 @@
     "maxCartonQty1": 150,
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0GMGCV2PQ",
@@ -1024,7 +1234,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0D7PL4B1L",
@@ -1065,7 +1285,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0D8W68JV7",
@@ -1106,7 +1336,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0FT2WPFNG",
@@ -1147,7 +1387,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0FWKNQKHZ",
@@ -1191,7 +1441,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0GJSRJX7M",
@@ -1232,7 +1492,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0GK8JF17L",
@@ -1273,7 +1543,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0H269MNGL",
@@ -1314,7 +1594,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0H2M3VB32",
@@ -1355,7 +1645,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0H71CDG4D",
@@ -1396,7 +1696,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0H9SGFPL7",
@@ -1435,7 +1745,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0H9SHRY9Z",
@@ -1474,7 +1794,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0H9SHRYB2",
@@ -1513,7 +1843,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0H9SJLBBG",
@@ -1552,7 +1892,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0H9SJPZWF",
@@ -1591,7 +1941,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0H9SJX7W3",
@@ -1632,7 +1992,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0H9SMDMH6",
@@ -1671,7 +2041,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0H9SPY74Q",
@@ -1710,7 +2090,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0H9SQ8B2R",
@@ -1749,7 +2139,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0H9SQMP8P",
@@ -1788,7 +2188,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0H9SQYDRB",
@@ -1827,7 +2237,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0H9SWF9Z4",
@@ -1866,7 +2286,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0HB6N81NF",
@@ -1907,7 +2337,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 6590,
+    "adClicks": 101,
+    "adCtr": 1.5326,
+    "adSpend": 63.4,
+    "adCpc": 0.63,
+    "adOrders": 7,
+    "adSales": 72.93,
+    "adCvr": 6.9307,
+    "adAcos": 86.9327,
+    "adAcoas": 36.2659
   },
   {
     "asin": "B0HB77CY81",
@@ -1948,7 +2388,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0HB7JRCD6",
@@ -1989,7 +2439,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0HBKJFMMR",
@@ -2030,7 +2490,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0HBKMD3NW",
@@ -2071,7 +2541,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0HBN5LHZL",
@@ -2112,7 +2592,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0HBN71MVS",
@@ -2153,7 +2643,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0HBN7S6ZX",
@@ -2194,7 +2694,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0HBND3T3G",
@@ -2235,7 +2745,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 4332,
+    "adClicks": 77,
+    "adCtr": 1.7775,
+    "adSpend": 64.07,
+    "adCpc": 0.83,
+    "adOrders": 6,
+    "adSales": 59.94,
+    "adCvr": 7.7922,
+    "adAcos": 106.8902,
+    "adAcoas": ""
   },
   {
     "asin": "B0FHVW687T",
@@ -2273,7 +2793,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": "",
+    "adClicks": "",
+    "adCtr": "",
+    "adSpend": "",
+    "adCpc": "",
+    "adOrders": "",
+    "adSales": "",
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0HFJ835FT",
@@ -2314,7 +2844,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0HFJ99M3Q",
@@ -2355,7 +2895,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 9197,
+    "adClicks": 121,
+    "adCtr": 1.3156,
+    "adSpend": 131.94,
+    "adCpc": 1.09,
+    "adOrders": 12,
+    "adSales": 299.88,
+    "adCvr": 9.9174,
+    "adAcos": 43.9976,
+    "adAcoas": 26.3986
   },
   {
     "asin": "B0HFJBSF6S",
@@ -2396,7 +2946,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 12324,
+    "adClicks": 181,
+    "adCtr": 1.4687,
+    "adSpend": 138.77,
+    "adCpc": 0.77,
+    "adOrders": 13,
+    "adSales": 129.87,
+    "adCvr": 7.1823,
+    "adAcos": 106.853,
+    "adAcoas": 92.6059
   },
   {
     "asin": "B0HFNPCFL8",
@@ -2437,7 +2997,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 53801,
+    "adClicks": 277,
+    "adCtr": 0.5149,
+    "adSpend": 274.66,
+    "adCpc": 0.99,
+    "adOrders": 22,
+    "adSales": 373.78,
+    "adCvr": 7.9422,
+    "adAcos": 73.4817,
+    "adAcoas": 59.874
   },
   {
     "asin": "B0FN47T9N4",
@@ -2475,7 +3045,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": "",
+    "adClicks": "",
+    "adCtr": "",
+    "adSpend": "",
+    "adCpc": "",
+    "adOrders": "",
+    "adSales": "",
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0HH96C3NX",
@@ -2516,7 +3096,17 @@
     "maxCartonQty1": "",
     "maxCartonQty2": "",
     "packingMode": "mixed",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0FJ1PS6FT",
@@ -2554,7 +3144,17 @@
     "productImages": [],
     "firstSeenWeek": "37周",
     "lastSeenWeek": "42周",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": "",
+    "adClicks": "",
+    "adCtr": "",
+    "adSpend": "",
+    "adCpc": "",
+    "adOrders": "",
+    "adSales": "",
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0FCSM95JP",
@@ -2592,7 +3192,17 @@
     "productImages": [],
     "firstSeenWeek": "37周",
     "lastSeenWeek": "42周",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": "",
+    "adClicks": "",
+    "adCtr": "",
+    "adSpend": "",
+    "adCpc": "",
+    "adOrders": "",
+    "adSales": "",
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0FL2J3T4L",
@@ -2630,7 +3240,17 @@
     "productImages": [],
     "firstSeenWeek": "38周",
     "lastSeenWeek": "38周",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": "",
+    "adClicks": "",
+    "adCtr": "",
+    "adSpend": "",
+    "adCpc": "",
+    "adOrders": "",
+    "adSales": "",
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0HKJ3HN7B",
@@ -2671,7 +3291,17 @@
     "firstSeenWeek": "39周",
     "lastSeenWeek": "47周",
     "productTitle": "",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 30987,
+    "adClicks": 174,
+    "adCtr": 0.5615,
+    "adSpend": 222.85,
+    "adCpc": 1.28,
+    "adOrders": 19,
+    "adSales": 399.8,
+    "adCvr": 10.9195,
+    "adAcos": 55.7404,
+    "adAcoas": 48.4699
   },
   {
     "asin": "B0HKNLGY98",
@@ -2712,7 +3342,17 @@
     "firstSeenWeek": "39周",
     "lastSeenWeek": "47周",
     "productTitle": "",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 36847,
+    "adClicks": 206,
+    "adCtr": 0.5591,
+    "adSpend": 138.98,
+    "adCpc": 0.67,
+    "adOrders": 6,
+    "adSales": 101.94,
+    "adCvr": 2.9126,
+    "adAcos": 136.3351,
+    "adAcoas": 20.4503
   },
   {
     "asin": "B0HLDFY176",
@@ -2753,7 +3393,17 @@
     "firstSeenWeek": "40周",
     "lastSeenWeek": "47周",
     "productTitle": "",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 7718,
+    "adClicks": 84,
+    "adCtr": 1.0884,
+    "adSpend": 69.46,
+    "adCpc": 0.83,
+    "adOrders": 6,
+    "adSales": 101.94,
+    "adCvr": 7.1429,
+    "adAcos": 68.1381,
+    "adAcoas": 9.5076
   },
   {
     "asin": "B0HPFT8CJ6",
@@ -2792,7 +3442,17 @@
     "firstSeenWeek": "44周",
     "lastSeenWeek": "47周",
     "productTitle": "",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0HPFVVHZW",
@@ -2836,7 +3496,17 @@
     "firstSeenWeek": "44周",
     "lastSeenWeek": "47周",
     "productTitle": "",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0HPG89BSV",
@@ -2875,7 +3545,17 @@
     "firstSeenWeek": "44周",
     "lastSeenWeek": "47周",
     "productTitle": "",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0FCSQ6PL5",
@@ -2913,7 +3593,17 @@
     "productImages": [],
     "firstSeenWeek": "46周",
     "lastSeenWeek": "46周",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": "",
+    "adClicks": "",
+    "adCtr": "",
+    "adSpend": "",
+    "adCpc": "",
+    "adOrders": "",
+    "adSales": "",
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0FCSLT8ND",
@@ -2951,7 +3641,17 @@
     "productImages": [],
     "firstSeenWeek": "46周",
     "lastSeenWeek": "47周",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": "",
+    "adClicks": "",
+    "adCtr": "",
+    "adSpend": "",
+    "adCpc": "",
+    "adOrders": "",
+    "adSales": "",
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0HR99G5RP",
@@ -2991,7 +3691,17 @@
     "firstSeenWeek": "46周",
     "lastSeenWeek": "47周",
     "productTitle": "",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   },
   {
     "asin": "B0HRK812KG",
@@ -3029,6 +3739,16 @@
     "firstSeenWeek": "46周",
     "lastSeenWeek": "47周",
     "productTitle": "",
-    "invoiceStatus": ""
+    "invoiceStatus": "",
+    "adImpressions": 0,
+    "adClicks": 0,
+    "adCtr": "",
+    "adSpend": 0,
+    "adCpc": "",
+    "adOrders": 0,
+    "adSales": 0,
+    "adCvr": "",
+    "adAcos": "",
+    "adAcoas": ""
   }
 ]
