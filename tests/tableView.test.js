@@ -91,19 +91,35 @@ describe('supply filter', () => {
     expect(pick('__all__')).toEqual([true, true, true])
   })
 
-  it('drops rows whose order already covers the static or suggested quantity', () => {
-    const base = { localWarehouse: 0, needRestock: true, restockQty: '285', suggestedQty: 120 }
+  it('drops rows whose local warehouse + order already covers the static or suggested quantity', () => {
+    const base = { localWarehouse: 0, orderedQty: 0, needRestock: true, restockQty: '285', suggestedQty: 120 }
     const pick = (filter, rows) => rows.map((r) => matchesSupplyFilter(filter, { ...base, ...r }))
     const rows = [
-      { orderedQty: 300 }, // ≥ 静态补货
-      { orderedQty: 285 }, // 刚好等于静态补货
-      { orderedQty: 150 }, // 只够建议补货
+      { orderedQty: 300 }, // 已下单 ≥ 静态补货
+      { orderedQty: 285 }, // 已下单刚好等于静态补货
+      { orderedQty: 150 }, // 已下单只够建议补货
       { orderedQty: 100 }, // 两个都不够
       { orderedQty: 100, suggestedQty: null }, // 没有建议补货，静态也不够
       { orderedQty: 0 },
+      { localWarehouse: 300 }, // 本地仓 ≥ 静态补货
+      { localWarehouse: 285, suggestedQty: null }, // 本地仓刚好等于静态补货
+      { localWarehouse: 300, restockQty: '315', suggestedQty: 250 }, // 本地仓 ≥ 建议补货（如硅胶嘴）
+      { localWarehouse: 120 }, // 本地仓刚好等于建议补货
+      { localWarehouse: 100 }, // 本地仓两个都不够
+      { localWarehouse: 70, orderedQty: 50 }, // 本地仓 + 已下单合计刚好够建议补货
+      { localWarehouse: 200, orderedQty: 85, suggestedQty: null }, // 本地仓 + 已下单合计刚好够静态补货
+      { localWarehouse: 60, orderedQty: 50 }, // 合计仍不够
     ]
-    expect(pick('need-restock', rows)).toEqual([false, false, false, true, true, true])
-    expect(pick('no-restock', rows)).toEqual([true, true, true, false, false, false])
+    expect(pick('need-restock', rows)).toEqual([
+      false, false, false, true, true, true,
+      false, false, false, false, true,
+      false, false, true,
+    ])
+    expect(pick('no-restock', rows)).toEqual([
+      true, true, true, false, false, false,
+      true, true, true, true, false,
+      true, true, false,
+    ])
   })
 })
 
