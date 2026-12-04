@@ -1,5 +1,24 @@
 <script setup>
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import {
+  NAlert,
+  NButton,
+  NConfigProvider,
+  NDropdown,
+  NForm,
+  NFormItem,
+  NInput,
+  NModal,
+  NRadioButton,
+  NRadioGroup,
+  NSelect,
+  NSwitch,
+  NTable,
+  NTag,
+  darkTheme,
+  dateZhCN,
+  zhCN,
+} from 'naive-ui'
 import focusConfig from './data/focusProducts.json'
 import { decideRestock } from './lib/restockRules.js'
 import { prepareImportScan } from './lib/importScan.js'
@@ -7,6 +26,7 @@ import { buildProductPatchTargets } from './lib/productUpdates.js'
 import {
   buildClipboardTableHtml,
   buildClipboardTableText,
+  buildCompactTableColumns,
   buildHeaderGroups,
   ensureColumnsOrder,
   flattenGroups,
@@ -41,32 +61,54 @@ import FilterChip from './components/FilterChip.vue'
 import PlanDetail from './components/PlanDetail.vue'
 import PlanOverview from './components/PlanOverview.vue'
 import TrendPanel from './components/TrendPanel.vue'
+import WeeklyProfitPanel from './components/WeeklyProfitPanel.vue'
 import AdPerformanceBoard from './components/AdPerformanceBoard.vue'
 
 const ImportDialog = defineAsyncComponent(() => import('./components/ImportDialog.vue'))
 
 /* ================= 常量 ================= */
 const FIXED_COLS = ['品名', 'ASIN'] // 品名列里带主图
-const COL_CONFIG_KEY = 'opa:column-config:v6'
+const COL_CONFIG_KEY = 'opa:column-config:v10'
+/**
+ * 旧版列配置沿用列顺序，只改几列的显隐：
+ * - v6 → v7：销量 / 销售额改成近 7 天，把近 7 天销售额打开
+ * - v7 → v8：Vine赠品销量 不在主表展示（数据照常每天写入，在对话里问）
+ * - v8 → v9：打开昨日销量 / 昨日广告花费 / 昨日广告订单 / 昨日ACOS
+ * - v9 → v10：打开前7天ACOS 和前30天退货率 / 退款率 / ACOS / TACOS
+ */
+const SHOW_WINDOWED = ['7天ACOS', '30天退货率', '30天退款率', '30天ACOS', '30天TACOS']
+const SHOW_YESTERDAY = ['昨日销量', '昨日广告花费', '昨日广告订单', '昨日ACOS', ...SHOW_WINDOWED]
+const LEGACY_COL_CONFIGS = [
+  { key: 'opa:column-config:v9', show: SHOW_WINDOWED, hide: [] },
+  { key: 'opa:column-config:v8', show: SHOW_YESTERDAY, hide: [] },
+  { key: 'opa:column-config:v7', show: SHOW_YESTERDAY, hide: ['Vine赠品销量'] },
+  { key: 'opa:column-config:v6', show: ['销售额', ...SHOW_YESTERDAY], hide: ['Vine赠品销量'] },
+]
 const SHOP_FILTER_KEY = 'opa:shop-filter:v1'
 const SUPPLY_FILTER_KEY = 'opa:supply-filter:v1'
 const VIEW_KEY = 'opa:view:v1'
 const PLAN_SHOP_KEY = 'opa:plan-shop:v1'
 const DEV_SESSION_KEY = 'opa:dev-session:v1'
-const FIXED_WIDTHS = { 品名: 300, ASIN: 186 }
-const FIXED_WIDTHS_COMPACT = { 品名: 224, ASIN: 176 }
-const SELECT_COL_WIDTH = 40 // 勾选框
-const SELECT_COL_WIDTH_COMPACT = 36
 
 /** 表头分组：列名 → 组名；相邻同组的列合并成一个组头，不在表里的列不显示组名 */
 const COL_GROUPS = {
-  销售: ['销量', '月销量', '月销售额', '月订单数', '日均销量', 'Vine赠品销量', '销售额', '平均日销', '含税销售额', '净销售额', '平均售价', '广告销售额', '广告销量', '多渠道销量'],
+  销售: ['销量', '昨日销量', '月销量', '月销售额', '月订单数', '日均销量', 'Vine赠品销量', '销售额', '平均日销', '含税销售额', '净销售额', '平均售价', '广告销售额', '广告销量', '多渠道销量'],
   利润: ['采购成本', '毛利润', '毛利率', 'ROI', '净毛利率', '平均毛利润', '合计成本', '头程成本', '采购均价', '头程均价'],
-  运营: ['广告费率', '广告花费', '退货率', '退款率', '退货量', '退款量', '退款金额', '推广费', '平台费', 'FBA发货费'],
+  运营: ['广告费率', '广告花费', '退货率', '退款率', '昨日广告花费', '昨日广告订单', '昨日ACOS', '7天ACOS', '30天退货率', '30天退款率', '30天ACOS', '30天TACOS', '退货量', '退款量', '退款金额', '推广费', '平台费', 'FBA发货费'],
   库存: ['可售', '入库中', '不可售', '预留', 'FBA总量', '本地仓库', '已下单', '补货用时'],
   补货: ['静态补货', '建议补货', '批次进度'],
 }
+/** 利润类列只按周看，放在展开行「周利润」里，主表不出现 */
+const PROFIT_ONLY_COLS = new Set(COL_GROUPS.利润)
 const GROUP_OF_COL = Object.fromEntries(Object.entries(COL_GROUPS).flatMap(([g, cols]) => cols.map((c) => [c, g])))
+
+/** 每日 MCP 列的时间窗口（列名是内部名） */
+const COL_WINDOWS = {
+  昨日: ['昨日销量', '昨日广告花费', '昨日广告订单', '昨日ACOS'],
+  前7天: ['销量', '销售额', '退货率', '退款率', '7天ACOS', '广告费率'],
+  前30天: ['月销量', '月销售额', '月订单数', '日均销量', 'Vine赠品销量', '30天退货率', '30天退款率', '30天ACOS', '30天TACOS'],
+}
+const WINDOW_OF_COL = Object.fromEntries(Object.entries(COL_WINDOWS).flatMap(([w, cols]) => cols.map((c) => [c, w])))
 
 const SUPPLY_OPTIONS = [
   { value: '__all__', label: '全部' },
@@ -93,8 +135,55 @@ const MASTER_COL_TO_KEY = {
   '品名': 'name',
 }
 
+/** Naive UI 暗黑主题全局微调：大字号、深炭底色、现代蓝主色 */
+const naiveThemeOverrides = {
+  common: {
+    fontSize: '14px',
+    fontSizeMedium: '14px',
+    fontSizeSmall: '13px',
+    fontSizeTiny: '12px',
+    borderRadius: '8px',
+    bodyColor: '#101014',
+    cardColor: '#18181c',
+    modalColor: '#18181c',
+    popoverColor: '#22232c',
+    tableColor: '#18181c',
+    tableHeaderColor: '#1e2028',
+    tableColorHover: '#232530',
+    borderColor: 'rgba(255, 255, 255, 0.10)',
+    dividerColor: 'rgba(255, 255, 255, 0.08)',
+    primaryColor: '#3b82f6',
+    primaryColorHover: '#60a5fa',
+    primaryColorPressed: '#2563eb',
+    primaryColorSuppl: '#3b82f6',
+  },
+  Button: {
+    fontWeight: '600',
+    textColorPrimary: '#ffffff',
+    textColorHoverPrimary: '#ffffff',
+    textColorPressedPrimary: '#ffffff',
+    textColorFocusPrimary: '#ffffff',
+    textColorDisabledPrimary: 'rgba(255, 255, 255, 0.55)',
+  },
+  Radio: {
+    buttonTextColorActive: '#60a5fa',
+    buttonTextColorHover: '#93c5fd',
+    buttonBorderColorActive: '#3b82f6',
+    buttonColorActive: 'rgba(59, 130, 246, 0.16)',
+  },
+  Switch: {
+    railColorActive: '#3b82f6',
+  },
+  Card: {
+    titleFontSizeMedium: '16px',
+    titleFontWeight: '700',
+  },
+}
+
 /** 产品分类选项 */
 const CATEGORY_OPTIONS = ['正常', '新品', '观望', '断货', '放弃']
+const categorySelectOptions = CATEGORY_OPTIONS.map((c) => ({ label: c, value: c }))
+const batchCategoryOptions = CATEGORY_OPTIONS.map((c) => ({ key: c, label: c }))
 
 /**
  * 扩展列定义：
@@ -105,6 +194,15 @@ const CATEGORY_OPTIONS = ['正常', '新品', '观望', '断货', '放弃']
 const EXTRA_COLS = [
   { name: '备注', key: 'note', type: 'edit-week-text' },
   { name: '产品分类', key: 'category', type: 'edit-select', options: CATEGORY_OPTIONS },
+  { name: '昨日销量', key: 'sales1', type: 'display-num' },
+  { name: '昨日广告花费', key: 'adSpend1', type: 'display-num' },
+  { name: '昨日广告订单', key: 'adOrders1', type: 'display-num' },
+  { name: '昨日ACOS', key: 'adAcos1', type: 'display-pct' },
+  { name: '7天ACOS', key: 'adAcos7', type: 'display-pct' },
+  { name: '30天退货率', key: 'returnRate30', type: 'display-pct' },
+  { name: '30天退款率', key: 'refundRate30', type: 'display-pct' },
+  { name: '30天ACOS', key: 'adAcos', type: 'display-pct' },
+  { name: '30天TACOS', key: 'adAcoas', type: 'display-pct' },
   { name: '月销量', key: 'monthSales', type: 'display-num' },
   { name: '月销售额', key: 'monthRevenue', type: 'display-num' },
   { name: '月订单数', key: 'monthOrders', type: 'display-num' },
@@ -118,7 +216,6 @@ const EXTRA_COLS = [
   { name: '本地仓库', key: 'localWarehouse', type: 'edit-num' },
   { name: '已下单', key: 'orderedQty', type: 'edit-num' },
   { name: '补货用时', key: 'restockCycle', type: 'edit-num' },
-  { name: 'ROI', key: 'roi', type: 'calc' },
   { name: '静态补货', key: 'restockQty', type: 'calc' },
   { name: '建议补货', key: 'suggestedQty', type: 'calc' },
   { name: '批次进度', key: 'batchProgress', type: 'calc' },
@@ -134,6 +231,7 @@ const VIEWS = [
 /** 展开行的 Tab */
 const DETAIL_TABS = [
   { id: 'inventory', label: '库存详情' },
+  { id: 'profit', label: '周利润' },
   { id: 'trend', label: '8 周趋势' },
   { id: 'plan', label: '补货批次' },
   { id: 'invoice', label: '发票获取' },
@@ -157,8 +255,47 @@ function isCalcCol(name) {
   return EXTRA_COL_BY_NAME[name]?.type === 'calc'
 }
 
+/** 主表表头写清时间窗口，叫法跟 ERP 一致：截至昨天的 N 天叫「前N天」（ERP 的「近N天」含今天） */
+const DAILY_COL_LABELS = {
+  销量: '前7天销量',
+  销售额: '前7天销售额',
+  月销量: '前30天销量',
+  月销售额: '前30天销售额',
+  月订单数: '前30天订单数',
+  日均销量: '前30天日均销量',
+  广告费率: '前7天TACOS',
+  退货率: '前7天退货率',
+  退款率: '前7天退款率',
+  '7天ACOS': '前7天ACOS',
+  '30天退货率': '前30天退货率',
+  '30天退款率': '前30天退款率',
+  '30天ACOS': '前30天ACOS',
+  '30天TACOS': '前30天TACOS',
+}
+/** 有时间窗口、但存在库存里的每日 MCP 列（表头说明用） */
+const INVENTORY_DAILY_COLS = new Set(['可售', '入库中', '不可售', '预留', 'FBA总量'])
+/** 主表前 7 天三个率取每日 MCP（单位 %），不再取上一周订单利润表 */
+const DAILY_RATE_KEYS = { 广告费率: 'adRate7', 退货率: 'returnRate7', 退款率: 'refundRate7' }
+const ACOS_TEXT = 'ACOS = 广告花费 / 广告销售额'
+const TACOS_TEXT = 'TACOS = 广告花费 / 销售额'
+const RETURN_TEXT = '退货件数 / 销量；退货按退回 FBA 仓的日期算'
+const REFUND_TEXT = '退款件数 / 销量；退款按亚马逊放款给买家的日期算'
+const COL_FORMULAS = {
+  昨日ACOS: `${ACOS_TEXT}（广告销售额按点击记，当天就准）`,
+  '7天ACOS': ACOS_TEXT,
+  '30天ACOS': ACOS_TEXT,
+  广告费率: TACOS_TEXT,
+  '30天TACOS': TACOS_TEXT,
+  退货率: RETURN_TEXT,
+  '30天退货率': RETURN_TEXT,
+  退款率: REFUND_TEXT,
+  '30天退款率': REFUND_TEXT,
+}
+/** 30 天的率沿用 7 天同名指标的告警阈值 */
+const ALERT_NAME_OF_COL = { '30天TACOS': '广告费率', '30天退货率': '退货率', '30天退款率': '退款率' }
+
 function displayColName(name) {
-  return name === '销量' ? '周销量' : name
+  return DAILY_COL_LABELS[name] || name
 }
 
 /** 表头拆成两半，中间放 <wbr>：空间够时一行，屏幕窄时折成两行，不会逐字断开 */
@@ -168,29 +305,134 @@ const HEADER_TITLES = {
   建议补货: '补货批次计划（CSV）：含季节系数、春节班期、人工例外，按它发货',
 }
 
+function fmtMd(date) {
+  return date ? String(date).slice(5).replace('-', '/') : ''
+}
+
+function windowRangeText(win) {
+  const m = dailyMeta.value
+  if (!m) return ''
+  if (win === '昨日') return `PT ${fmtMd(m.windows?.yesterday?.[0])} 一整天`
+  const [from, to] = win === '前7天' ? m.windows?.sales7 || [] : m.windows?.sales30 || []
+  return `${fmtMd(from)}–${fmtMd(to)}（PT，不含今天）`
+}
+
+function headerTitle(name) {
+  if (HEADER_TITLES[name]) return HEADER_TITLES[name]
+  const m = dailyMeta.value
+  if (!m) return ''
+  if (INVENTORY_DAILY_COLS.has(name)) return `每日 MCP：FBA 库存，${m.pulledOn} 拉取`
+  const win = WINDOW_OF_COL[name]
+  if (!win) return ''
+  const lines = [`每日 MCP ${win}：${windowRangeText(win)}`]
+  if (COL_FORMULAS[name]) lines.push(COL_FORMULAS[name])
+  if (GROUP_OF_COL[name] === '销售') lines.push('已扣 Vine')
+  if (name === '销售额' || name === '月销售额') lines.push(`${fmtMd(m.unsettledFrom)} 之后几天的金额还没收敛，偏低，每天重拉会补上`)
+  if (win === '昨日') lines.push('昨日销售额大半还是 Pending（记 0），所以不放主表')
+  if (DAILY_RATE_KEYS[name]) lines.push('周口径在展开行「周利润」里')
+  return lines.join('\n')
+}
+
+function compactHeaderTitle(col) {
+  if (col.kind === 'window-axis') {
+    if (!dailyMeta.value) return ''
+    return activeWindows.value.map((w) => `${w}：${windowRangeText(w)}`).join('\n')
+  }
+  if (col.kind === 'plan-combo') return HEADER_TITLES['建议补货']
+  if (col.kind === 'single') return headerTitle(col.name)
+  const seen = new Set()
+  const lines = []
+  for (const name of col.sourceCols || []) {
+    for (const line of headerTitle(name).split('\n')) {
+      if (line && !seen.has(line)) {
+        seen.add(line)
+        lines.push(line)
+      }
+    }
+  }
+  return lines.join('\n')
+}
+
+function windowSlotTitle(col, win) {
+  if (col.slots[win]) return headerTitle(col.slots[win])
+  if (win === '昨日') {
+    if (col.id === 'metric-revenue') return '昨日销售额大半还是 Pending（记 0），所以不放主表'
+    if (col.id === 'metric-tacos') return '昨日销售额大半还是 Pending，不算昨日 TACOS'
+  }
+  return ''
+}
+
+function windowExtraTitle(col, win) {
+  const items = col.slots[win] || []
+  const seen = new Set()
+  const lines = []
+  for (const it of items) {
+    for (const line of headerTitle(it.col).split('\n')) {
+      if (line && !seen.has(line)) {
+        seen.add(line)
+        lines.push(line)
+      }
+    }
+  }
+  return lines.join('\n')
+}
+
+function windowCell(row, colName) {
+  if (!colName) return null
+  const v = cellView(row, colName)
+  return v.cls === 'v-dim' ? null : v
+}
+
+function windowExtraText(row, col, win) {
+  const items = col.slots[win] || []
+  const parts = []
+  for (const it of items) {
+    const v = windowCell(row, it.col)
+    if (v) parts.push(`${it.prefix}${v.text}${it.suffix}`)
+  }
+  return parts.join(' · ')
+}
+
+/** 列头文字：字段设置面板仍显示完整名 */
+function headerLabel(name) {
+  if (name === '品名') return '产品'
+  const label = displayColName(name)
+  return WINDOW_OF_COL[name] ? label.replace(/^(昨日|前\d+天)/, '') : label
+}
+
 function headerParts(name) {
-  const label = name === '品名' ? '产品' : displayColName(name)
-  if (/^[\u4e00-\u9fa5]{3}$/.test(label)) return [label.slice(0, 1), label.slice(1)]
-  if (label.length < 4) return [label, '']
+  const label = headerLabel(name)
+  if (label.length <= 4 || /^[A-Za-z]+$/.test(label)) return [label, '']
   const mid = Math.ceil(label.length / 2)
   return [label.slice(0, mid), label.slice(mid)]
+}
+
+function compactHeaderParts(col) {
+  if (col.kind === 'single') return headerParts(col.name)
+  return [col.label, '']
 }
 
 /** 默认可见列（不含固定列），遵守需求顺序 */
 const DEFAULT_VISIBLE_ORDER = [
   '产品分类',
+  '昨日销量',
   '销量',
+  '销售额',
   '月销量',
   '月销售额',
   '月订单数',
   '日均销量',
-  'Vine赠品销量',
-  '采购成本',
-  '毛利润',
-  'ROI',
-  '广告费率',
+  '昨日广告花费',
+  '昨日广告订单',
+  '昨日ACOS',
   '退货率',
   '退款率',
+  '7天ACOS',
+  '广告费率',
+  '30天退货率',
+  '30天退款率',
+  '30天ACOS',
+  '30天TACOS',
   '静态补货',
   '建议补货',
   '批次进度',
@@ -212,7 +454,21 @@ const weeks = ref([]) // [{ id, filename, startDate, endDate, rowCount, imported
 const currentWeekId = ref('') // 始终是最新一周（weeks[0]）
 const currentWeek = ref(null) // { columns, rows: [{ asin, values }] }
 const currentWeekMeta = computed(() => weeks.value.find((w) => w.id === currentWeekId.value) || null)
+/** 最新一份每日 MCP 快照的元信息：{ pulledOn, salesThrough, windows, unsettledFrom, count } */
+const dailyMeta = ref(null)
+/** 北京时间 16:00 后能拉前一天；过了这个点今天还没拉，或者更早以前的数据，标黄提醒 */
+const dailyStale = computed(() => {
+  const m = dailyMeta.value
+  if (!m?.pulledOn) return true
+  const bj = new Date(Date.now() + 8 * 3600e3)
+  const todayBj = bj.toISOString().slice(0, 10)
+  const yesterdayBj = new Date(bj.getTime() - 86400e3).toISOString().slice(0, 10)
+  if (m.pulledOn >= todayBj) return false
+  return bj.getUTCHours() >= 16 || m.pulledOn < yesterdayBj
+})
 const listingAdRange = computed(() => {
+  const [from, to] = dailyMeta.value?.windows?.ads || []
+  if (from && to) return `${fmtMd(from)}–${fmtMd(to)}`
   const files = currentWeek.value?.listingFiles || []
   for (const name of files) {
     const m = String(name || '').match(/(\d{4}-\d{2}-\d{2})_(\d{4}-\d{2}-\d{2})/)
@@ -564,9 +820,25 @@ function getCell(row, colName) {
       if (extra.key === 'restockQty') return rowRestock(row).text
       return ''
     }
-    // edit-*: 从 products.json 读
+    if (extra.type === 'display-pct') {
+      const v = product?.[extra.key]
+      return v === '' || v == null || !Number.isFinite(Number(v)) ? '' : `${Number(v).toFixed(2)}%`
+    }
+    // edit-* / display-num: 从 products.json 读
     const v = product?.[extra.key]
     return v == null ? '' : String(v)
+  }
+
+  // 销量 / 销售额：每日 MCP 的近 7 天（产品主数据里的 sales7 / revenue7）
+  if (colName === '销量' || colName === '销售额') {
+    const v = product?.[colName === '销量' ? 'sales7' : 'revenue7']
+    return v == null ? '' : String(v)
+  }
+
+  // 广告费率 / 退货率 / 退款率：每日 MCP 近 7 天
+  if (DAILY_RATE_KEYS[colName]) {
+    const v = product?.[DAILY_RATE_KEYS[colName]]
+    return v === '' || v == null || !Number.isFinite(Number(v)) ? '' : `${Number(v).toFixed(2)}%`
   }
 
   const i = colIndex.value[colName]
@@ -809,7 +1081,7 @@ function isInventoryRowClosing(asin) {
 }
 
 /** 点行里的空白处展开 / 收起详情；点到输入框、按钮、下拉等控件或正在选中文字时不触发 */
-const ROW_CLICK_IGNORE = 'input, textarea, select, button, a, label, [role="button"], .el-select, .el-input, .el-radio-group'
+const ROW_CLICK_IGNORE = 'input, textarea, select, button, a, label, [role="button"], .n-select, .n-base-selection, .n-input, .n-radio-group, .n-checkbox'
 function onRowClick(asin, event) {
   if (event.target instanceof Element && event.target.closest(ROW_CLICK_IGNORE)) return
   if (window.getSelection?.()?.toString()) return
@@ -865,9 +1137,9 @@ function isAbandoned(row) {
 function cellAlertClass(row, colName) {
   if (!row) return ''
   if (colName === 'ROI') return isWeekFieldAlert('ROI', rowRoi(row)) ? 'alert-red' : ''
-  if (colName === '广告费率' || colName === '退款率' || colName === '退货率' || colName === '毛利润') {
-    const i = colIndex.value[colName]
-    return i != null && isWeekFieldAlert(colName, row.values[i]) ? 'alert-red' : ''
+  const alertName = ALERT_NAME_OF_COL[colName] || colName
+  if (alertName === '广告费率' || alertName === '退款率' || alertName === '退货率' || alertName === '毛利润') {
+    return isWeekFieldAlert(alertName, getCell(row, colName)) ? 'alert-red' : ''
   }
   if (colName === '静态补货') return hasRestockNeed(row) ? 'alert-yellow' : ''
   if (colName === '建议补货' || colName === '批次进度') {
@@ -957,13 +1229,13 @@ function rowPackingMode(row) {
   return rowProduct(row)?.packingMode === 'full' ? 'full' : 'mixed'
 }
 
-/** 按父 ASIN 分组；主表不展示「放弃」分类的 ASIN。补货 / 重点视图再按各自的顺序重排 */
+/** 按父 ASIN 分组、按近 7 天销售额排序；主表不展示「放弃」分类的 ASIN。补货 / 重点视图再按各自的顺序重排 */
 const groups = computed(() => {
   const sorted = groupByParent(
     filteredRows.value.filter((row) => !isAbandoned(row)),
     {
       parentKey: groupParentKey,
-      profit: (row) => toNum(getCell(row, '毛利润')),
+      sortValue: (row) => toNum(rowProduct(row)?.revenue7),
       packingMode: rowPackingMode,
     },
   )
@@ -1244,16 +1516,54 @@ const numericColumns = computed(() => {
   return result
 })
 
-/** 表头第一行：勾选列 + 固定列合成一格，其余按 COL_GROUPS 合并相邻同组列 */
-const headerGroups = computed(() => buildHeaderGroups(displayCols.value, GROUP_OF_COL))
+const compactLayout = computed(() =>
+  buildCompactTableColumns(
+    displayCols.value.filter((c) => !c.fixed).map((c) => c.name),
+    GROUP_OF_COL,
+  ),
+)
+const compactCols = computed(() => compactLayout.value.columns)
+const activeWindows = computed(() => compactLayout.value.activeWindows)
+const showCategoryInProduct = computed(() => compactLayout.value.showCategory)
+const hasExtraCols = computed(() => compactLayout.value.hasExtraCols)
+
+function isCompactNumeric(col) {
+  if (col.numeric) return true
+  if (col.kind === 'single') return !!(numericColumns.value[col.name] || GROUP_OF_COL[col.name] === '补货')
+  return false
+}
+
+/** 表头第一行：勾选列 + 产品列合成一格，其余按 销售 / 运营 / 补货 / 库存 合并相邻同组列 */
+const headerGroups = computed(() => buildHeaderGroups(compactCols.value))
 const groupStartCols = computed(() => new Set(headerGroups.value.map((g) => g.first)))
-const fixedSpan = computed(() => displayCols.value.filter((c) => c.fixed).length + 1)
+const totalColSpan = computed(() => compactCols.value.length + 2)
 
 const groupCount = computed(() => groups.value.length)
 const asinCount = computed(() => tableRows.value.length)
 const shopNames = computed(() => shops.value.map((s) => s.name))
+const shopSelectOptions = computed(() => shops.value.map((s) => ({ label: s.name, value: s.id })))
 const shopOptions = computed(() => [{ value: '__all__', label: '全部' }, ...shopNames.value.map((n) => ({ value: n, label: n }))])
 const categoryOptions = [{ value: '__all__', label: '全部' }, ...CATEGORY_OPTIONS.map((c) => ({ value: c, label: c }))]
+const moreMenuOptions = computed(() => [
+  { key: 'shops', label: '店铺管理' },
+  { key: 'products', label: 'ASIN 主数据' },
+  { key: 'fields', label: '字段设置' },
+  { type: 'divider', key: 'd1' },
+  {
+    key: 'copy-non-abandoned',
+    label: `复制非放弃 ASIN（${nonAbandonedVisibleAsins.value.length}）`,
+    disabled: !nonAbandonedVisibleAsins.value.length,
+  },
+  {
+    key: 'export-pdf',
+    label: exportPdfBusy.value
+      ? '导出 PDF 中...'
+      : canExportLocalWarehousePdf.value
+        ? '导出本地仓库 PDF'
+        : `导出本地仓库 PDF（${exportLocalWarehouseDisabledReason.value}）`,
+    disabled: !canExportLocalWarehousePdf.value || exportPdfBusy.value,
+  },
+])
 const shopMdNameByName = computed(() => {
   const map = new Map()
   for (const shop of shops.value) {
@@ -1262,27 +1572,6 @@ const shopMdNameByName = computed(() => {
   }
   return map
 })
-
-function fixedLeft(displayIndex) {
-  let left = compact13Mode.value ? SELECT_COL_WIDTH_COMPACT : SELECT_COL_WIDTH
-  const widthMap = compact13Mode.value ? FIXED_WIDTHS_COMPACT : FIXED_WIDTHS
-  for (let i = 0; i < displayIndex; i++) {
-    const name = FIXED_COLS[i]
-    left += widthMap[name] ?? 120
-  }
-  return left + 'px'
-}
-
-function fixedColStyle(displayIndex, colName) {
-  const widthMap = compact13Mode.value ? FIXED_WIDTHS_COMPACT : FIXED_WIDTHS
-  const width = widthMap[colName] ?? 120
-  return {
-    left: fixedLeft(displayIndex),
-    width: width + 'px',
-    minWidth: width + 'px',
-    maxWidth: width + 'px',
-  }
-}
 
 /* ================= 重点关注 ================= */
 /** 当前筛选下的重点 ASIN 最新周合计，与上一周比 */
@@ -1387,6 +1676,16 @@ async function loadWeeks() {
   weeks.value = r.ok ? await r.json() : []
 }
 
+/** 拿不到每日快照不影响其它数据，顶栏显示「没有每日数据」即可 */
+async function loadDailyMeta() {
+  try {
+    const r = await fetch('/api/daily-meta', { cache: 'no-store' })
+    dailyMeta.value = r.ok ? await r.json() : null
+  } catch {
+    dailyMeta.value = null
+  }
+}
+
 async function loadRestockConfig() {
   const [r, basis] = await Promise.all([
     fetch('/api/restock-config', { cache: 'no-store' }),
@@ -1432,7 +1731,7 @@ function ensurePlanShop() {
 async function bootstrap() {
   try {
     status.value = '正在加载...'
-    await Promise.all([loadShops(), loadProducts(), loadWeeks(), loadRestockConfig()])
+    await Promise.all([loadShops(), loadProducts(), loadWeeks(), loadRestockConfig(), loadDailyMeta()])
     await Promise.all([
       loadLatestWeek(),
       loadReplenishment().catch((e) => showToast('补货计划加载失败：' + (e.message || e), 'error')),
@@ -1497,11 +1796,23 @@ async function clearCacheOnDevServerRestart() {
 /* ================= 列配置持久化 ================= */
 function loadStoredConfig() {
   try {
-    const raw = localStorage.getItem(COL_CONFIG_KEY)
+    let raw = localStorage.getItem(COL_CONFIG_KEY)
+    let legacy = null
+    for (const l of raw ? [] : LEGACY_COL_CONFIGS) {
+      raw = localStorage.getItem(l.key)
+      if (raw) {
+        legacy = l
+        break
+      }
+    }
     if (!raw) return []
     const arr = JSON.parse(raw)
     if (!Array.isArray(arr)) return []
-    return arr.filter((x) => x && typeof x.name === 'string')
+    const list = arr.filter((x) => x && typeof x.name === 'string')
+    if (!legacy) return list
+    return list.map((c) =>
+      legacy.show.includes(c.name) ? { ...c, visible: true } : legacy.hide.includes(c.name) ? { ...c, visible: false } : c,
+    )
   } catch {
     return []
   }
@@ -1517,7 +1828,7 @@ function saveCustomCols() {
 
 /** 当前周可配置的列：周表的列（去掉固定列）+ 扩展列 */
 function availableCols(xlsxCols) {
-  return [...(xlsxCols || []).filter((h) => h && !FIXED_COLS.includes(h)), ...EXTRA_COL_NAMES]
+  return [...(xlsxCols || []).filter((h) => h && !FIXED_COLS.includes(h) && !PROFIT_ONLY_COLS.has(h)), ...EXTRA_COL_NAMES]
 }
 
 function mergeCustomCols(xlsxCols) {
@@ -1874,7 +2185,7 @@ async function doImport(weekIds) {
     })
     const data = await r.json()
     importResult.value = data.results
-    await Promise.all([loadShops(), loadProducts(), loadWeeks(), loadRestockConfig()])
+    await Promise.all([loadShops(), loadProducts(), loadWeeks(), loadRestockConfig(), loadDailyMeta()])
     resetTrendWeeks()
     await loadLatestWeek()
     // 刷新扫描列表
@@ -2070,7 +2381,7 @@ watch(planShop, (v) => {
   if (planRowFilter.value === 'batch') planRowFilter.value = 'all'
 })
 watch(detailTab, (tab) => {
-  if (tab === 'trend') ensureTrendWeeks()
+  if (tab === 'trend' || tab === 'profit') ensureTrendWeeks()
 })
 
 watch(visibleAsinList, (list) => {
@@ -2107,6 +2418,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+  <NConfigProvider :theme="darkTheme" :theme-overrides="naiveThemeOverrides" :locale="zhCN" :date-locale="dateZhCN">
   <div class="app" :class="{ 'compact-13': compact13Mode }">
     <div v-if="toast.show" class="toast" :class="`toast-${toast.type}`">
       <span class="toast-icon" aria-hidden="true">{{ toast.type === 'success' ? '✓' : '!' }}</span>
@@ -2117,41 +2429,36 @@ onBeforeUnmount(() => {
         <span class="title-badge">OPA</span>
         <strong>ASIN 工作台</strong>
       </div>
-      <span v-if="currentWeekMeta" class="latest-week-tag">
-        最新周 {{ currentWeekMeta.id }} · {{ currentWeekMeta.startDate.slice(5).replace('-', '/') }}–{{ currentWeekMeta.endDate.slice(5).replace('-', '/') }}
-      </span>
-      <el-radio-group v-model="viewMode" class="view-switch">
-        <el-radio-button v-for="v in VIEWS" :key="v.id" :value="v.id">{{ v.label }}</el-radio-button>
-      </el-radio-group>
+      <NTag v-if="currentWeekMeta" round :bordered="false" type="info" size="medium" class="latest-week-tag">
+        利润 {{ currentWeekMeta.id }} · {{ currentWeekMeta.startDate.slice(5).replace('-', '/') }}–{{ currentWeekMeta.endDate.slice(5).replace('-', '/') }}
+      </NTag>
+      <NTag
+        round
+        :bordered="false"
+        :type="dailyStale ? 'warning' : 'info'"
+        size="medium"
+        class="latest-week-tag daily-tag"
+        :class="{ stale: dailyStale }"
+        :title="dailyMeta ? `${dailyMeta.pulledOn} 从 MCP 拉取，${dailyMeta.count} 个 ASIN；规则见 README「每日 MCP 数据」` : '还没有每日 MCP 数据，见 README「每日 MCP 数据」'"
+      >
+        {{ dailyMeta ? `销量/库存截至 ${fmtMd(dailyMeta.salesThrough)}` : '没有每日数据' }}
+      </NTag>
+      <NRadioGroup v-model:value="viewMode" class="view-switch" size="medium">
+        <NRadioButton v-for="v in VIEWS" :key="v.id" :value="v.id">{{ v.label }}</NRadioButton>
+      </NRadioGroup>
       <span class="topbar-spacer" />
-      <el-input v-model="asinSearch" class="top-search" placeholder="搜索 ASIN / FNSKU / 品名" clearable />
-      <el-dropdown trigger="click" @command="onMoreCommand">
-        <el-button>⋯ 更多</el-button>
-        <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item command="shops">店铺管理</el-dropdown-item>
-            <el-dropdown-item command="products">ASIN 主数据</el-dropdown-item>
-            <el-dropdown-item command="fields">字段设置</el-dropdown-item>
-            <el-dropdown-item command="copy-non-abandoned" :disabled="!nonAbandonedVisibleAsins.length" divided>
-              复制非放弃 ASIN（{{ nonAbandonedVisibleAsins.length }}）
-            </el-dropdown-item>
-            <el-dropdown-item command="export-pdf" :disabled="!canExportLocalWarehousePdf || exportPdfBusy">
-              <div class="more-item">
-                <span>{{ exportPdfBusy ? '导出 PDF 中...' : '导出本地仓库 PDF' }}</span>
-                <small v-if="!canExportLocalWarehousePdf">{{ exportLocalWarehouseDisabledReason }}</small>
-              </div>
-            </el-dropdown-item>
-          </el-dropdown-menu>
-        </template>
-      </el-dropdown>
-      <el-button type="primary" :loading="importLoading || importBusy" :disabled="importLoading || importBusy" @click="openImport">
+      <NInput v-model:value="asinSearch" class="top-search" placeholder="搜索 ASIN / FNSKU / 品名" clearable />
+      <NDropdown trigger="click" :options="moreMenuOptions" @select="onMoreCommand">
+        <NButton secondary>⋯ 更多</NButton>
+      </NDropdown>
+      <NButton type="primary" :loading="importLoading || importBusy" :disabled="importLoading || importBusy" @click="openImport">
         {{ importLoading ? '扫描中...' : importBusy ? '导入中...' : '扫描并导入' }}
-      </el-button>
+      </NButton>
     </header>
 
     <div class="filter-row">
       <span class="result-count"><strong>{{ groupCount }}</strong> 个父组 · <strong>{{ asinCount }}</strong> 个 ASIN</span>
-      <el-button size="small" @click="showFieldPanel = true">字段</el-button>
+      <NButton size="small" secondary @click="showFieldPanel = true">字段设置</NButton>
       <span class="topbar-spacer" />
       <button v-if="hasActiveFilters" type="button" class="filter-reset" @click="resetFilters">重置</button>
       <FilterChip v-if="viewMode !== 'plan'" v-model="shopFilter" label="店铺" :options="shopOptions" />
@@ -2165,7 +2472,7 @@ onBeforeUnmount(() => {
         <strong>重点产品汇总</strong>
         <span>当前筛选下 {{ asinCount }} 个重点 ASIN · {{ currentWeekId }} 对比上一周</span>
         <span class="focus-bar-spacer" />
-        <el-button :disabled="!asinCount" title="复制当前筛选下的重点关注 ASIN，每行一个" @click="copyFocusAsins">一键导出ASIN</el-button>
+        <NButton size="small" secondary :disabled="!asinCount" title="复制当前筛选下的重点关注 ASIN，每行一个" @click="copyFocusAsins">一键导出ASIN</NButton>
       </div>
       <div v-if="focusSummary" class="focus-bar-grid">
         <div v-for="it in focusSummary" :key="it.key" class="focus-bar-kpi">
@@ -2206,10 +2513,15 @@ onBeforeUnmount(() => {
               : '当前筛选条件下没有数据'
         }}
       </div>
-      <table v-else>
+      <NTable v-else :bordered="false" :single-line="false" class="main-table" :class="{ 'fit-table': !hasExtraCols, 'has-extra-cols': hasExtraCols }">
+        <colgroup>
+          <col class="cg-select" />
+          <col class="cg-product" />
+          <col v-for="col in compactCols" :key="'cg-' + col.id" :class="col.colClass" />
+        </colgroup>
         <thead>
           <tr class="group-row">
-            <th :colspan="fixedSpan" class="group-head-fixed"></th>
+            <th colspan="2" class="group-head-fixed"></th>
             <th
               v-for="g in headerGroups"
               :key="g.first"
@@ -2230,18 +2542,34 @@ onBeforeUnmount(() => {
               />
             </th>
             <th
-              v-for="(col, i) in displayCols"
-              :key="col.name"
-              :class="{
-                'fix-left': col.fixed,
-                'fix-last': col.fixed && col.name === 'ASIN',
-                num: numericColumns[col.name] || GROUP_OF_COL[col.name] === '补货',
-                'group-start': !col.fixed && groupStartCols.has(col.name),
-              }"
-              :style="col.fixed ? fixedColStyle(i, col.name) : null"
-              :title="HEADER_TITLES[col.name]"
+              class="fix-left fix-last col-product-cell"
+              data-label="产品"
+              :data-cols="showCategoryInProduct ? '产品,ASIN,产品分类' : '产品,ASIN'"
             >
-              {{ headerParts(col.name)[0] }}<wbr />{{ headerParts(col.name)[1] }}
+              产品
+            </th>
+            <th
+              v-for="col in compactCols"
+              :key="col.id"
+              :class="[
+                col.colClass,
+                {
+                  num: isCompactNumeric(col),
+                  'group-start': groupStartCols.has(col.id),
+                  'win-yesterday': col.window === '昨日',
+                },
+              ]"
+              :title="compactHeaderTitle(col)"
+              :data-label="col.dataLabel"
+              :data-cols="col.sourceCols.map(displayColName).join(',') || null"
+            >
+              <template v-if="col.headerLines && col.headerLines[1]">
+                <span class="th-sub">{{ col.headerLines[0] }}</span>
+                <span class="th-main">{{ col.headerLines[1] }}</span>
+              </template>
+              <template v-else>
+                {{ compactHeaderParts(col)[0] }}<wbr />{{ compactHeaderParts(col)[1] }}
+              </template>
             </th>
           </tr>
         </thead>
@@ -2266,31 +2594,8 @@ onBeforeUnmount(() => {
                   />
                 </div>
               </td>
-              <td
-                v-for="(col, i) in displayCols"
-                :key="col.name + '-' + (item.row.asin || item.row._rowIndex)"
-                :class="{
-                  'fix-left': col.fixed,
-                  'fix-last': col.fixed && col.name === 'ASIN',
-                  num: numericColumns[col.name] || GROUP_OF_COL[col.name] === '补货',
-                  'cell-name': col.name === '品名',
-                  'cell-edit': isEditableCol(col.name),
-                  'group-start': !col.fixed && groupStartCols.has(col.name),
-                }"
-                :style="col.fixed ? fixedColStyle(i, col.name) : null"
-              >
-                <template v-if="editColKey(col.name) === 'category'">
-                  <el-select
-                    :class="['cell-ep-select', 'cat-' + (rowProduct(item.row)?.category || '正常')]"
-                    size="small"
-                    :model-value="rowProduct(item.row)?.category || '正常'"
-                    @change="patchProduct(item.row.asin, { category: $event }, { shopId: rowShopId(item.row) })"
-                  >
-                    <el-option v-for="opt in CATEGORY_OPTIONS" :key="opt" :value="opt" :label="opt" />
-                  </el-select>
-                </template>
-                <template v-else-if="col.name === '品名'">
-                  <div class="product-cell">
+              <td class="fix-left fix-last cell-name cell-edit col-product-cell">
+                <div class="product-cell">
                   <button
                     v-if="amazonMainImageUrl(item.row)"
                     class="name-image-btn"
@@ -2306,13 +2611,24 @@ onBeforeUnmount(() => {
                   </button>
                   <div v-else class="name-image-placeholder">—</div>
                   <div class="name-cell-stack">
-                    <input
-                      class="cell-input cell-input-name"
-                      type="text"
-                      :value="rowProduct(item.row)?.name ?? ''"
-                      @change="commitEditableText(item.row, 'name', $event)"
-                      @blur="commitEditableText(item.row, 'name', $event)"
-                    />
+                    <div class="name-head-row">
+                      <input
+                        class="cell-input cell-input-name"
+                        type="text"
+                        :value="rowProduct(item.row)?.name ?? ''"
+                        @change="commitEditableText(item.row, 'name', $event)"
+                        @blur="commitEditableText(item.row, 'name', $event)"
+                      />
+                      <NSelect
+                        v-if="showCategoryInProduct"
+                        :class="['cell-cat-select', 'cat-' + (rowProduct(item.row)?.category || '正常')]"
+                        size="tiny"
+                        :consistent-menu-width="false"
+                        :options="categorySelectOptions"
+                        :value="rowProduct(item.row)?.category || '正常'"
+                        @update:value="patchProduct(item.row.asin, { category: $event }, { shopId: rowShopId(item.row) })"
+                      />
+                    </div>
                     <div class="title-tooltip-wrap name-title-subrow">
                       <input
                         class="cell-input cell-input-title"
@@ -2324,7 +2640,134 @@ onBeforeUnmount(() => {
                         @blur="commitEditableText(item.row, 'productTitle', $event)"
                       />
                     </div>
+                    <div v-if="asinValue(item.row)" class="asin-inline-row">
+                      <span v-if="isFocus(item.row)" class="focus-star" title="重点关注（src/data/focusProducts.json）">★</span>
+                      <a
+                        v-if="asinUrl(item.row)"
+                        class="asin-link"
+                        :href="asinUrl(item.row)"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >{{ asinValue(item.row) }}</a>
+                      <span class="shop-code">{{ shopCodeOf(rowShopName(item.row)) }}</span>
+                      <button
+                        class="asin-action-btn"
+                        :class="{ copied: isAsinCopied(item.row) }"
+                        type="button"
+                        @click="copyAsin(item.row)"
+                      >{{ isAsinCopied(item.row) ? '✓ 已复制' : '复制' }}</button>
+                      <a
+                        v-if="orderUrl(item.row)"
+                        class="asin-action-btn order"
+                        :href="orderUrl(item.row)"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >去下单</a>
+                      <span v-else class="asin-action-btn disabled" title="产品数据里没有后台 listingUuid">去下单</span>
+                    </div>
                   </div>
+                </div>
+              </td>
+              <td
+                v-for="col in compactCols"
+                :key="col.id + '-' + (item.row.asin || item.row._rowIndex)"
+                :class="[
+                  col.colClass,
+                  {
+                    num: isCompactNumeric(col),
+                    'cell-stacked': col.kind === 'window-axis' || col.kind === 'windowed' || col.kind === 'window-extra',
+                    'cell-edit': col.kind === 'single' && isEditableCol(col.name),
+                    'group-start': groupStartCols.has(col.id),
+                  },
+                ]"
+              >
+                <template v-if="col.kind === 'window-axis'">
+                  <div class="win-stack win-axis" :style="{ '--win-rows': activeWindows.length }">
+                    <div
+                      v-for="w in activeWindows"
+                      :key="w"
+                      class="win-line win-axis-label"
+                      :class="{ 'win-yesterday': w === '昨日', 'win-7d': w === '前7天', 'win-30d': w === '前30天' }"
+                      :title="windowRangeText(w)"
+                    >{{ w }}</div>
+                  </div>
+                </template>
+                <template v-else-if="col.kind === 'windowed'">
+                  <div class="win-stack" :style="{ '--win-rows': activeWindows.length }">
+                    <div
+                      v-for="w in activeWindows"
+                      :key="w"
+                      class="win-line"
+                      :class="{ 'win-yesterday': w === '昨日', 'win-7d': w === '前7天', 'win-30d': w === '前30天' }"
+                      :title="windowSlotTitle(col, w)"
+                    >
+                      <span v-if="windowCell(item.row, col.slots[w])" :class="windowCell(item.row, col.slots[w]).cls">{{ windowCell(item.row, col.slots[w]).text }}</span>
+                    </div>
+                  </div>
+                </template>
+                <template v-else-if="col.kind === 'window-extra'">
+                  <div class="win-stack win-extra-stack" :style="{ '--win-rows': activeWindows.length }">
+                    <div
+                      v-for="w in activeWindows"
+                      :key="w"
+                      class="win-line win-extra-line"
+                      :class="{ 'win-yesterday': w === '昨日', 'win-7d': w === '前7天', 'win-30d': w === '前30天' }"
+                      :title="windowExtraTitle(col, w)"
+                    >
+                      <span v-if="windowExtraText(item.row, col, w)" class="win-extra-val">{{ windowExtraText(item.row, col, w) }}</span>
+                    </div>
+                  </div>
+                </template>
+                <template v-else-if="col.kind === 'plan-combo'">
+                  <div class="plan-combo-cell">
+                    <template v-if="col.hasSuggested">
+                      <button
+                        v-if="rowPlan(item.row)"
+                        type="button"
+                        class="suggest-cell"
+                        :class="`tone-${suggestedView(item.row).tone}`"
+                        :title="suggestedTitle(item.row)"
+                        @click="toggleInventoryRow(item.row.asin, 'plan')"
+                      >
+                        <strong v-if="suggestedView(item.row).qty">{{ suggestedView(item.row).qty }}</strong>
+                        <small>{{ suggestedView(item.row).sub }}</small>
+                      </button>
+                    </template>
+                    <template v-if="col.hasProgress">
+                      <div v-if="progressView(item.row)" class="progress-cell" :class="{ overdue: cellAlertClass(item.row, '批次进度') }">
+                        <small>{{ progressView(item.row).text }}</small>
+                        <span class="progress-bar"><i :style="{ width: `${progressView(item.row).pct}%` }" /></span>
+                      </div>
+                    </template>
+                  </div>
+                </template>
+                <template v-else-if="col.name === '静态补货'">
+                  <div v-if="restockCell(item.row).view" class="restock-cell" :title="restockCell(item.row).title">
+                    <span v-if="restockCell(item.row).view.qty || restockCell(item.row).view.status || restockCell(item.row).view.flags.length" class="restock-head">
+                      <i v-for="f in restockCell(item.row).view.flags" :key="f" class="restock-flag">{{ f }}</i>
+                      <strong v-if="restockCell(item.row).view.qty" class="v-amber">{{ restockCell(item.row).view.qty }}<span class="restock-unit"> 件</span><span v-if="restockCell(item.row).view.boxes" class="restock-boxes">{{ restockCell(item.row).view.boxes }}</span></strong>
+                      <strong v-else-if="restockCell(item.row).view.status" class="v-amber">{{ restockCell(item.row).view.status }}</strong>
+                    </span>
+                    <small class="restock-sub">
+                      <template v-for="(part, i) in restockCell(item.row).view.subParts" :key="i">
+                        <span v-if="i" class="restock-sep"> · </span><span>{{ part }}</span>
+                      </template>
+                    </small>
+                  </div>
+                </template>
+                <template v-else-if="editColKey(col.name) === 'note'">
+                  <div class="note-tooltip-wrap">
+                    <input
+                      class="cell-input cell-input-note"
+                      type="text"
+                      :value="getWeekNote(item.row.asin)"
+                      placeholder="本周备注"
+                      @mouseenter="updateNoteOverflow(item.row.asin, $event)"
+                      @focus="updateNoteOverflow(item.row.asin, $event)"
+                      @change="patchWeekNote(item.row.asin, $event.target.value)"
+                      @blur="patchWeekNote(item.row.asin, $event.target.value)"
+                    />
+                    <span v-if="shouldShowNoteTooltip(item.row.asin)" class="note-tooltip-bubble">{{ getWeekNote(item.row.asin) }}</span>
                   </div>
                 </template>
                 <template v-else-if="editColKey(col.name) === 'productTitle'">
@@ -2339,60 +2782,13 @@ onBeforeUnmount(() => {
                 <template
                   v-else-if="editColKey(col.name) === 'restockCycle' || editColKey(col.name) === 'localWarehouse' || editColKey(col.name) === 'orderedQty'"
                 >
-                  <el-input
-                    class="cell-ep-input cell-ep-input-num"
+                  <input
+                    class="cell-input cell-input-num"
                     type="number"
-                    size="small"
-                    :model-value="rowProduct(item.row)?.[editColKey(col.name)] ?? ''"
+                    :value="rowProduct(item.row)?.[editColKey(col.name)] ?? ''"
                     @change="commitEditableNumber(item.row, editColKey(col.name), $event)"
                     @blur="commitEditableNumber(item.row, editColKey(col.name), $event)"
                   />
-                </template>
-                <template v-else-if="editColKey(col.name) === 'note'">
-                  <div class="note-tooltip-wrap">
-                    <input
-                      class="cell-input"
-                      type="text"
-                      :value="getWeekNote(item.row.asin)"
-                      placeholder="本周备注"
-                      @mouseenter="updateNoteOverflow(item.row.asin, $event)"
-                      @focus="updateNoteOverflow(item.row.asin, $event)"
-                      @change="patchWeekNote(item.row.asin, $event.target.value)"
-                      @blur="patchWeekNote(item.row.asin, $event.target.value)"
-                    />
-                    <span v-if="shouldShowNoteTooltip(item.row.asin)" class="note-tooltip-bubble">{{ getWeekNote(item.row.asin) }}</span>
-                  </div>
-                </template>
-                <template v-else-if="col.name === 'ASIN'">
-                  <div v-if="asinValue(item.row)" class="asin-block">
-                    <div class="asin-line">
-                      <span v-if="isFocus(item.row)" class="focus-star" title="重点关注（src/data/focusProducts.json）">★</span>
-                      <a
-                        v-if="asinUrl(item.row)"
-                        class="asin-link"
-                        :href="asinUrl(item.row)"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >{{ asinValue(item.row) }}</a>
-                    </div>
-                    <div class="asin-meta-line">
-                      <span class="shop-code">{{ shopCodeOf(rowShopName(item.row)) }}</span>
-                      <button
-                        class="asin-action-btn"
-                        :class="{ copied: isAsinCopied(item.row) }"
-                        type="button"
-                        @click="copyAsin(item.row)"
-                      >{{ isAsinCopied(item.row) ? '✓ 已复制' : '复制ASIN' }}</button>
-                      <a
-                        v-if="orderUrl(item.row)"
-                        class="asin-action-btn order"
-                        :href="orderUrl(item.row)"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >去下单</a>
-                      <span v-else class="asin-action-btn disabled" title="产品数据里没有后台 listingUuid">去下单</span>
-                    </div>
-                  </div>
                 </template>
                 <template v-else-if="col.name === '产品图片'">
                   <div v-if="productImageUrls(item.row).length" class="product-image-list">
@@ -2408,43 +2804,6 @@ onBeforeUnmount(() => {
                   </div>
                   <span v-else>—</span>
                 </template>
-                <template v-else-if="col.name === '建议补货'">
-                  <button
-                    v-if="rowPlan(item.row)"
-                    type="button"
-                    class="suggest-cell"
-                    :class="`tone-${suggestedView(item.row).tone}`"
-                    :title="suggestedTitle(item.row)"
-                    @click="toggleInventoryRow(item.row.asin, 'plan')"
-                  >
-                    <strong v-if="suggestedView(item.row).qty">{{ suggestedView(item.row).qty }}</strong>
-                    <small>{{ suggestedView(item.row).sub }}</small>
-                  </button>
-                  <span v-else class="v-dim" title="没有补货批次计划">—</span>
-                </template>
-                <template v-else-if="col.name === '静态补货'">
-                  <div v-if="restockCell(item.row).view" class="restock-cell" :title="restockCell(item.row).title">
-                    <span class="restock-head">
-                      <i v-for="f in restockCell(item.row).view.flags" :key="f" class="restock-flag">{{ f }}</i>
-                      <strong v-if="restockCell(item.row).view.qty" class="v-amber">{{ restockCell(item.row).view.qty }}<span class="restock-unit"> 件</span><span v-if="restockCell(item.row).view.boxes" class="restock-boxes">{{ restockCell(item.row).view.boxes }}</span></strong>
-                      <strong v-else-if="restockCell(item.row).view.status" class="v-amber">{{ restockCell(item.row).view.status }}</strong>
-                      <span v-else class="v-dim">—</span>
-                    </span>
-                    <small class="restock-sub">
-                      <template v-for="(part, i) in restockCell(item.row).view.subParts" :key="i">
-                        <span v-if="i" class="restock-sep"> · </span><span>{{ part }}</span>
-                      </template>
-                    </small>
-                  </div>
-                  <span v-else class="v-dim" :title="restockCell(item.row).title">—</span>
-                </template>
-                <template v-else-if="col.name === '批次进度'">
-                  <div v-if="progressView(item.row)" class="progress-cell" :class="{ overdue: cellAlertClass(item.row, col.name) }">
-                    <small>{{ progressView(item.row).text }}</small>
-                    <span class="progress-bar"><i :style="{ width: `${progressView(item.row).pct}%` }" /></span>
-                  </div>
-                  <span v-else class="v-dim">—</span>
-                </template>
                 <template v-else>
                   <span :class="cellView(item.row, col.name).cls">{{ cellView(item.row, col.name).text }}</span>
                 </template>
@@ -2454,7 +2813,7 @@ onBeforeUnmount(() => {
               v-if="isInventoryRowExpanded(item.row.asin) || isInventoryRowClosing(item.row.asin)"
               class="inventory-row"
             >
-              <td :colspan="displayCols.length + 1" class="inventory-detail-cell">
+              <td :colspan="totalColSpan" class="inventory-detail-cell">
                 <div class="detail-collapse" :class="{ closing: isInventoryRowClosing(item.row.asin) }">
                 <div class="detail-collapse-inner">
                 <div class="detail-sticky">
@@ -2473,7 +2832,13 @@ onBeforeUnmount(() => {
                   </button>
                 </div>
 
-                <div v-if="rowDetailTab(item.row) === 'trend'" class="trend-tab-pane">
+                <WeeklyProfitPanel
+                  v-if="rowDetailTab(item.row) === 'profit'"
+                  :series="rowTrendSeries(item.row)"
+                  :loading="trendLoading"
+                />
+
+                <div v-else-if="rowDetailTab(item.row) === 'trend'" class="trend-tab-pane">
                   <AdPerformanceBoard
                     :product="rowProduct(item.row)"
                     :date-range="listingAdRange"
@@ -2530,15 +2895,15 @@ onBeforeUnmount(() => {
                   <div class="inventory-item"><span>重量类型</span><strong>{{ weightTypeText(item.row) }}</strong></div>
                   <div class="inventory-item inventory-packing-mode">
                     <span>装箱方式</span>
-                    <el-radio-group
+                    <NRadioGroup
                       class="packing-mode-control"
-                      :model-value="rowPackingMode(item.row)"
+                      :value="rowPackingMode(item.row)"
                       size="small"
-                      @change="setPackingMode(item.row, $event)"
+                      @update:value="setPackingMode(item.row, $event)"
                     >
-                      <el-radio-button value="full">整箱</el-radio-button>
-                      <el-radio-button value="mixed">混装</el-radio-button>
-                    </el-radio-group>
+                      <NRadioButton value="full">整箱</NRadioButton>
+                      <NRadioButton value="mixed">混装</NRadioButton>
+                    </NRadioGroup>
                   </div>
                   <div class="inventory-item"><span>静态补货</span><strong :title="restockCell(item.row).title">{{ getCell(item.row, '静态补货') || '—' }}{{ restockCell(item.row).view?.boxes || '' }}</strong></div>
                   <label class="inventory-item inventory-input-item">
@@ -2591,22 +2956,23 @@ onBeforeUnmount(() => {
                     <strong v-else>—</strong>
                   </div>
                   <div class="inventory-btn-group">
-                    <button
-                      class="inventory-arrived-btn"
-                      type="button"
+                    <NButton
+                      type="primary"
+                      size="small"
                       :disabled="!(Number(rowProduct(item.row)?.orderedQty) > 0)"
                       @click="markOrderedArrived(item.row)"
                     >
                       已到库
-                    </button>
-                    <button
-                      class="inventory-shipped-btn"
-                      type="button"
+                    </NButton>
+                    <NButton
+                      type="error"
+                      secondary
+                      size="small"
                       :disabled="!(Number(rowProduct(item.row)?.localWarehouse) > 0)"
                       @click="markLocalShipped(item.row)"
                     >
                       已发出
-                    </button>
+                    </NButton>
                   </div>
                 </div>
                 </template>
@@ -2617,20 +2983,15 @@ onBeforeUnmount(() => {
             </tr>
           </template>
         </tbody>
-      </table>
+      </NTable>
     </div>
 
     <transition name="selbar">
       <div v-if="selectedAsinCount" class="selbar">
         <strong>已选 {{ selectedAsinCount }} 个 ASIN</strong>
-        <el-dropdown trigger="click" :disabled="batchCategoryBusy" @command="applyBatchCategory">
+        <NDropdown trigger="click" :options="batchCategoryOptions" :disabled="batchCategoryBusy" @select="applyBatchCategory">
           <button type="button" class="selbar-btn">{{ batchCategoryBusy ? '修改中...' : '改分类 ▾' }}</button>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item v-for="opt in CATEGORY_OPTIONS" :key="`batch-${opt}`" :command="opt">{{ opt }}</el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
+        </NDropdown>
         <button type="button" class="selbar-btn" @click="copySelectedAsins">复制 ASIN</button>
         <button
           type="button"
@@ -2645,180 +3006,213 @@ onBeforeUnmount(() => {
       </div>
     </transition>
 
-    <el-dialog
-      :model-value="imagePreview.show"
-      class="opa-dialog image-preview-ep"
-      width="min(92vw, 1120px)"
-      align-center
-      :show-close="false"
-      @update:model-value="(v) => { if (!v) closeImagePreview() }"
+    <NModal
+      :show="imagePreview.show"
+      preset="card"
+      class="opa-modal image-preview-modal"
+      :closable="false"
+      style="width: min(92vw, 1120px)"
+      @update:show="(v) => { if (!v) closeImagePreview() }"
     >
       <template #header>
         <div class="image-preview-head">
           <span>{{ imagePreview.title || '图片预览' }}</span>
-          <el-button circle size="small" @click="closeImagePreview">✕</el-button>
+          <NButton circle size="small" secondary @click="closeImagePreview">✕</NButton>
         </div>
       </template>
       <div class="image-preview-stage">
-        <el-button
+        <NButton
           v-if="imagePreview.urls.length > 1"
           class="image-preview-nav image-preview-nav-prev"
           circle
+          secondary
           @click="prevPreviewImage"
         >
           ‹
-        </el-button>
+        </NButton>
         <img :src="currentPreviewImageUrl" :alt="imagePreview.title" class="image-preview-large" />
-        <el-button
+        <NButton
           v-if="imagePreview.urls.length > 1"
           class="image-preview-nav image-preview-nav-next"
           circle
+          secondary
           @click="nextPreviewImage"
         >
           ›
-        </el-button>
+        </NButton>
       </div>
       <div v-if="imagePreview.urls.length > 1" class="image-preview-indicator">
         {{ imagePreview.index + 1 }} / {{ imagePreview.urls.length }}
       </div>
-    </el-dialog>
+    </NModal>
 
-    <el-dialog v-model="showFieldPanel" class="opa-dialog" title="字段配置" width="920px" top="6vh">
-      <div class="drawer-tip">
-        固定列：亚马逊主图、品名、ASIN（不可调整）。其它字段可自定义显隐与顺序，配置保存在浏览器。
-      </div>
-      <div class="drawer-actions">
-        <el-button @click="setAllColsVisible(true)">全选</el-button>
-        <el-button @click="setAllColsVisible(false)">全不选</el-button>
-        <el-button @click="resetColConfig">重置</el-button>
-      </div>
-      <el-table :data="customCols" border class="opa-table" max-height="460">
-        <el-table-column label="显示" width="80" align="center">
-          <template #default="scope">
-            <el-switch :model-value="scope.row.visible" @change="toggleColVisible(scope.$index)" />
-          </template>
-        </el-table-column>
-        <el-table-column label="字段">
-          <template #default="scope">
-            <span>{{ displayColName(scope.row.name) }}</span>
-            <el-tag v-if="isCalcCol(scope.row.name)" size="small" type="warning" effect="plain" style="margin-left: 8px">公式</el-tag>
-            <el-tag v-else-if="EXTRA_COL_NAMES.includes(scope.row.name)" size="small" effect="plain" style="margin-left: 8px">可编辑</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="顺序" width="140" align="center">
-          <template #default="scope">
-            <el-button size="small" :disabled="scope.$index === 0" @click="moveCol(scope.$index, -1)">上移</el-button>
-            <el-button size="small" :disabled="scope.$index === customCols.length - 1" @click="moveCol(scope.$index, 1)">下移</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-dialog>
-
-    <el-dialog v-model="showShopPanel" class="opa-dialog" title="店铺管理" width="860px" top="6vh">
-      <div class="drawer-tip">
-        数据存于 <code>src/data/shops.json</code>。导入周数据时新店铺会自动追加。
-      </div>
-      <div class="shop-form">
-        <el-form label-width="88px" label-position="left" class="opa-form-inline">
-          <div class="form-grid shop-grid">
-            <el-form-item label="店铺名称 *">
-              <el-input v-model="shopForm.name" placeholder="例如 LPH-主店三号" />
-            </el-form-item>
-            <el-form-item label="国家">
-              <el-input v-model="shopForm.country" placeholder="美国 / 日本..." />
-            </el-form-item>
-            <el-form-item label="备注" class="form-row-wide">
-              <el-input v-model="shopForm.note" placeholder="选填" />
-            </el-form-item>
-          </div>
-        </el-form>
-        <div class="form-actions">
-          <el-button type="primary" @click="saveShop">{{ shopEditingId ? '保存修改' : '新增店铺' }}</el-button>
-          <el-button v-if="shopEditingId" @click="resetShopForm">取消</el-button>
-          <span v-if="shopMessage" class="form-msg">{{ shopMessage }}</span>
+    <NModal v-model:show="showFieldPanel" preset="card" class="opa-modal" title="字段配置" style="width: min(92vw, 920px)">
+      <div class="modal-stack">
+        <NAlert type="info" :show-icon="false">
+          固定列：产品（主图、品名、标题、ASIN）。销售与运营按「昨日 / 前7天 / 前30天」纵向堆叠，产品分类并入产品列，建议补货与批次进度合并展示。其它字段可自定义显隐与顺序，配置保存在浏览器。
+        </NAlert>
+        <div class="drawer-actions">
+          <NButton size="small" secondary @click="setAllColsVisible(true)">全选</NButton>
+          <NButton size="small" secondary @click="setAllColsVisible(false)">全不选</NButton>
+          <NButton size="small" secondary @click="resetColConfig">重置</NButton>
+        </div>
+        <div class="modal-table-wrap modal-table-tall">
+          <NTable :bordered="true" :single-line="false" size="small" class="opa-table">
+            <thead>
+              <tr>
+                <th style="width: 84px; text-align: center">显示</th>
+                <th>字段</th>
+                <th style="width: 150px; text-align: center">顺序</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(row, idx) in customCols" :key="row.name">
+                <td style="text-align: center">
+                  <NSwitch :value="row.visible" @update:value="toggleColVisible(idx)" />
+                </td>
+                <td>
+                  <span>{{ displayColName(row.name) }}</span>
+                  <NTag v-if="isCalcCol(row.name)" size="small" type="warning" :bordered="false" style="margin-left: 8px">公式</NTag>
+                  <NTag v-else-if="EXTRA_COL_NAMES.includes(row.name)" size="small" :bordered="false" style="margin-left: 8px">可编辑</NTag>
+                </td>
+                <td style="text-align: center">
+                  <div class="table-row-btns">
+                    <NButton size="tiny" secondary :disabled="idx === 0" @click="moveCol(idx, -1)">上移</NButton>
+                    <NButton size="tiny" secondary :disabled="idx === customCols.length - 1" @click="moveCol(idx, 1)">下移</NButton>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </NTable>
         </div>
       </div>
-      <div class="shop-list-head">已有店铺（{{ shops.length }}）</div>
-      <el-table :data="shops" border class="opa-table" max-height="380" empty-text="还没有店铺">
-        <el-table-column prop="name" label="店铺名称" min-width="220" />
-        <el-table-column label="国家" min-width="110">
-          <template #default="scope">{{ scope.row.country || '—' }}</template>
-        </el-table-column>
-        <el-table-column label="备注" min-width="160">
-          <template #default="scope">{{ scope.row.note || '—' }}</template>
-        </el-table-column>
-        <el-table-column prop="id" label="ID" width="120" />
-        <el-table-column label="操作" width="150" fixed="right">
-          <template #default="scope">
-            <el-button size="small" @click="pickShop(scope.row)">编辑</el-button>
-            <el-button size="small" type="danger" plain @click="deleteShop(scope.row)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-dialog>
+    </NModal>
 
-    <el-dialog v-model="showProductPanel" class="opa-dialog" :title="`ASIN 主数据（${products.length}）`" width="1080px" top="4vh">
-      <div class="drawer-tip">
-        数据存于 <code>src/data/products/{shopId}.json</code>（每个店铺一个文件）。导入周数据时新 ASIN 会根据店铺自动归属。
-      </div>
-
-      <div class="shop-form">
-        <el-form label-width="88px" label-position="left" class="opa-form-inline">
-          <div class="form-grid">
-            <el-form-item label="ASIN *">
-              <el-input v-model="productForm.asin" :disabled="productEditing" />
-            </el-form-item>
-            <el-form-item label="父 ASIN">
-              <el-input v-model="productForm.parentAsin" />
-            </el-form-item>
-            <el-form-item label="品名" class="form-row-wide">
-              <el-input v-model="productForm.name" />
-            </el-form-item>
-            <el-form-item label="产品标题" class="form-row-wide">
-              <el-input v-model="productForm.productTitle" />
-            </el-form-item>
-            <el-form-item label="店铺 *">
-              <el-select v-model="productForm.shopId" placeholder="请选择店铺" style="width: 100%" filterable>
-                <el-option v-for="s in shops" :key="s.id" :value="s.id" :label="s.name" />
-              </el-select>
-            </el-form-item>
+    <NModal v-model:show="showShopPanel" preset="card" class="opa-modal" title="店铺管理" style="width: min(92vw, 880px)">
+      <div class="modal-stack">
+        <NAlert type="info" :show-icon="false">
+          数据存于 <code>src/data/shops.json</code>。导入周数据时新店铺会自动追加。
+        </NAlert>
+        <div class="shop-form">
+          <NForm label-placement="left" :label-width="88" size="small" :show-feedback="false" class="opa-form-inline">
+            <div class="form-grid shop-grid">
+              <NFormItem label="店铺名称 *">
+                <NInput v-model:value="shopForm.name" placeholder="例如 LPH-主店三号" />
+              </NFormItem>
+              <NFormItem label="国家">
+                <NInput v-model:value="shopForm.country" placeholder="美国 / 日本..." />
+              </NFormItem>
+              <NFormItem label="备注" class="form-row-wide">
+                <NInput v-model:value="shopForm.note" placeholder="选填" />
+              </NFormItem>
+            </div>
+          </NForm>
+          <div class="form-actions">
+            <NButton type="primary" size="small" @click="saveShop">{{ shopEditingId ? '保存修改' : '新增店铺' }}</NButton>
+            <NButton v-if="shopEditingId" size="small" secondary @click="resetShopForm">取消</NButton>
+            <span v-if="shopMessage" class="form-msg">{{ shopMessage }}</span>
           </div>
-        </el-form>
-        <div class="form-actions">
-          <el-button type="primary" @click="saveProduct">{{ productEditing ? '保存修改' : '新增 ASIN' }}</el-button>
-          <el-button v-if="productEditing" @click="resetProductForm">取消编辑</el-button>
-          <span v-if="productMessage" class="form-msg">{{ productMessage }}</span>
+        </div>
+        <div class="shop-list-head">已有店铺（{{ shops.length }}）</div>
+        <div v-if="!shops.length" class="modal-empty-tip">还没有店铺</div>
+        <div v-else class="modal-table-wrap">
+          <NTable :bordered="true" :single-line="false" size="small" class="opa-table">
+            <thead>
+              <tr>
+                <th style="min-width: 200px">店铺名称</th>
+                <th style="min-width: 100px">国家</th>
+                <th style="min-width: 150px">备注</th>
+                <th style="width: 110px">ID</th>
+                <th style="width: 140px">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="s in shops" :key="s.id">
+                <td>{{ s.name }}</td>
+                <td>{{ s.country || '—' }}</td>
+                <td>{{ s.note || '—' }}</td>
+                <td>{{ s.id }}</td>
+                <td>
+                  <div class="table-row-btns">
+                    <NButton size="tiny" secondary @click="pickShop(s)">编辑</NButton>
+                    <NButton size="tiny" type="error" secondary @click="deleteShop(s)">删除</NButton>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </NTable>
         </div>
       </div>
+    </NModal>
 
-      <div class="shop-list-head search-head">
-        <span>已有 ASIN ({{ filteredProducts.length }} / {{ products.length }})</span>
-        <el-input v-model="productSearch" clearable placeholder="搜索 ASIN / 品名 / 店铺" style="max-width: 360px" />
+    <NModal v-model:show="showProductPanel" preset="card" class="opa-modal" :title="`ASIN 主数据（${products.length}）`" style="width: min(94vw, 1100px)">
+      <div class="modal-stack">
+        <NAlert type="info" :show-icon="false">
+          数据存于 <code>src/data/products/{shopId}.json</code>（每个店铺一个文件）。导入周数据时新 ASIN 会根据店铺自动归属。
+        </NAlert>
+        <div class="shop-form">
+          <NForm label-placement="left" :label-width="88" size="small" :show-feedback="false" class="opa-form-inline">
+            <div class="form-grid">
+              <NFormItem label="ASIN *">
+                <NInput v-model:value="productForm.asin" :disabled="productEditing" />
+              </NFormItem>
+              <NFormItem label="父 ASIN">
+                <NInput v-model:value="productForm.parentAsin" />
+              </NFormItem>
+              <NFormItem label="品名" class="form-row-wide">
+                <NInput v-model:value="productForm.name" />
+              </NFormItem>
+              <NFormItem label="产品标题" class="form-row-wide">
+                <NInput v-model:value="productForm.productTitle" />
+              </NFormItem>
+              <NFormItem label="店铺 *">
+                <NSelect v-model:value="productForm.shopId" :options="shopSelectOptions" placeholder="请选择店铺" filterable />
+              </NFormItem>
+            </div>
+          </NForm>
+          <div class="form-actions">
+            <NButton type="primary" size="small" @click="saveProduct">{{ productEditing ? '保存修改' : '新增 ASIN' }}</NButton>
+            <NButton v-if="productEditing" size="small" secondary @click="resetProductForm">取消编辑</NButton>
+            <span v-if="productMessage" class="form-msg">{{ productMessage }}</span>
+          </div>
+        </div>
+
+        <div class="shop-list-head search-head">
+          <span>已有 ASIN ({{ filteredProducts.length }} / {{ products.length }})</span>
+          <NInput v-model:value="productSearch" size="small" clearable placeholder="搜索 ASIN / 品名 / 店铺" style="max-width: 340px" />
+        </div>
+        <div v-if="!filteredProducts.length" class="modal-empty-tip">还没有 ASIN，请先导入周数据</div>
+        <div v-else class="modal-table-wrap">
+          <NTable :bordered="true" :single-line="false" size="small" class="opa-table">
+            <thead>
+              <tr>
+                <th style="width: 140px">ASIN</th>
+                <th style="min-width: 200px">品名</th>
+                <th style="min-width: 260px">产品标题</th>
+                <th style="min-width: 150px">店铺</th>
+                <th style="width: 140px">父 ASIN</th>
+                <th style="width: 140px">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="p in filteredProducts" :key="`${p.shopId}-${p.asin}`">
+                <td><span class="shop-id">{{ p.asin }}</span></td>
+                <td>{{ p.name || '(未命名)' }}</td>
+                <td>{{ p.productTitle || '—' }}</td>
+                <td>{{ shopNameById.get(p.shopId) || '—' }}</td>
+                <td>{{ p.parentAsin || '—' }}</td>
+                <td>
+                  <div class="table-row-btns">
+                    <NButton size="tiny" secondary @click="pickProduct(p)">编辑</NButton>
+                    <NButton size="tiny" type="error" secondary @click="deleteProduct(p)">删除</NButton>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </NTable>
+        </div>
       </div>
-      <el-table :data="filteredProducts" border class="opa-table" max-height="400" empty-text="还没有 ASIN，请先导入周数据">
-        <el-table-column label="ASIN" width="150">
-          <template #default="scope"><span class="shop-id">{{ scope.row.asin }}</span></template>
-        </el-table-column>
-        <el-table-column label="品名" min-width="220">
-          <template #default="scope">{{ scope.row.name || '(未命名)' }}</template>
-        </el-table-column>
-        <el-table-column label="产品标题" min-width="300">
-          <template #default="scope">{{ scope.row.productTitle || '—' }}</template>
-        </el-table-column>
-        <el-table-column label="店铺" min-width="170">
-          <template #default="scope">{{ shopNameById.get(scope.row.shopId) || '—' }}</template>
-        </el-table-column>
-        <el-table-column label="父 ASIN" width="150">
-          <template #default="scope">{{ scope.row.parentAsin || '—' }}</template>
-        </el-table-column>
-        <el-table-column label="操作" width="150" fixed="right">
-          <template #default="scope">
-            <el-button size="small" @click="pickProduct(scope.row)">编辑</el-button>
-            <el-button size="small" type="danger" plain @click="deleteProduct(scope.row)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-dialog>
+    </NModal>
 
     <ImportDialog
       :show-import-panel="showImportPanel"
@@ -2839,4 +3233,5 @@ onBeforeUnmount(() => {
       @delete-week="deleteWeek"
     />
   </div>
+  </NConfigProvider>
 </template>

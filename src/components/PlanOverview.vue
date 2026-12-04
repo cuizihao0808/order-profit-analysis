@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import { NAlert, NButton, NRadioButton, NRadioGroup } from 'naive-ui'
 import { fmtNum } from '../lib/trendMetrics.js'
 
 /**
@@ -7,9 +8,9 @@ import { fmtNum } from '../lib/trendMetrics.js'
  * 批次是按店铺划分的，所以这里一次只看一个店铺。
  */
 const props = defineProps({
-  plans: { type: Array, default: () => [] }, // 已排序的计划
-  plan: { type: Object, default: null }, // 当前店铺的计划
-  summary: { type: Object, default: null }, // buildShippingSummary(plan)
+  plans: { type: Array, default: () => [] },
+  plan: { type: Object, default: null },
+  summary: { type: Object, default: null },
   warnings: { type: Array, default: () => [] },
   today: { type: String, default: '' },
   saving: { type: Boolean, default: false },
@@ -24,7 +25,6 @@ const emit = defineEmits(['mark', 'copy'])
 function fmtMoney(n) {
   return n == null || !Number.isFinite(n) ? '—' : `¥${fmtNum(n)}`
 }
-/** ISO 时间 → 本地日期 YYYY-MM-DD */
 function localDay(iso) {
   if (!iso) return '—'
   const d = new Date(iso)
@@ -81,32 +81,34 @@ function batchStatusText(b) {
   <section class="po">
     <div class="po-bar">
       <span class="tool-label">补货店铺</span>
-      <el-button
+      <NButton
         v-for="p in plans"
         :key="p.shop"
-        :type="p.shop === activeShop ? 'primary' : ''"
+        size="small"
+        :type="p.shop === activeShop ? 'primary' : 'default'"
+        :secondary="p.shop !== activeShop"
         class="po-shop-btn"
         :class="{ active: p.shop === activeShop }"
         @click="activeShop = p.shop"
       >
         {{ shopLabel(p.shop) }}
         <span class="po-shop-count">{{ p.items.length }}</span>
-      </el-button>
+      </NButton>
       <span class="tool-label po-gap">显示</span>
-      <el-radio-group v-model="rowFilter">
-        <el-radio-button value="all">全部SKU</el-radio-button>
-        <el-radio-button value="pending">有待发</el-radio-button>
-        <el-radio-button value="done">已发完</el-radio-button>
-        <el-radio-button value="batch" :disabled="!activeBatch">仅所选批次</el-radio-button>
-      </el-radio-group>
+      <NRadioGroup v-model:value="rowFilter" size="small">
+        <NRadioButton value="all">全部SKU</NRadioButton>
+        <NRadioButton value="pending">有待发</NRadioButton>
+        <NRadioButton value="done">已发完</NRadioButton>
+        <NRadioButton value="batch" :disabled="!activeBatch">仅所选批次</NRadioButton>
+      </NRadioGroup>
       <span class="po-spacer" />
       <span v-if="plan" class="po-file" title="计划里的库存、在途按清单生成时的数据测算">
         {{ plan.file }} · 生成于 {{ localDay(plan.updatedAt) }}
       </span>
-      <el-button text @click="collapsed = !collapsed">{{ collapsed ? '展开汇总' : '收起汇总' }}</el-button>
+      <NButton size="small" quaternary @click="collapsed = !collapsed">{{ collapsed ? '展开汇总' : '收起汇总' }}</NButton>
     </div>
 
-    <div v-for="w in warnings" :key="w" class="po-warning">{{ w }}</div>
+    <NAlert v-for="w in warnings" :key="w" type="warning" :show-icon="false" class="po-warning">{{ w }}</NAlert>
 
     <div v-if="!plan" class="po-empty">
       还没有补货清单。把“补货清单_周批次版” CSV 放到 src/data/replenishment/ 后刷新页面
@@ -187,25 +189,25 @@ function batchStatusText(b) {
         </span>
       </div>
       <div class="po-batch-bar-actions">
-        <el-button @click="emit('copy', activeBatchInfo)">复制本批清单</el-button>
-        <el-button v-if="activeBatchInfo.shippedSkus" :disabled="saving" @click="emit('mark', activeBatchInfo, false)">
+        <NButton size="small" secondary @click="emit('copy', activeBatchInfo)">复制本批清单</NButton>
+        <NButton v-if="activeBatchInfo.shippedSkus" size="small" secondary :disabled="saving" @click="emit('mark', activeBatchInfo, false)">
           撤销本批已发货
-        </el-button>
-        <el-button
+        </NButton>
+        <NButton
+          size="small"
           type="primary"
           :disabled="saving || activeBatchInfo.status === 'done'"
           @click="emit('mark', activeBatchInfo, true)"
         >
           {{ activeBatchInfo.status === 'done' ? '本批已全部发货' : '整批标记已发货' }}
-        </el-button>
-        <el-button text @click="selectBatch(activeBatchInfo.key)">取消选择</el-button>
+        </NButton>
+        <NButton size="small" quaternary @click="selectBatch(activeBatchInfo.key)">取消选择</NButton>
       </div>
     </div>
   </section>
 </template>
 
 <style scoped>
-/* 收起 / 展开汇总：高度从 0fr 过渡到 1fr，内容同时淡入 */
 .po-fold {
   display: grid;
   grid-template-rows: 1fr;
@@ -213,7 +215,7 @@ function batchStatusText(b) {
 .po-fold-inner {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   min-height: 0;
   overflow: hidden;
 }
@@ -226,18 +228,16 @@ function batchStatusText(b) {
   grid-template-rows: 0fr;
   opacity: 0;
 }
-
 .po {
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin: 0 12px 8px;
-  padding: 10px 14px;
+  margin: 10px 16px;
+  padding: 12px 16px;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 14px;
-  box-shadow: 0 8px 24px rgba(38, 35, 30, 0.06);
+  border-radius: 12px;
 }
 .po-bar {
   display: flex;
@@ -253,38 +253,29 @@ function batchStatusText(b) {
 }
 .po-file {
   color: var(--muted);
-  font-size: 11px;
-}
-.po-shop-btn + .po-shop-btn {
-  margin-left: 0;
+  font-size: 12px;
 }
 .po-shop-count {
   margin-left: 6px;
   min-width: 18px;
-  padding: 0 5px;
+  padding: 0 6px;
   border-radius: 999px;
-  background: var(--tag-bg);
-  color: var(--tag-text);
-  font-size: 11px;
-  line-height: 16px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 18px;
   text-align: center;
 }
 .po-shop-btn.active .po-shop-count {
-  background: rgba(255, 255, 255, 0.2);
-  color: #fff;
-}
-.po-warning {
-  padding: 6px 12px;
-  border: 1px solid #f8dfb0;
-  background: #fffaf0;
-  color: #946200;
-  border-radius: 10px;
-  font-size: 12px;
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-weight: 700;
 }
 .po-empty {
-  padding: 12px 0;
+  padding: 16px 0;
   color: var(--muted);
   text-align: center;
+  font-size: 13px;
 }
 .po-kpis {
   display: grid;
@@ -292,60 +283,60 @@ function batchStatusText(b) {
   gap: 10px;
 }
 .po-kpi {
-  background: #f8fafc;
+  background: var(--surface-2);
   border: 1px solid var(--line-soft);
   border-radius: 10px;
-  padding: 10px 12px;
+  padding: 10px 14px;
   min-width: 0;
   transition: border-color 0.16s ease, background 0.16s ease;
 }
 .po-kpi:hover {
-  border-color: #cbd5e1;
-  background: #ffffff;
+  border-color: var(--line);
+  background: var(--surface-3);
 }
 .po-kpi-warn {
   background: var(--red-soft);
-  border-color: #fecaca;
+  border-color: rgba(248, 113, 113, 0.32);
 }
 .po-kpi-label {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .po-kpi-value {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
   color: var(--text-strong);
-  margin: 2px 0;
+  margin: 3px 0;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .po-kpi-value small {
   margin-left: 3px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--muted);
 }
 .po-kpi-sub {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .po-kpi-warn .po-kpi-sub {
-  color: #b42318;
+  color: var(--red);
 }
 .po-progress {
-  height: 4px;
+  height: 5px;
   border-radius: 999px;
-  background: var(--line-soft);
+  background: rgba(255, 255, 255, 0.08);
   overflow: hidden;
-  margin: 4px 0;
+  margin: 5px 0;
 }
 .po-progress i {
   display: block;
   height: 100%;
-  background: #13795b;
+  background: var(--green);
   border-radius: inherit;
   transition: width 0.2s ease;
 }
@@ -356,41 +347,36 @@ function batchStatusText(b) {
   padding-bottom: 4px;
 }
 .po-batch {
-  flex: 0 0 138px;
+  flex: 0 0 154px;
   text-align: left;
   font: inherit;
   color: var(--text);
   border: 1px solid var(--line);
   border-radius: 10px;
-  padding: 9px 11px;
-  background: #ffffff;
+  padding: 10px 12px;
+  background: var(--surface-2);
   cursor: pointer;
-  box-shadow: var(--shadow-xs);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, transform 0.15s ease;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
 }
 .po-batch:hover:not(:disabled) {
-  border-color: #94a3b8;
+  border-color: rgba(96, 165, 250, 0.55);
   transform: translateY(-1px);
-  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+  background: var(--surface-3);
 }
 .po-batch.active {
   border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent), 0 4px 12px rgba(15, 23, 42, 0.08);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 .po-batch.is-done {
-  background: #f3faf6;
-  border-color: #cce7d5;
-}
-.po-batch.is-done.active {
-  border-color: #13795b;
-  box-shadow: inset 0 0 0 1px #13795b;
+  background: var(--green-soft);
+  border-color: rgba(99, 226, 183, 0.3);
 }
 .po-batch.overdue {
-  border-color: #f3c7c5;
-  background: #fdf8f7;
+  border-color: rgba(248, 113, 113, 0.38);
+  background: var(--red-soft);
 }
 .po-batch.is-empty {
-  opacity: 0.45;
+  opacity: 0.4;
   cursor: default;
 }
 .po-batch-top {
@@ -405,29 +391,30 @@ function batchStatusText(b) {
   font-variant-numeric: tabular-nums;
 }
 .po-batch-status {
-  font-size: 11px;
-  padding: 0 6px;
+  font-size: 11.5px;
+  padding: 1px 7px;
   border-radius: 999px;
-  background: var(--tag-bg);
+  background: rgba(255, 255, 255, 0.08);
   color: var(--muted);
   white-space: nowrap;
 }
 .is-done .po-batch-status {
-  background: #dff1e7;
-  color: #13795b;
+  background: rgba(99, 226, 183, 0.18);
+  color: var(--green);
 }
 .is-partial .po-batch-status {
-  background: #111;
-  color: #fff;
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
 }
 .overdue .po-batch-status {
-  background: #ffe8e6;
-  color: #b42318;
+  background: rgba(248, 113, 113, 0.2);
+  color: var(--red);
 }
 .po-batch-note {
-  font-size: 11px;
-  color: #946200;
-  min-height: 16px;
+  font-size: 12px;
+  color: var(--amber);
+  min-height: 18px;
 }
 .po-batch-qty {
   font-size: 16px;
@@ -436,12 +423,12 @@ function batchStatusText(b) {
   font-variant-numeric: tabular-nums;
 }
 .po-batch-qty small {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--muted);
 }
 .po-batch-meta {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -452,9 +439,10 @@ function batchStatusText(b) {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px;
-  padding: 8px 12px;
+  padding: 10px 14px;
   border-radius: 10px;
-  background: var(--accent-soft-2);
+  background: var(--surface-2);
+  border: 1px solid var(--line-soft);
 }
 .po-batch-bar-info {
   display: flex;
@@ -462,7 +450,7 @@ function batchStatusText(b) {
   align-items: baseline;
   gap: 4px 14px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 .po-batch-bar-info strong {
@@ -473,9 +461,6 @@ function batchStatusText(b) {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-.po-batch-bar-actions .el-button + .el-button {
-  margin-left: 0;
 }
 @media (max-width: 1280px) {
   .po-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }

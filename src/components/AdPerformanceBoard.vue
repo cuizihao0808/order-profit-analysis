@@ -276,12 +276,11 @@ const efficiencyMetrics = computed(() => {
 .ad-board {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 12px 14px;
+  gap: 12px;
+  padding: 14px 16px;
   border-radius: 12px;
   border: 1px solid var(--line);
-  background: linear-gradient(180deg, #ffffff 0%, #fafbfd 100%);
-  box-shadow: var(--shadow-xs);
+  background: var(--surface-2);
 }
 .ad-board-idle {
   background: var(--panel);
@@ -307,36 +306,36 @@ const efficiencyMetrics = computed(() => {
 }
 .ad-board-dot.tone-good {
   background: var(--green);
-  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+  box-shadow: 0 0 0 3px rgba(99, 226, 183, 0.18);
 }
 .ad-board-dot.tone-warn {
   background: var(--amber);
-  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.14);
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.18);
 }
 .ad-board-dot.tone-bad {
   background: var(--red);
-  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.18);
 }
 .ad-board-title {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--text-strong);
   letter-spacing: -0.01em;
 }
 .ad-board-range {
-  padding: 2px 8px;
+  padding: 2px 9px;
   border-radius: 999px;
-  background: var(--bg-soft);
+  background: rgba(255, 255, 255, 0.06);
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 .ad-status-pill {
-  padding: 2px 10px;
+  padding: 3px 10px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  background: var(--bg-soft);
+  background: rgba(255, 255, 255, 0.08);
   color: var(--muted);
 }
 .ad-status-pill.tone-good {
@@ -356,40 +355,40 @@ const efficiencyMetrics = computed(() => {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 12px;
+  padding: 10px 14px;
   border-radius: 10px;
-  background: #f4f6fa;
+  background: var(--bg);
   border: 1px solid var(--line-soft);
   overflow-x: auto;
 }
 .ad-funnel-node {
   display: flex;
   flex-direction: column;
-  gap: 1px;
-  padding: 4px 10px;
+  gap: 2px;
+  padding: 6px 12px;
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--surface-2);
   border: 1px solid var(--line-soft);
-  min-width: 84px;
+  min-width: 92px;
   flex-shrink: 0;
 }
 .ad-funnel-node span {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .ad-funnel-node strong {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--text-strong);
   font-variant-numeric: tabular-nums;
 }
 .ad-funnel-node-accent {
-  border-color: #cbd5e1;
-  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border-color: rgba(96, 165, 250, 0.36);
+  background: rgba(59, 130, 246, 0.10);
 }
 .ad-funnel-step {
   flex: 1;
-  min-width: 78px;
+  min-width: 84px;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -398,24 +397,24 @@ const efficiencyMetrics = computed(() => {
 .ad-funnel-line {
   flex: 1;
   height: 1px;
-  background: #d5dce6;
+  background: var(--line);
 }
 .ad-funnel-rate {
   font-style: normal;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text);
-  background: #ffffff;
+  background: var(--surface-2);
   border: 1px solid var(--line);
   border-radius: 999px;
-  padding: 1px 7px;
+  padding: 2px 8px;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 .ad-funnel-arrow {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1;
-  color: #94a3b8;
+  color: var(--muted);
 }
 
 .ad-grid-groups {
@@ -433,17 +432,17 @@ const efficiencyMetrics = computed(() => {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 4px;
-  padding: 9px 11px;
+  gap: 5px;
+  padding: 10px 12px;
   border-radius: 10px;
   border: 1px solid var(--line-soft);
   background: var(--panel);
   min-width: 0;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+  transition: border-color 0.16s ease, background 0.16s ease;
 }
 .ad-card:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  border-color: var(--line);
+  background: var(--surface-3);
 }
 .ad-card-top {
   display: flex;
@@ -452,7 +451,7 @@ const efficiencyMetrics = computed(() => {
   gap: 6px;
 }
 .ad-card-label {
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--text);
   white-space: nowrap;
@@ -460,13 +459,13 @@ const efficiencyMetrics = computed(() => {
   text-overflow: ellipsis;
 }
 .ad-card-hint {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
   white-space: nowrap;
   flex-shrink: 0;
 }
 .ad-card-value {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
   color: var(--text-strong);
   font-variant-numeric: tabular-nums;
@@ -474,34 +473,34 @@ const efficiencyMetrics = computed(() => {
   white-space: nowrap;
 }
 .ad-card.is-dim .ad-card-value {
-  color: #cbd5e1;
+  color: var(--dim);
   font-weight: 600;
 }
 .ad-card.tone-good {
-  border-color: #bbf7d0;
-  background: linear-gradient(180deg, #ffffff 0%, #f4fdf7 100%);
+  border-color: rgba(99, 226, 183, 0.28);
+  background: rgba(99, 226, 183, 0.07);
 }
 .ad-card.tone-good .ad-card-value {
   color: var(--green);
 }
 .ad-card.tone-warn {
-  border-color: #fde68a;
-  background: linear-gradient(180deg, #ffffff 0%, #fffdf2 100%);
+  border-color: rgba(251, 191, 36, 0.28);
+  background: rgba(251, 191, 36, 0.08);
 }
 .ad-card.tone-warn .ad-card-value {
   color: var(--amber);
 }
 .ad-card.tone-bad {
-  border-color: #fecaca;
-  background: linear-gradient(180deg, #ffffff 0%, #fff6f6 100%);
+  border-color: rgba(248, 113, 113, 0.32);
+  background: rgba(248, 113, 113, 0.09);
 }
 .ad-card.tone-bad .ad-card-value {
   color: var(--red);
 }
 .ad-card-bar {
-  height: 3px;
+  height: 4px;
   border-radius: 999px;
-  background: #edf1f7;
+  background: rgba(255, 255, 255, 0.08);
   overflow: hidden;
   margin-top: 2px;
 }
@@ -509,14 +508,14 @@ const efficiencyMetrics = computed(() => {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: #64748b;
+  background: rgba(255, 255, 255, 0.35);
   transition: width 0.25s ease;
 }
 .ad-card.tone-good .ad-card-bar i {
   background: var(--green);
 }
 .ad-card.tone-warn .ad-card-bar i {
-  background: #f59e0b;
+  background: var(--amber);
 }
 .ad-card.tone-bad .ad-card-bar i {
   background: var(--red);

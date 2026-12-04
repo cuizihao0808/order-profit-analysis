@@ -21,8 +21,9 @@ afterEach(() => {
 describe('ASIN 工作台', () => {
   it('shows only the latest week, grouped by parent, without abandoned ASINs', async () => {
     const wrapper = await mountApp()
-    expect(wrapper.find('.latest-week-tag').text()).toBe('最新周 2周 · 10/04–10/10')
-    // 父组按毛利润排序；放弃的 B0D1 不显示
+    expect(wrapper.find('.latest-week-tag').text()).toBe('利润 2周 · 10/04–10/10')
+    expect(wrapper.find('.daily-tag').text()).toBe('销量/库存截至 10/11')
+    // 父组按近 7 天销售额排序（组头 B0A1 200 在 B0C1 300 之后、B0B1 50 之前）；放弃的 B0D1 不显示
     expect(asins(wrapper)).toEqual(['B0C1', 'B0A1', 'B0A2', 'B0B1'])
     expect(wrapper.find('.result-count').text()).toBe('3 个父组 · 4 个 ASIN')
     // 只请求了最新一周，趋势还没打开
@@ -41,13 +42,22 @@ describe('ASIN 工作台', () => {
     expect(a1.find('.restock-cell small').text()).toBe('月销 28 · 覆盖 1.4 月')
     expect(a1.find('.restock-cell').attributes('title')).toContain('库存位置 40 = FBA 10 + 本地仓 0 + 已下单 30')
     expect(rowOf(wrapper, 'B0B1').find('.restock-cell small').text()).toBe('月销 34 · 覆盖 14.6 月')
-    expect(a1.findAll('.v-bad').map((c) => c.text())).toContain('20%')
+    // 三个率取每日 MCP 近 7 天，不取周快照：广告费率 20 > 15 标红，退货率 3.5 正常，空值留白不画破折号
+    expect(a1.findAll('.v-bad').map((c) => c.text())).toEqual(['20.00%'])
+    expect(rowOf(wrapper, 'B0A2').findAll('.v-bad').map((c) => c.text())).toEqual(['12.50%'])
+    // 昨日指标纵向叠在「昨日」行，补充明细（昨广 / 30天订单日均）同三行对齐，空值留白
+    expect(a1.findAll('.win-axis-label').map((c) => c.text())).toEqual(['昨日', '前7天', '前30天'])
+    expect(a1.findAll('.win-line.win-yesterday').map((c) => c.text())).toContain('55.00%')
+    expect(a1.findAll('.win-line.win-yesterday').map((c) => c.text())).toContain('3')
+    expect(a1.findAll('.win-extra-val').map((c) => c.text())).toContain('广 5.5 · 1单')
+    expect(a1.findAll('.win-line').map((c) => c.text())).not.toContain('—')
     expect(a1.find('.suggest-cell').text()).toBe('30 件3 天后 · 10/17')
     expect(a1.find('.suggest-cell').attributes('title')).toContain('下一批 2026-10-17，3 天后')
     expect(a1.find('.progress-cell small').text()).toBe('0 / 50')
 
     const b1 = rowOf(wrapper, 'B0B1')
-    expect(b1.findAll('.v-bad').map((c) => c.text())).toEqual(['-5', '-0.50'])
+    // 毛利润 / ROI 不在主表，负数只在展开行「周利润」里标红
+    expect(b1.findAll('.v-bad').map((c) => c.text())).toEqual([])
     expect(b1.find('.suggest-cell').text()).toBe('8 件10/24')
     expect(rowOf(wrapper, 'B0A2').find('.suggest-cell').text()).toBe('计划不补')
     expect(rowOf(wrapper, 'B0C1').find('.suggest-cell').exists()).toBe(false)
@@ -72,7 +82,7 @@ describe('ASIN 工作台', () => {
   it('switches between all, focus and plan views', async () => {
     const wrapper = await mountApp()
     const switchTo = async (value) => {
-      await wrapper.findAll('.view-switch .el-radio-button__original-radio').find((r) => r.element.value === value).setValue(true)
+      await wrapper.findAll('.view-switch input[type="radio"]').find((r) => r.element.value === value).setValue(true)
       await settle()
     }
 
@@ -110,21 +120,28 @@ describe('ASIN 工作台', () => {
     expect(wrapper.find('.inventory-detail-grid').exists()).toBe(false)
     await rowOf(wrapper, 'B0A1').find('td.num').trigger('click')
     const tabs = () => wrapper.findAll('.detail-tab')
-    expect(tabs().map((t) => t.text())).toEqual(['库存详情', '8 周趋势', '补货批次', '发票获取'])
+    expect(tabs().map((t) => t.text())).toEqual(['库存详情', '周利润', '8 周趋势', '补货批次', '发票获取'])
     expect(wrapper.find('.inventory-detail-grid').text()).toContain('静态补货30')
     expect(wrapper.find('.inventory-detail-grid').text()).toContain('静态月销月销 28 · 覆盖 1.4 月')
 
+    // 周利润：最新一周在上，按周看毛利润 / ROI
     await tabs()[1].trigger('click')
     await settle()
+    const weekRows = wrapper.findAll('.profit-table tbody tr').map((tr) => tr.findAll('td').map((td) => td.text()))
+    expect(weekRows.map((r) => r[0])).toEqual(['2周10-04~10-10', '1周09-27~10-03'])
+    expect(weekRows[0].slice(1, 7)).toEqual(['10', '$100.00', '$50.00', '—', '$20.00', '2.50'])
+
+    await tabs()[2].trigger('click')
+    await settle()
     expect(wrapper.find('.ad-board').text()).toContain('广告表现看板')
-    expect(wrapper.find('.ad-board').text()).toContain('09/11–10/10')
+    expect(wrapper.find('.ad-board').text()).toContain('09/12–10/11')
     expect(wrapper.findAll('.ad-board .ad-card')).toHaveLength(10)
     expect(wrapper.find('.ad-board').text()).toContain('80,054')
     expect(wrapper.find('.ad-board').text()).toContain('32.18%')
     expect(wrapper.find('.trend-panel').text()).toContain('+100.0%')
     expect(wrapper.find('.trend-notes').text()).toContain('2周10整箱')
 
-    await tabs()[2].trigger('click')
+    await tabs()[3].trigger('click')
     await wrapper.find('.pd-batch').trigger('click')
     await settle()
     expect(api.calls('PUT', '/api/replenishment/shipped')[0].entries).toEqual([{ asin: 'B0A1', date: '2026-10-17' }])
@@ -132,10 +149,10 @@ describe('ASIN 工作台', () => {
 
     // 没有补货计划的行，补货批次 Tab 不可用，自动退回库存详情
     await rowOf(wrapper, 'B0C1').find('td.num').trigger('click')
-    expect(tabs()[2].attributes('disabled')).toBeDefined()
+    expect(tabs()[3].attributes('disabled')).toBeDefined()
     expect(wrapper.find('.inventory-detail-grid').exists()).toBe(true)
 
-    await tabs()[3].trigger('click')
+    await tabs()[4].trigger('click')
     const invoice = () => wrapper.find('.invoice-status-input')
     expect(invoice().element.value).toBe('')
     await invoice().setValue('已联系供应商\n等待开票')
@@ -145,7 +162,7 @@ describe('ASIN 工作台', () => {
       { invoiceStatus: '已联系供应商\n等待开票', shopId: 'shop-1' },
     ])
     await tabs()[0].trigger('click')
-    await tabs()[3].trigger('click')
+    await tabs()[4].trigger('click')
     expect(invoice().element.value).toBe('已联系供应商\n等待开票')
     wrapper.unmount()
   })

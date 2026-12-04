@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import ElementPlus from 'element-plus'
+import { NDropdown } from 'naive-ui'
 import { describe, expect, it } from 'vitest'
 import FilterChip from '../src/components/FilterChip.vue'
 import PlanDetail from '../src/components/PlanDetail.vue'
@@ -9,7 +9,15 @@ import AdPerformanceBoard from '../src/components/AdPerformanceBoard.vue'
 import { buildShippingSummary } from '../src/lib/replenishmentPlan.js'
 import { buildSeries } from '../src/lib/trendMetrics.js'
 
-const global = { plugins: [ElementPlus] }
+if (typeof globalThis.ResizeObserver === 'undefined') {
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+}
+
+const global = {}
 
 const PLAN = {
   shop: 'TZH',
@@ -55,7 +63,7 @@ describe('FilterChip', () => {
     expect(wrapper.text()).toContain('分类全部')
     expect(wrapper.find('.filter-chip').classes()).not.toContain('on')
 
-    wrapper.findComponent({ name: 'ElDropdown' }).vm.$emit('command', '新品')
+    wrapper.findComponent(NDropdown).vm.$emit('select', '新品')
     expect(wrapper.emitted('update:modelValue')[0]).toEqual(['新品'])
 
     await wrapper.setProps({ modelValue: '新品' })

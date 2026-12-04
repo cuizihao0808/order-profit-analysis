@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   buildClipboardTableHtml,
   buildClipboardTableText,
+  buildCompactTableColumns,
   buildHeaderGroups,
   ensureColumnsOrder,
   flattenGroups,
@@ -23,14 +24,31 @@ const names = (cols) => cols.map((c) => c.name)
 const cols = (...list) => list.map((name) => ({ name, visible: true }))
 
 describe('column config', () => {
-  it('keeps monthly metrics after 周销量, rates after 广告费率 and 备注 last', () => {
-    const ordered = ensureColumnsOrder(cols('月销量', '备注', '采购成本', '销量', '退款率', 'ROI', '广告费率', '退货率', '日均销量'))
-    expect(names(ordered)).toEqual(['采购成本', '销量', '月销量', '日均销量', 'ROI', '广告费率', '退货率', '退款率', '备注'])
+  it('orders sales and ops columns 昨日 → 前7天 → 前30天, keeping 备注 last', () => {
+    const ordered = ensureColumnsOrder(
+      cols('月销量', '备注', '采购成本', '销量', '30天TACOS', '退款率', 'ROI', '昨日ACOS', '广告费率', '退货率', '日均销量', '昨日销量', '30天退货率', '7天ACOS'),
+    )
+    expect(names(ordered)).toEqual([
+      '昨日销量',
+      '销量',
+      '月销量',
+      '日均销量',
+      '采购成本',
+      '昨日ACOS',
+      '退货率',
+      '退款率',
+      '7天ACOS',
+      '广告费率',
+      '30天退货率',
+      '30天TACOS',
+      'ROI',
+      '备注',
+    ])
   })
 
-  it('falls back to ROI, then to the end, when 广告费率 is hidden from the config', () => {
-    expect(names(ensureColumnsOrder(cols('退款率', 'ROI', '毛利润')))).toEqual(['ROI', '退款率', '毛利润'])
-    expect(names(ensureColumnsOrder(cols('退货率', '毛利润')))).toEqual(['毛利润', '退货率'])
+  it('gathers a group where its first member sits, and leaves other columns alone', () => {
+    expect(names(ensureColumnsOrder(cols('退款率', 'ROI', '退货率')))).toEqual(['退货率', '退款率', 'ROI'])
+    expect(names(ensureColumnsOrder(cols('毛利润', '30天ACOS', '店铺', '昨日广告花费')))).toEqual(['毛利润', '昨日广告花费', '30天ACOS', '店铺'])
     expect(ensureColumnsOrder(null)).toEqual([])
   })
 
@@ -127,11 +145,11 @@ describe('grouping', () => {
   const row = (asin, parent, profit, packing = 'mixed') => ({ asin, parent, profit, packing })
   const get = {
     parentKey: (r) => normalizeAsinKey(r.parent || r.asin),
-    profit: (r) => r.profit,
+    sortValue: (r) => r.profit,
     packingMode: (r) => r.packing,
   }
 
-  it('groups children under the parent row and sorts by profit, full cartons first', () => {
+  it('groups children under the parent row and sorts by the sort value (7-day revenue), full cartons first', () => {
     const groups = groupByParent(
       [
         row('c1', 'P', 5),
@@ -191,6 +209,75 @@ describe('header and cells', () => {
       { name: '', span: 1, first: '备注' },
       { name: '利润', span: 2, first: '毛利润' },
     ])
+  })
+
+  it('folds windowed sales/ops metrics, category and plan progress into compact zero-scroll columns', () => {
+    const defaultVisible = [
+      '产品分类',
+      '昨日销量', '销量', '销售额', '月销量', '月销售额', '月订单数', '日均销量',
+      '昨日广告花费', '昨日广告订单', '昨日ACOS', '退货率', '退款率', '7天ACOS', '广告费率',
+      '30天退货率', '30天退款率', '30天ACOS', '30天TACOS',
+      '静态补货', '建议补货', '批次进度', '备注',
+    ]
+    const layout = buildCompactTableColumns(defaultVisible, { 静态补货: '补货' })
+    expect(layout.showCategory).toBe(true)
+    expect(layout.hasExtraCols).toBe(false)
+    expect(layout.activeWindows).toEqual(['昨日', '前7天', '前30天'])
+    expect(layout.columns.map((c) => c.dataLabel)).toEqual([
+      '周期', '销量', '销售额',
+      'ACOS', 'TACOS', '退货率', '退款率',
+      '昨日广告/30天订单日均',
+      '静态补货', '建议补货/批次进度', '备注',
+    ])
+    expect(buildHeaderGroups(layout.columns)).toEqual([
+      { name: '', span: 1, first: 'window-axis' },
+      { name: '销售', span: 2, first: 'metric-sales' },
+      { name: '运营', span: 4, first: 'metric-acos' },
+      { name: '', span: 1, first: 'window-extra' },
+      { name: '补货', span: 2, first: '静态补货' },
+      { name: '', span: 1, first: '备注' },
+    ])
+  })
+
+  it('collapses unused windows, handles single extra/plan halves, keeps 周期 outside groups and flags extra columns', () => {
+    // 昨日广告花费 + 7天ACOS：补充明细紧随最后一个核心窗口列，周期自动涵盖 昨日 + 前7天
+    const opsOnly = buildCompactTableColumns(['昨日广告花费', '7天ACOS', '批次进度', 'FBA总量'], { FBA总量: '库存' })
+    expect(opsOnly.showCategory).toBe(false)
+    expect(opsOnly.hasExtraCols).toBe(true)
+    expect(opsOnly.activeWindows).toEqual(['昨日', '前7天'])
+    expect(opsOnly.columns.map((c) => c.dataLabel)).toEqual(['周期', 'ACOS', '昨日广告', '批次进度', 'FBA总量'])
+    expect(buildHeaderGroups(opsOnly.columns)).toEqual([
+      { name: '', span: 1, first: 'window-axis' },
+      { name: '运营', span: 1, first: 'metric-acos' },
+      { name: '', span: 1, first: 'window-extra' },
+      { name: '补货', span: 1, first: 'plan-combo' },
+      { name: '库存', span: 1, first: 'FBA总量' },
+    ])
+
+    // 当同组里有普通列排在堆叠列前面时（如 Vine赠品销量 + 销量），周期列放在整组前面不拆开分组
+    const withSalesExtra = buildCompactTableColumns(['Vine赠品销量', '销量'], { Vine赠品销量: '销售' })
+    expect(withSalesExtra.columns.map((c) => c.dataLabel)).toEqual(['周期', 'Vine赠品销量', '销量'])
+    expect(buildHeaderGroups(withSalesExtra.columns)).toEqual([
+      { name: '', span: 1, first: 'window-axis' },
+      { name: '销售', span: 2, first: 'Vine赠品销量' },
+    ])
+
+    // 只开前30天单窗口补充列 + 建议补货
+    const partial = buildCompactTableColumns(['日均销量', '建议补货'])
+    expect(partial.activeWindows).toEqual(['前30天'])
+    expect(partial.columns.map((c) => c.dataLabel)).toEqual(['周期', '前30天订单/日均', '建议补货'])
+
+    // 纯非时间窗口列时不插入周期列
+    const plain = buildCompactTableColumns(['建议补货', '备注'])
+    expect(plain.activeWindows).toEqual([])
+    expect(plain.columns.map((c) => c.dataLabel)).toEqual(['建议补货', '备注'])
+
+    expect(buildCompactTableColumns(null)).toEqual({
+      columns: [],
+      activeWindows: [],
+      showCategory: false,
+      hasExtraCols: false,
+    })
   })
 
   it('describes the suggested restock by urgency', () => {

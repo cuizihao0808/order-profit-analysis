@@ -466,7 +466,10 @@ describe('import api integration', () => {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ weekIds: ['37周'] }),
     })
-    expect((await missingListing.json()).results[0].error).toContain('缺少 Listing销售库存')
+    // 没有 Listing 表也能导入：销量 / 库存改由每日 MCP 快照提供
+    const missingListingResult = (await missingListing.json()).results[0]
+    expect(missingListingResult.error).toBeUndefined()
+    expect(missingListingResult.weekId).toBe('37周')
 
     const invalidTableFolder = path.join(tmpRoot, 'public/data/38周')
     await writeWorkbookWithoutAsin(path.join(invalidTableFolder, '订单利润-ASIN-2026-09-13~2026-09-19-test.xlsx'))

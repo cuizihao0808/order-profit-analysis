@@ -91,7 +91,7 @@ function emergencyClass(text) {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
 }
 .pd-head {
@@ -103,7 +103,7 @@ function emergencyClass(text) {
 }
 .pd-head strong {
   color: var(--text-strong);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
 }
 .pd-batches {
@@ -115,43 +115,42 @@ function emergencyClass(text) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-width: 72px;
-  padding: 6px 10px;
+  min-width: 82px;
+  padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #ffffff;
+  background: var(--surface-2);
   color: var(--text-strong);
   font: inherit;
   line-height: 1.35;
   cursor: pointer;
-  box-shadow: var(--shadow-xs);
-  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
 }
 .pd-batch:hover:not(:disabled) {
   border-color: var(--accent);
+  background: var(--surface-3);
   transform: translateY(-1px);
-  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.07);
 }
 .pd-batch:disabled {
   cursor: progress;
 }
 .pd-batch-key {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 .pd-batch strong {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .pd-batch small {
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 600;
   color: var(--amber);
 }
 .pd-batch.shipped {
   background: var(--green-soft);
-  border-color: #a7f3d0;
+  border-color: rgba(99, 226, 183, 0.35);
   color: var(--green);
 }
 .pd-batch.shipped small {
@@ -159,7 +158,7 @@ function emergencyClass(text) {
 }
 .pd-batch.overdue {
   background: var(--red-soft);
-  border-color: #fecaca;
+  border-color: rgba(248, 113, 113, 0.4);
   color: var(--red);
 }
 .pd-batch.overdue small {
@@ -171,24 +170,25 @@ function emergencyClass(text) {
   gap: 8px;
 }
 .pd-grid > div {
-  padding: 8px 10px;
+  padding: 10px 12px;
   border-radius: 10px;
   border: 1px solid var(--line-soft);
   background: var(--panel);
   color: var(--text-strong);
   font-weight: 600;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 .pd-grid span,
 .pd-block span {
   display: block;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  margin-bottom: 2px;
+  margin-bottom: 3px;
 }
 .pd-block {
-  padding: 8px 12px;
+  padding: 10px 14px;
   border-radius: 10px;
   border: 1px solid var(--line-soft);
   background: var(--panel);
@@ -197,11 +197,11 @@ function emergencyClass(text) {
 .pd-tag {
   font-style: normal;
   display: inline-block;
-  padding: 1px 8px;
+  padding: 2px 9px;
   border-radius: 999px;
-  background: var(--tag-bg);
+  background: rgba(255, 255, 255, 0.08);
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 .pd-tag-red {

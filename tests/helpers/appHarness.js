@@ -3,7 +3,6 @@
  * 以及一个有状态的模拟 /api（写操作会真的改动内存里的数据，并记录每个请求）。
  */
 import { flushPromises, mount } from '@vue/test-utils'
-import ElementPlus from 'element-plus'
 import { vi } from 'vitest'
 import App from '../../src/App.vue'
 import { buildRestockBasis, collectRestockHistories } from '../../src/lib/restockRules.js'
@@ -50,6 +49,15 @@ function fixtures() {
         name: '黑垫高块',
         productTitle: 'Treadmill Blocks',
         category: '新品',
+        sales7: 10,
+        revenue7: 200,
+        sales1: 3,
+        adSpend1: 5.5,
+        adOrders1: 1,
+        adAcos1: 55,
+        adRate7: 20,
+        returnRate7: 3.5,
+        refundRate7: '',
         fbaTotal: 10,
         restockCycle: 2,
         monthSales: 40,
@@ -74,9 +82,9 @@ function fixtures() {
         adAcos: 32.1778,
         adAcoas: 8.7987,
       },
-      { asin: 'B0A2', parentAsin: 'B0P1', shopId: 'shop-2', name: '白垫高块', category: '正常', fbaTotal: 999, restockCycle: 2, localWarehouse: 12 },
-      { asin: 'B0B1', shopId: 'shop-2', name: '收纳包', category: '正常', fbaTotal: 500, restockCycle: 2 },
-      { asin: 'B0C1', shopId: 'shop-1', name: '笔记本', category: '正常', fbaTotal: 500, restockCycle: 2, localWarehouse: 5, packageType: '磨砂袋' },
+      { asin: 'B0A2', sales7: 5, revenue7: 150, returnRate7: 12.5, parentAsin: 'B0P1', shopId: 'shop-2', name: '白垫高块', category: '正常', fbaTotal: 999, restockCycle: 2, localWarehouse: 12 },
+      { asin: 'B0B1', sales7: 8, revenue7: 50, shopId: 'shop-2', name: '收纳包', category: '正常', fbaTotal: 500, restockCycle: 2 },
+      { asin: 'B0C1', sales7: 3, revenue7: 300, shopId: 'shop-1', name: '笔记本', category: '正常', fbaTotal: 500, restockCycle: 2, localWarehouse: 5, packageType: '磨砂袋' },
       { asin: 'B0D1', shopId: 'shop-2', name: '已放弃', category: '放弃' },
     ],
     plan: {
@@ -97,6 +105,13 @@ function fixtures() {
       ],
     },
     shipped: {},
+    dailyMeta: {
+      pulledOn: '2026-10-12',
+      salesThrough: '2026-10-11',
+      windows: { sales7: ['2026-10-05', '2026-10-11'], sales30: ['2026-09-12', '2026-10-11'], ads: ['2026-09-12', '2026-10-11'] },
+      unsettledFrom: '2026-10-09',
+      count: 4,
+    },
     restockBasisOverride: {}, // 'shopId::ASIN' → basis，测试里直接塞特殊情况（停滞等）
     scan: { unimported: [{ weekId: '3周', importMode: 'new', folderName: '3周', listingFiles: ['listing.csv'] }], imported: [] },
   }
@@ -137,6 +152,7 @@ export function createApi() {
     if ([...fail].some((prefix) => key.startsWith(prefix))) return respond({ error: '服务器出错了' }, 500)
 
     if (path === '/api/dev-session') return respond({ sessionId: 'test' })
+    if (path === '/api/daily-meta') return respond(db.dailyMeta)
     if (path === '/api/restock-config') return respond({})
     if (path === '/api/restock-basis') {
       return respond({ weeks: db.weeks.map((w) => w.id), basis: { ...restockBasis(db), ...db.restockBasisOverride } })
@@ -243,7 +259,14 @@ export function createApi() {
 }
 
 export async function mountApp() {
-  const wrapper = mount(App, { global: { plugins: [ElementPlus] }, attachTo: document.body })
+  if (typeof globalThis.ResizeObserver === 'undefined') {
+    globalThis.ResizeObserver = class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+  }
+  const wrapper = mount(App, { attachTo: document.body })
   await settle()
   return wrapper
 }

@@ -103,13 +103,13 @@ const notes = computed(() => props.series.filter((s) => s.note).reverse())
   gap: 12px;
 }
 .trend-empty {
-  padding: 20px 14px;
+  padding: 22px 16px;
   border: 1px dashed var(--line);
   border-radius: 10px;
   background: var(--panel);
   color: var(--muted);
   text-align: center;
-  font-size: 12px;
+  font-size: 13px;
 }
 .trend-kpis {
   display: grid;
@@ -120,30 +120,29 @@ const notes = computed(() => props.series.filter((s) => s.note).reverse())
   background: var(--panel);
   border: 1px solid var(--line-soft);
   border-radius: 10px;
-  padding: 9px 11px;
+  padding: 10px 12px;
   min-width: 0;
-  box-shadow: var(--shadow-xs);
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  transition: border-color 0.16s ease, background 0.16s ease;
 }
 .trend-kpi:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  border-color: var(--line);
+  background: var(--surface-3);
 }
 .trend-kpi-label {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
 }
 .trend-kpi-value {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
   color: var(--text-strong);
-  margin: 3px 0 2px;
+  margin: 4px 0 3px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .trend-kpi-delta {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
@@ -153,116 +152,114 @@ const notes = computed(() => props.series.filter((s) => s.note).reverse())
   gap: 12px;
 }
 .trend-split > div {
-  padding: 12px 14px;
+  padding: 14px 16px;
   border: 1px solid var(--line-soft);
   border-radius: 10px;
   background: var(--panel);
-  box-shadow: var(--shadow-xs);
 }
 .trend-section-title {
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--text-strong);
-  margin-bottom: 8px;
+  margin-bottom: 10px;
   display: flex;
   align-items: center;
   gap: 12px;
 }
 .legend {
   font-weight: 500;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
 }
 .legend-bar {
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
   border-radius: 3px;
-  background: #cbd5e1;
+  background: rgba(125, 211, 252, 0.35);
 }
 .legend-line {
-  width: 14px;
+  width: 16px;
   height: 2.5px;
   border-radius: 2px;
-  background: #0f172a;
+  background: var(--accent);
 }
 .trend-chart {
   width: 100%;
   height: auto;
-  max-height: 200px;
+  max-height: 210px;
   display: block;
 }
 .chart-bar {
-  fill: #cbd5e1;
+  fill: rgba(125, 211, 252, 0.3);
   transition: fill 0.15s ease;
 }
 .chart-bar:hover {
-  fill: #64748b;
+  fill: rgba(125, 211, 252, 0.55);
 }
 .chart-line {
   fill: none;
-  stroke: #0f172a;
-  stroke-width: 2;
+  stroke: var(--accent);
+  stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
 .chart-dot {
-  fill: #0f172a;
-  stroke: #ffffff;
+  fill: var(--accent);
+  stroke: var(--panel);
   stroke-width: 1.5;
 }
 .chart-zero {
-  stroke: #dc2626;
+  stroke: var(--red);
   stroke-dasharray: 3 3;
   vector-effect: non-scaling-stroke;
 }
 .chart-label {
-  font-size: 10px;
+  font-size: 11px;
   fill: var(--muted);
 }
 .trend-notes {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  max-height: 180px;
+  max-height: 190px;
   overflow: auto;
 }
 .trend-note {
-  padding: 6px 9px;
+  padding: 8px 11px;
   border-radius: 8px;
-  background: #fffbeb;
-  border: 1px solid #fef3c7;
-  font-size: 12px;
-  color: #92400e;
+  background: var(--amber-soft);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  font-size: 13px;
+  color: #fde68a;
   line-height: 1.5;
 }
 .trend-note span {
   display: inline-block;
-  min-width: 42px;
+  min-width: 44px;
   margin-right: 6px;
   font-weight: 600;
-  color: #b45309;
+  color: var(--amber);
 }
 .trend-table-wrap {
   overflow-x: auto;
-  border: 1px solid var(--line-soft);
+  border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--panel);
-  box-shadow: var(--shadow-xs);
 }
 .trend-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 13.5px;
   font-variant-numeric: tabular-nums;
 }
 .trend-table th,
 .trend-table td {
   position: static;
-  padding: 7px 11px;
+  padding: 9px 13px;
   text-align: right;
   white-space: nowrap;
   border-bottom: 1px solid var(--line-soft);
@@ -271,11 +268,13 @@ const notes = computed(() => props.series.filter((s) => s.note).reverse())
 .trend-table th {
   background: var(--header-bg);
   font-weight: 600;
-  color: var(--text-strong);
+  color: var(--muted);
+  font-size: 13px;
 }
 .trend-table th small {
   font-weight: 400;
   color: var(--muted);
+  font-size: 11.5px;
 }
 .trend-table tbody tr:hover td {
   background: var(--row-hover);

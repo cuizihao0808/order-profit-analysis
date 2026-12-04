@@ -23,6 +23,7 @@ export const METRICS = [
   { key: 'revenue', label: '销售额', kind: 'money', better: 'up', pick: (g) => toNum(g('销售额')) },
   { key: 'profit', label: '毛利润', kind: 'money', better: 'up', alertCol: '毛利润', pick: (g) => toNum(g('毛利润')) },
   { key: 'margin', label: '毛利率', kind: 'pct', better: 'up', pick: (g) => toNum(g('毛利率')) },
+  { key: 'cost', label: '采购成本', kind: 'money', better: 'down', pick: (g) => toNum(g('采购成本')) },
   { key: 'price', label: '平均售价', kind: 'money', better: 'up', pick: (g) => toNum(g('平均售价')) },
   { key: 'adSpend', label: '广告花费', kind: 'money', better: 'down', pick: (g) => Math.abs(toNum(g('广告花费'))) },
   { key: 'adRate', label: '广告费率', kind: 'pct', better: 'down', alertCol: '广告费率', pick: (g) => toNum(g('广告费率')) },

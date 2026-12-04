@@ -1,4 +1,5 @@
 import { DOMWrapper } from '@vue/test-utils'
+import { NDropdown, NRadioGroup, NSelect, NSwitch } from 'naive-ui'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import FilterChip from '../src/components/FilterChip.vue'
 import PlanOverview from '../src/components/PlanOverview.vue'
@@ -23,26 +24,28 @@ afterEach(() => {
 
 /* ---------- 小工具：弹窗会传送到 body 下，按标题 / 文字找 ---------- */
 function dialog(title) {
-  const el = [...document.querySelectorAll('.el-dialog')].find((d) => d.querySelector('.el-dialog__title')?.textContent.startsWith(title))
+  const el = [...document.querySelectorAll('.n-modal, .n-card')].find((d) =>
+    d.querySelector('.n-card-header__main')?.textContent.trim().startsWith(title),
+  )
   return el ? new DOMWrapper(el) : null
 }
 function button(scope, text) {
-  return scope.findAll('button').find((b) => b.text() === text)
+  return scope.findAll('button').find((b) => b.text().trim() === text)
 }
 const toastText = (wrapper) => wrapper.find('.toast').text()
 
 function moreMenu(wrapper) {
-  return wrapper.findAllComponents({ name: 'ElDropdown' }).find((d) => d.text().includes('更多'))
+  return wrapper.findAllComponents(NDropdown).find((d) => d.text().includes('更多'))
 }
 async function runMore(wrapper, command) {
-  moreMenu(wrapper).vm.$emit('command', command)
+  moreMenu(wrapper).vm.$emit('select', command)
   await settle()
 }
 function filterChip(wrapper, label) {
   return wrapper.findAllComponents(FilterChip).find((c) => c.props('label') === label)
 }
 async function switchView(wrapper, value) {
-  await wrapper.findAll('.view-switch .el-radio-button__original-radio').find((r) => r.element.value === value).setValue(true)
+  await wrapper.findAll('.view-switch input[type="radio"]').find((r) => r.element.value === value).setValue(true)
   await settle()
 }
 
@@ -53,7 +56,7 @@ describe('inline edits', () => {
     await a1().find('.cell-input-name').setValue('黑垫高块 Pro')
     await a1().find('.cell-input-name').trigger('blur') // 值没变，不会重复保存
     await a1().find('.cell-input-title').setValue('Treadmill Blocks v2')
-    a1().findComponent({ name: 'ElSelect' }).vm.$emit('change', '观望')
+    a1().findComponent(NSelect).vm.$emit('update:value', '观望')
     await settle()
 
     expect(api.calls('PUT', '/api/products/B0A1')).toEqual([
@@ -61,7 +64,7 @@ describe('inline edits', () => {
       { productTitle: 'Treadmill Blocks v2', shopId: 'shop-2' },
       { category: '观望', shopId: 'shop-2' },
     ])
-    expect(a1().find('.cell-ep-select').classes()).toContain('cat-观望')
+    expect(a1().find('.cell-cat-select').classes()).toContain('cat-观望')
     wrapper.unmount()
   })
 
@@ -93,7 +96,7 @@ describe('inline edits', () => {
     await input('本地仓库').setValue('7')
     await input('补货用时').setValue('')
     await input('已下单').setValue('5')
-    grid().findComponent({ name: 'ElRadioGroup' }).vm.$emit('change', 'full')
+    grid().findComponent(NRadioGroup).vm.$emit('update:value', 'full')
     await settle()
     await button(wrapper.find('.inventory-footer-bar'), '已到库').trigger('click')
     await settle()
@@ -131,13 +134,13 @@ describe('selection and batch actions', () => {
     await wrapper.find('thead .select-col input').setValue(true)
     expect(wrapper.find('.selbar').text()).toContain('已选 4 个 ASIN')
 
-    const batchMenu = () => wrapper.find('.selbar').findComponent({ name: 'ElDropdown' })
+    const batchMenu = () => wrapper.find('.selbar').findComponent(NDropdown)
     browser.confirm.mockReturnValueOnce(false)
-    batchMenu().vm.$emit('command', '正常')
+    batchMenu().vm.$emit('select', '正常')
     await settle()
     expect(api.requests.some((r) => r.method === 'PUT')).toBe(false)
 
-    batchMenu().vm.$emit('command', '正常')
+    batchMenu().vm.$emit('select', '正常')
     await settle()
     // 已经是「正常」的不再请求，只改 B0A1（新品）
     expect(api.requests.filter((r) => r.method === 'PUT').map((r) => r.path)).toEqual(['/api/products/B0A1'])
@@ -145,7 +148,7 @@ describe('selection and batch actions', () => {
     expect(wrapper.find('.selbar').exists()).toBe(false)
 
     await wrapper.find('thead .select-col input').setValue(true)
-    batchMenu().vm.$emit('command', '正常')
+    batchMenu().vm.$emit('select', '正常')
     await settle()
     expect(toastText(wrapper)).toContain('无需修改')
     await wrapper.find('thead .select-col input').setValue(false)
@@ -240,33 +243,104 @@ describe('more menu', () => {
     wrapper.unmount()
   })
 
+  it('hides Vine赠品销量 by default and when migrating an old v7 column config', async () => {
+    const headers = (w) => w.findAll('thead tr.col-row th').map((th) => (th.attributes('data-label') ?? th.text()))
+    const sourceCols = (w) =>
+      w.findAll('thead tr.col-row th').flatMap((th) => (th.attributes('data-cols') || '').split(',').filter(Boolean))
+    let wrapper = await mountApp()
+    expect(headers(wrapper)).not.toContain('Vine赠品销量')
+    expect(sourceCols(wrapper)).not.toContain('Vine赠品销量')
+    wrapper.unmount()
+
+    localStorage.removeItem('opa:column-config:v10')
+    localStorage.setItem(
+      'opa:column-config:v7',
+      JSON.stringify([
+        { name: '销量', visible: true },
+        { name: 'Vine赠品销量', visible: true },
+        { name: '广告费率', visible: true },
+      ]),
+    )
+    wrapper = await mountApp()
+    expect(sourceCols(wrapper)).toContain('前7天TACOS')
+    expect(headers(wrapper)).not.toContain('Vine赠品销量')
+    wrapper.unmount()
+
+    // v8 里昨日几列被存成了隐藏：升到 v9 时打开
+    localStorage.removeItem('opa:column-config:v10')
+    localStorage.setItem(
+      'opa:column-config:v8',
+      JSON.stringify([
+        { name: '销量', visible: true },
+        { name: '昨日销量', visible: false },
+        { name: '昨日ACOS', visible: false },
+        { name: '店铺', visible: false },
+      ]),
+    )
+    wrapper = await mountApp()
+    expect(sourceCols(wrapper)).toEqual(expect.arrayContaining(['昨日销量', '昨日ACOS']))
+    expect(headers(wrapper)).not.toContain('店铺')
+    wrapper.unmount()
+  })
+
   it('configures columns: hide, show, move and reset, persisted per browser', async () => {
     const wrapper = await mountApp()
     await runMore(wrapper, 'fields')
     const fields = dialog('字段配置')
-    const headers = () => wrapper.findAll('thead tr.col-row th').map((th) => th.text())
-    expect(headers()).toContain('周销量')
+    const headers = () => wrapper.findAll('thead tr.col-row th').map((th) => (th.attributes('data-label') ?? th.text()))
+    const sourceCols = () =>
+      wrapper.findAll('thead tr.col-row th').flatMap((th) => (th.attributes('data-cols') || '').split(',').filter(Boolean))
+    expect(headers()).toEqual([
+      '',
+      '产品',
+      '周期',
+      '销量',
+      '销售额',
+      'ACOS',
+      'TACOS',
+      '退货率',
+      '退款率',
+      '昨日广告/30天订单日均',
+      '静态补货',
+      '建议补货/批次进度',
+      '备注',
+    ])
+    expect(sourceCols()).toContain('前7天销量')
+    expect(sourceCols()).toContain('前7天销售额')
+    expect(sourceCols()).not.toContain('毛利润') // 利润列只在展开行「周利润」里
 
     await button(fields, '全不选').trigger('click')
-    expect(headers()).toEqual(['', '产品', 'ASIN'])
+    expect(headers()).toEqual(['', '产品'])
+    expect(wrapper.find('.cell-cat-select').exists()).toBe(false)
     await button(fields, '全选').trigger('click')
-    expect(headers()).toContain('销售额')
+    expect(headers()).toContain('店铺')
+    expect(headers()).not.toContain('毛利润')
+    expect(wrapper.find('table').classes()).toContain('has-extra-cols')
     await button(fields, '重置').trigger('click')
-    expect(headers()).not.toContain('销售额') // 周表里的列默认隐藏
-    expect(headers()).toContain('退货率')
+    expect(headers()).not.toContain('店铺') // 周表里的列默认隐藏
+    expect(wrapper.find('table').classes()).toContain('fit-table')
+    expect(sourceCols()).toContain('前7天退货率')
 
-    // 第一行的「上移」不可用；把第二列上移到第一
-    const moveButtons = fields.findAll('.el-table__body tr').map((tr) => tr.findAll('button'))
-    expect(moveButtons[0][0].attributes('disabled')).toBeDefined()
-    await moveButtons[1][0].trigger('click')
-    expect(headers().slice(3, 5)).toEqual(['周销量', '产品分类'])
-    await moveButtons[0][1].trigger('click')
-    expect(headers().slice(3, 5)).toEqual(['产品分类', '周销量'])
+    // 第一行的「上移」不可用；把第二列上移到第一，再移回
+    const moveButtons = () => fields.findAll('tbody tr').map((tr) => tr.findAll('button'))
+    expect(moveButtons()[0][0].attributes('disabled')).toBeDefined()
+    await moveButtons()[1][0].trigger('click')
+    expect(JSON.parse(localStorage.getItem('opa:column-config:v10')).slice(0, 2).map((c) => c.name)).toEqual([
+      '昨日销量',
+      '产品分类',
+    ])
+    await moveButtons()[0][1].trigger('click')
+    expect(JSON.parse(localStorage.getItem('opa:column-config:v10')).slice(0, 2).map((c) => c.name)).toEqual([
+      '产品分类',
+      '昨日销量',
+    ])
 
-    wrapper.findAllComponents({ name: 'ElSwitch' })[0].vm.$emit('change', false)
+    // 关闭「产品分类」会藏掉产品列里的分类标签
+    wrapper.findAllComponents(NSwitch)[0].vm.$emit('update:value', false)
     await settle()
-    expect(headers()).not.toContain('产品分类')
-    expect(JSON.parse(localStorage.getItem('opa:column-config:v6'))[0]).toEqual({ name: '产品分类', visible: false })
+    expect(sourceCols()).not.toContain('产品分类')
+    expect(wrapper.find('.cell-cat-select').exists()).toBe(false)
+    expect(JSON.parse(localStorage.getItem('opa:column-config:v10'))[0]).toEqual({ name: '产品分类', visible: false })
     wrapper.unmount()
   })
 })
@@ -287,10 +361,10 @@ describe('shop and ASIN master data', () => {
     expect(api.calls('POST', '/api/shops')).toEqual([{ name: 'LPH-主店三号', country: '美国', note: '' }])
     expect(shops.text()).toContain('已保存')
 
-    await button(shops.findAll('.el-table__body tr')[1], '编辑').trigger('click')
+    await button(shops.findAll('tbody tr')[1], '编辑').trigger('click')
     expect(shops.find('input[placeholder="例如 LPH-主店三号"]').element.value).toBe(TZH)
     await button(shops, '取消').trigger('click')
-    await button(shops.findAll('.el-table__body tr')[1], '编辑').trigger('click')
+    await button(shops.findAll('tbody tr')[1], '编辑').trigger('click')
     await shops.find('input[placeholder="选填"]').setValue('主力店')
     await button(shops, '保存修改').trigger('click')
     await settle()
@@ -306,9 +380,9 @@ describe('shop and ASIN master data', () => {
     filterChip(wrapper, '店铺').vm.$emit('update:modelValue', TZH)
     await settle()
     browser.confirm.mockReturnValueOnce(false)
-    await button(shops.findAll('.el-table__body tr')[1], '删除').trigger('click')
+    await button(shops.findAll('tbody tr')[1], '删除').trigger('click')
     expect(api.calls('DELETE', '/api/shops/shop-2')).toEqual([])
-    await button(shops.findAll('.el-table__body tr')[1], '删除').trigger('click')
+    await button(shops.findAll('tbody tr')[1], '删除').trigger('click')
     await settle()
     expect(api.calls('DELETE', '/api/shops/shop-2')).toHaveLength(1)
     expect(filterChip(wrapper, '店铺').props('modelValue')).toBe('__all__')
@@ -319,23 +393,23 @@ describe('shop and ASIN master data', () => {
     const wrapper = await mountApp()
     await runMore(wrapper, 'products')
     const products = dialog('ASIN 主数据')
-    expect(products.findAll('.el-table__body tr')).toHaveLength(5)
+    expect(products.findAll('tbody tr')).toHaveLength(5)
     await products.find('input[placeholder="搜索 ASIN / 品名 / 店铺"]').setValue('一号')
-    expect(products.findAll('.el-table__body tr')).toHaveLength(1)
+    expect(products.findAll('tbody tr')).toHaveLength(1)
 
-    const form = () => products.findAll('.el-form-item input')
+    const form = () => products.findAll('.n-form-item input')
     await form()[0].setValue('')
     await button(products, '新增 ASIN').trigger('click')
     expect(products.text()).toContain('ASIN 不能为空')
 
     await form()[0].setValue('B0NEW')
-    const shopSelect = wrapper.findAllComponents({ name: 'ElSelect' }).find((s) => s.props('placeholder') === '请选择店铺')
-    shopSelect.vm.$emit('update:modelValue', '')
+    const shopSelect = wrapper.findAllComponents(NSelect).find((s) => s.props('placeholder') === '请选择店铺')
+    shopSelect.vm.$emit('update:value', '')
     await settle()
     await button(products, '新增 ASIN').trigger('click')
     expect(products.text()).toContain('请选择店铺')
 
-    shopSelect.vm.$emit('update:modelValue', 'shop-2')
+    shopSelect.vm.$emit('update:value', 'shop-2')
     await form()[2].setValue('新品A')
     await button(products, '新增 ASIN').trigger('click')
     await settle()
@@ -348,7 +422,7 @@ describe('shop and ASIN master data', () => {
     expect(products.text()).toContain('ASIN 已存在')
 
     await products.find('input[placeholder="搜索 ASIN / 品名 / 店铺"]').setValue('B0B1')
-    await button(products.findAll('.el-table__body tr')[0], '编辑').trigger('click')
+    await button(products.findAll('tbody tr')[0], '编辑').trigger('click')
     expect(form()[0].element.value).toBe('B0B1')
     await form()[2].setValue('收纳包 L')
     await button(products, '保存修改').trigger('click')
@@ -360,8 +434,8 @@ describe('shop and ASIN master data', () => {
     expect(form()[0].element.value).toBe('')
 
     await products.find('input[placeholder="搜索 ASIN / 品名 / 店铺"]').setValue('B0B1')
-    await button(products.findAll('.el-table__body tr')[0], '编辑').trigger('click')
-    await button(products.findAll('.el-table__body tr')[0], '删除').trigger('click')
+    await button(products.findAll('tbody tr')[0], '编辑').trigger('click')
+    await button(products.findAll('tbody tr')[0], '删除').trigger('click')
     await settle()
     expect(api.calls('DELETE', '/api/products/B0B1')).toHaveLength(1)
     expect(form()[0].element.value).toBe('')
@@ -467,7 +541,7 @@ describe('images and plan batches', () => {
   it('previews product images and listing detail images', async () => {
     const wrapper = await mountApp()
     await rowOf(wrapper, 'B0A1').find('.name-image-btn').trigger('click')
-    const preview = () => new DOMWrapper(document.querySelector('.image-preview-ep'))
+    const preview = () => new DOMWrapper(document.querySelector('.image-preview-modal'))
     expect(preview().find('.image-preview-indicator').text()).toBe('1 / 2')
     await preview().find('.image-preview-nav-next').trigger('click')
     expect(preview().find('.image-preview-large').attributes('src')).toBe('https://img.test/a1-2.jpg')

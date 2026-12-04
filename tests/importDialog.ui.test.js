@@ -1,14 +1,10 @@
-import { flushPromises, mount } from '@vue/test-utils'
+import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import ImportDialog from '../src/components/ImportDialog.vue'
 
-const DialogStub = {
-  props: ['modelValue'],
-  template: '<section v-if="modelValue"><slot /></section>',
-}
-
-const ButtonStub = {
-  template: '<button><slot /></button>',
+const ModalStub = {
+  props: ['show'],
+  template: '<section v-if="show"><slot /></section>',
 }
 
 describe('import dialog', () => {
@@ -16,7 +12,7 @@ describe('import dialog', () => {
     vi.restoreAllMocks()
   })
 
-  it('sends only importable new weeks when importing all', async () => {
+  it('imports every new week, with or without a Listing file', async () => {
     const wrapper = mount(ImportDialog, {
       props: {
         showImportPanel: true,
@@ -36,19 +32,14 @@ describe('import dialog', () => {
       },
       global: {
         stubs: {
-          'el-dialog': DialogStub,
-          'el-button': ButtonStub,
-          'el-table': { template: '<div><slot /></div>' },
-          'el-table-column': { template: '<div />' },
-          'el-tag': { template: '<span><slot /></span>' },
-          'el-select': { template: '<select><slot /></select>' },
-          'el-option': { template: '<option />' },
+          Modal: ModalStub,
         },
       },
     })
 
-    const allButton = wrapper.findAll('button').find((button) => button.text() === '全部导入')
+    const allButton = wrapper.findAll('button').find((button) => button.text().trim() === '全部导入')
     await allButton.trigger('click')
-    expect(wrapper.emitted('import-weeks')).toEqual([[['36周']]])
+    // Listing 表已不再需要：销量 / 库存每天从 MCP 拉
+    expect(wrapper.emitted('import-weeks')).toEqual([[['36周', '37周']]])
   })
 })

@@ -1,4 +1,7 @@
 <script setup>
+import { computed } from 'vue'
+import { NAlert, NButton, NModal, NSelect, NSpin, NTable, NTag } from 'naive-ui'
+
 const props = defineProps({
   showImportPanel: { type: Boolean, required: true },
   importLoading: { type: Boolean, required: true },
@@ -21,14 +24,14 @@ const emit = defineEmits([
   'delete-week',
 ])
 
+const shopSelectOptions = computed(() => (props.shops || []).map((s) => ({ label: s.name, value: s.id })))
+
 function importOne(weekId) {
   emit('import-weeks', [weekId])
 }
 
 function importAll() {
-  const list = (props.importScan?.unimported || [])
-    .filter((f) => f.listingFiles && f.listingFiles.length)
-    .map((f) => f.weekId)
+  const list = (props.importScan?.unimported || []).map((f) => f.weekId)
   emit('import-weeks', list)
 }
 
@@ -38,168 +41,206 @@ function openResolve(row, index) {
 </script>
 
 <template>
-  <el-dialog
-    :model-value="showImportPanel"
-    class="opa-dialog import-dialog"
+  <NModal
+    :show="showImportPanel"
+    preset="card"
+    class="opa-modal import-dialog"
     title="扫描并导入周数据"
-    width="1200px"
-    top="3vh"
-    @close="emit('close')"
-    @update:model-value="(v) => { if (!v) emit('close') }"
+    style="width: min(94vw, 1180px)"
+    @update:show="(v) => { if (!v) emit('close') }"
   >
-    <div class="drawer-tip">
-      周数据目录放在 <code>public/data/第x周/</code>，目录内需包含订单利润表和 Listing销售库存表。导入后每周数据会永久保存到 <code>src/data/weeks/</code>。
-    </div>
-    <div class="drawer-actions" style="margin-top: 8px">
-      <el-button :disabled="importLoading || importBusy" @click="emit('scan')">{{ importLoading ? '扫描中...' : '重新扫描' }}</el-button>
-    </div>
-    <div v-if="importMessage" class="drawer-tip" :class="{ 'is-loading': importLoading || importBusy }">
-      <span v-if="importLoading || importBusy" class="loading-dot loading-spin"></span>
-      {{ importMessage }}
-    </div>
+    <div class="modal-stack">
+      <NAlert type="info" :show-icon="false">
+        周数据目录放在 <code>public/data/第x周/</code>，目录内需包含订单利润表（Listing销售库存表已改为可选）。导入后每周数据会永久保存到 <code>src/data/weeks/</code>。
+      </NAlert>
 
-    <section v-if="importScan.unimported.length" class="shop-form">
-      <div class="shop-list-head">待导入（{{ importScan.unimported.length }}）</div>
-      <el-table :data="importScan.unimported" border class="opa-table" max-height="280">
-        <el-table-column label="周次 / 目录" min-width="220">
-          <template #default="scope">{{ scope.row.weekId }} · {{ scope.row.folderName }}</template>
-        </el-table-column>
-        <el-table-column label="导入类型" width="100">
-          <template #default="scope">
-            <el-tag v-if="scope.row.importMode === 'reimport'" type="warning" effect="plain">重新导入</el-tag>
-            <el-tag v-else type="success" effect="plain">新导入</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="文件" min-width="330">
-          <template #default="scope">
-            <div>订单：{{ scope.row.orderFile }}</div>
-            <div>
-              {{ (scope.row.listingFiles && scope.row.listingFiles.length)
-                ? `库存：${scope.row.listingFiles.join('、')}`
-                : '缺少 Listing销售库存' }}
-            </div>
-          </template>
-        </el-table-column>
-        <el-table-column label="时间范围" min-width="170">
-          <template #default="scope">{{ scope.row.startDate || '—' }} ~ {{ scope.row.endDate || '—' }}</template>
-        </el-table-column>
-        <el-table-column label="操作" width="120" fixed="right">
-          <template #default="scope">
-            <el-button
-              type="primary"
-              size="small"
-              :loading="importBusy"
-              :disabled="importBusy || importLoading || !(scope.row.listingFiles && scope.row.listingFiles.length)"
-              @click="importOne(scope.row.weekId)"
-            >
-              导入
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-      <div class="form-actions">
-        <el-button
-          type="primary"
-          :loading="importBusy"
-          :disabled="importBusy || importLoading || !importScan.unimported.some((f) => f.listingFiles && f.listingFiles.length)"
-          @click="importAll"
-        >
-          全部导入
-        </el-button>
+      <div class="drawer-actions">
+        <NButton secondary :disabled="importLoading || importBusy" @click="emit('scan')">
+          {{ importLoading ? '扫描中...' : '重新扫描' }}
+        </NButton>
+        <div v-if="importMessage" class="import-msg" :class="{ 'is-loading': importLoading || importBusy }">
+          <NSpin v-if="importLoading || importBusy" :size="14" />
+          <span>{{ importMessage }}</span>
+        </div>
       </div>
-    </section>
-    <div v-else class="drawer-tip" style="padding: 20px 16px">
-      没有待导入的周目录。请把新一周文件放到 <code>public/data/第x周/</code> 后再次扫描。
-    </div>
 
-    <section v-if="importResult && importResult.length" class="shop-form">
-      <div class="shop-list-head">导入结果</div>
-      <el-table :data="importResult" border class="opa-table" max-height="280">
-        <el-table-column label="状态" width="100">
-          <template #default="scope">
-            <el-tag v-if="scope.row.error" type="danger">失败</el-tag>
-            <el-tag v-else type="success">成功</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="周次" width="160">
-          <template #default="scope">{{ scope.row.weekId || '未知周次' }}</template>
-        </el-table-column>
-        <el-table-column label="摘要" min-width="520">
-          <template #default="scope">
-            <template v-if="scope.row.error">
-              <span style="color: #f54a45">{{ scope.row.error }}</span>
-            </template>
-            <template v-else>
-              <div>{{ scope.row.folderName }} · {{ scope.row.rowCount }} 行</div>
-              <div class="shop-meta">
-                新增店铺 {{ (scope.row.newShops || []).length }} · 新增 ASIN {{ (scope.row.newAsins || []).length }}
-                · 未命中 {{ scope.row.unmatchedTotal || 0 }} · Listing 新品 {{ scope.row.listingOnlyAddedTotal || 0 }}
-              </div>
-              <div v-if="scope.row.listingOnlyUnresolvedByFile && scope.row.listingOnlyUnresolvedByFile.length" class="shop-meta" style="color: #f5b32f">
-                待确认：{{ scope.row.listingOnlyUnresolvedByFile.map((x) => `${x.listingFile}(${x.count})`).join(' ｜ ') }}
-              </div>
-            </template>
-          </template>
-        </el-table-column>
-        <el-table-column label="动作" width="150" fixed="right">
-          <template #default="scope">
-            <el-button
-              v-if="!scope.row.error && scope.row.listingOnlyUnresolvedByFile && scope.row.listingOnlyUnresolvedByFile.length"
-              size="small"
-              :disabled="resolvePanel.busy"
-              @click="openResolve(scope.row, scope.$index)"
-            >
-              选择店铺并写入
-            </el-button>
-            <span v-else class="shop-meta">-</span>
-          </template>
-        </el-table-column>
-      </el-table>
-    </section>
-
-    <section v-if="resolvePanel.show" class="shop-form resolve-card">
-      <div class="shop-list-head">无法推断店铺，手动分配</div>
-      <div class="drawer-tip" style="margin-top: 8px">{{ resolvePanel.message }}</div>
-      <el-table :data="resolvePanel.items" border class="opa-table" max-height="260">
-        <el-table-column label="ASIN" width="180">
-          <template #default="scope"><span class="shop-id">{{ scope.row.asin }}</span></template>
-        </el-table-column>
-        <el-table-column label="来源 Listing" min-width="240">
-          <template #default="scope">{{ scope.row.listingFile || '—' }}</template>
-        </el-table-column>
-        <el-table-column label="店铺" min-width="220">
-          <template #default="scope">
-            <el-select v-model="scope.row.shopId" :disabled="resolvePanel.busy" placeholder="请选择店铺" style="width: 100%" filterable>
-              <el-option v-for="s in shops" :key="s.id" :value="s.id" :label="s.name" />
-            </el-select>
-          </template>
-        </el-table-column>
-      </el-table>
-      <div class="form-actions">
-        <el-button type="primary" :loading="resolvePanel.busy" :disabled="!resolveReady || resolvePanel.busy" @click="emit('submit-resolve')">
-          确认写入
-        </el-button>
-        <el-button :disabled="resolvePanel.busy" @click="emit('close-resolve')">取消</el-button>
+      <section v-if="importScan.unimported.length" class="modal-section">
+        <div class="shop-list-head">待导入（{{ importScan.unimported.length }}）</div>
+        <div class="modal-table-wrap">
+          <NTable :bordered="true" :single-line="false" size="small" class="opa-table">
+            <thead>
+              <tr>
+                <th style="min-width: 200px">周次 / 目录</th>
+                <th style="width: 100px">导入类型</th>
+                <th style="min-width: 300px">文件</th>
+                <th style="min-width: 170px">时间范围</th>
+                <th style="width: 100px">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in importScan.unimported" :key="row.weekId">
+                <td>{{ row.weekId }} · {{ row.folderName }}</td>
+                <td>
+                  <NTag v-if="row.importMode === 'reimport'" size="small" type="warning" :bordered="false">重新导入</NTag>
+                  <NTag v-else size="small" type="success" :bordered="false">新导入</NTag>
+                </td>
+                <td>
+                  <div>订单：{{ row.orderFile }}</div>
+                  <div class="shop-meta">
+                    {{ (row.listingFiles && row.listingFiles.length)
+                      ? `库存：${row.listingFiles.join('、')}`
+                      : '库存：不用 Listing 表，销量/库存每天从 MCP 拉（见 README）' }}
+                  </div>
+                </td>
+                <td>{{ row.startDate || '—' }} ~ {{ row.endDate || '—' }}</td>
+                <td>
+                  <NButton
+                    type="primary"
+                    size="small"
+                    :loading="importBusy"
+                    :disabled="importBusy || importLoading"
+                    @click="importOne(row.weekId)"
+                  >
+                    导入
+                  </NButton>
+                </td>
+              </tr>
+            </tbody>
+          </NTable>
+        </div>
+        <div class="form-actions">
+          <NButton
+            type="primary"
+            :loading="importBusy"
+            :disabled="importBusy || importLoading || !importScan.unimported.length"
+            @click="importAll"
+          >
+            全部导入
+          </NButton>
+        </div>
+      </section>
+      <div v-else class="modal-empty-tip">
+        没有待导入的周目录。请把新一周文件放到 <code>public/data/第x周/</code> 后再次扫描。
       </div>
-    </section>
 
-    <div class="shop-list-head">已导入（{{ importScan.imported.length }}）</div>
-    <el-table :data="importScan.imported" border class="opa-table" max-height="260" empty-text="尚未导入任何周">
-      <el-table-column prop="filename" label="周文件" min-width="270" />
-      <el-table-column label="时间范围" min-width="170">
-        <template #default="scope">{{ scope.row.startDate }} ~ {{ scope.row.endDate }}</template>
-      </el-table-column>
-      <el-table-column label="行数" width="110" align="right">
-        <template #default="scope">{{ scope.row.rowCount }}</template>
-      </el-table-column>
-      <el-table-column label="导入时间" min-width="170">
-        <template #default="scope">{{ (scope.row.importedAt || '').replace('T', ' ').slice(0, 19) }}</template>
-      </el-table-column>
-      <el-table-column label="操作" width="110" fixed="right">
-        <template #default="scope">
-          <el-button size="small" type="danger" plain @click="emit('delete-week', scope.row)">删除</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
-  </el-dialog>
+      <section v-if="importResult && importResult.length" class="modal-section">
+        <div class="shop-list-head">导入结果</div>
+        <div class="modal-table-wrap">
+          <NTable :bordered="true" :single-line="false" size="small" class="opa-table">
+            <thead>
+              <tr>
+                <th style="width: 90px">状态</th>
+                <th style="width: 140px">周次</th>
+                <th>摘要</th>
+                <th style="width: 148px">动作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(row, idx) in importResult" :key="`${row.weekId || 'wk'}-${idx}`">
+                <td>
+                  <NTag v-if="row.error" size="small" type="error" :bordered="false">失败</NTag>
+                  <NTag v-else size="small" type="success" :bordered="false">成功</NTag>
+                </td>
+                <td>{{ row.weekId || '未知周次' }}</td>
+                <td>
+                  <template v-if="row.error">
+                    <span class="trend-bad">{{ row.error }}</span>
+                  </template>
+                  <template v-else>
+                    <div>{{ row.folderName }} · {{ row.rowCount }} 行</div>
+                    <div class="shop-meta">
+                      新增店铺 {{ (row.newShops || []).length }} · 新增 ASIN {{ (row.newAsins || []).length }}
+                      · 未命中 {{ row.unmatchedTotal || 0 }} · Listing 新品 {{ row.listingOnlyAddedTotal || 0 }}
+                    </div>
+                    <div v-if="row.listingOnlyUnresolvedByFile && row.listingOnlyUnresolvedByFile.length" class="shop-meta" style="color: var(--amber)">
+                      待确认：{{ row.listingOnlyUnresolvedByFile.map((x) => `${x.listingFile}(${x.count})`).join(' ｜ ') }}
+                    </div>
+                  </template>
+                </td>
+                <td>
+                  <NButton
+                    v-if="!row.error && row.listingOnlyUnresolvedByFile && row.listingOnlyUnresolvedByFile.length"
+                    size="small"
+                    secondary
+                    :disabled="resolvePanel.busy"
+                    @click="openResolve(row, idx)"
+                  >
+                    选择店铺并写入
+                  </NButton>
+                  <span v-else class="shop-meta">—</span>
+                </td>
+              </tr>
+            </tbody>
+          </NTable>
+        </div>
+      </section>
+
+      <section v-if="resolvePanel.show" class="modal-section resolve-card">
+        <div class="shop-list-head">无法推断店铺，手动分配</div>
+        <div class="shop-meta">{{ resolvePanel.message }}</div>
+        <div class="modal-table-wrap">
+          <NTable :bordered="true" :single-line="false" size="small" class="opa-table">
+            <thead>
+              <tr>
+                <th style="width: 160px">ASIN</th>
+                <th style="min-width: 220px">来源 Listing</th>
+                <th style="min-width: 220px">店铺</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="item in resolvePanel.items" :key="item.asin">
+                <td><span class="shop-id">{{ item.asin }}</span></td>
+                <td>{{ item.listingFile || '—' }}</td>
+                <td>
+                  <NSelect
+                    v-model:value="item.shopId"
+                    :options="shopSelectOptions"
+                    :disabled="resolvePanel.busy"
+                    placeholder="请选择店铺"
+                    filterable
+                    size="small"
+                  />
+                </td>
+              </tr>
+            </tbody>
+          </NTable>
+        </div>
+        <div class="form-actions">
+          <NButton type="primary" :loading="resolvePanel.busy" :disabled="!resolveReady || resolvePanel.busy" @click="emit('submit-resolve')">
+            确认写入
+          </NButton>
+          <NButton secondary :disabled="resolvePanel.busy" @click="emit('close-resolve')">取消</NButton>
+        </div>
+      </section>
+
+      <section class="modal-section">
+        <div class="shop-list-head">已导入（{{ importScan.imported.length }}）</div>
+        <div v-if="!importScan.imported.length" class="modal-empty-tip">尚未导入任何周</div>
+        <div v-else class="modal-table-wrap">
+          <NTable :bordered="true" :single-line="false" size="small" class="opa-table">
+            <thead>
+              <tr>
+                <th style="min-width: 260px">周文件</th>
+                <th style="min-width: 170px">时间范围</th>
+                <th style="width: 100px; text-align: right">行数</th>
+                <th style="min-width: 170px">导入时间</th>
+                <th style="width: 90px">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="wk in importScan.imported" :key="wk.id || wk.filename">
+                <td>{{ wk.filename }}</td>
+                <td>{{ wk.startDate }} ~ {{ wk.endDate }}</td>
+                <td style="text-align: right; font-variant-numeric: tabular-nums">{{ wk.rowCount }}</td>
+                <td style="font-variant-numeric: tabular-nums">{{ (wk.importedAt || '').replace('T', ' ').slice(0, 19) }}</td>
+                <td>
+                  <NButton size="small" type="error" secondary @click="emit('delete-week', wk)">删除</NButton>
+                </td>
+              </tr>
+            </tbody>
+          </NTable>
+        </div>
+      </section>
+    </div>
+  </NModal>
 </template>

@@ -2,7 +2,7 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
-import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
+import { NaiveUiResolver } from 'unplugin-vue-components/resolvers'
 import {
   readdirSync,
   readFileSync,
@@ -870,6 +870,48 @@ function readImportedWeeksFallback() {
   return rebuilt
 }
 
+/* ============== 每日 MCP 快照：src/data/daily/{拉取日}.json ============== */
+const DAILY_DIR = 'src/data/daily'
+
+function dailySnapshotFiles() {
+  const dir = fp(DAILY_DIR)
+  if (!existsSync(dir)) return []
+  return readdirSync(dir)
+    .filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))
+    .sort()
+}
+
+/** 全部每日快照，按拉取日升序 */
+function readDailySnapshots() {
+  return dailySnapshotFiles()
+    .map((f) => readJson(`${DAILY_DIR}/${f}`, null))
+    .filter((d) => d && Array.isArray(d.items))
+}
+
+/**
+ * 某周没有 Listing 表时的替身：销售截止日在周末当天到其后 7 天内、最早的一份每日快照。
+ * 只用到它的 30 天销量 / Vine 赠品量（算 Vine 占比）和可售（断货周判断）。
+ */
+function dailyListingRecordsFor(week, dailies, shops) {
+  const end = String(week?.endDate || '')
+  if (!end) return []
+  const limit = new Date(`${end}T00:00:00Z`)
+  limit.setUTCDate(limit.getUTCDate() + 7)
+  const until = limit.toISOString().slice(0, 10)
+  const daily = dailies.find((d) => d.salesThrough >= end && d.salesThrough <= until)
+  if (!daily) return []
+  const shopNameByCode = new Map(shops.map((s) => [String(s.name || '').split('-')[0].trim(), s.name]))
+  return daily.items
+    .filter((it) => shopNameByCode.has(it.shopCode))
+    .map((it) => ({
+      asin: it.asin,
+      shopName: shopNameByCode.get(it.shopCode),
+      monthSales: it.fields?.monthSales,
+      vineGiftSales: it.fields?.vineGiftSales,
+      sellable: it.fields?.sellable,
+    }))
+}
+
 /* ============== 静态补货：每个「店铺 + ASIN」的月销量 ============== */
 let restockBasisCache = { key: '', data: null }
 
@@ -881,6 +923,7 @@ function readRestockBasis(config) {
     weeks.map((w) => [w.id, w.importedAt, w.filename, w.listingFiles]),
     shops.map((s) => [s.id, s.name]),
     config,
+    dailySnapshotFiles(),
   ])
   if (restockBasisCache.key === key) return restockBasisCache.data
 
@@ -900,6 +943,14 @@ function readRestockBasis(config) {
     } catch {
       // Listing 读不出来就只用周快照，这一周少了 Vine 扣减和断货周提示
     }
+  }
+  // 不再导 Listing 表的周：改用每日 MCP 快照补 Vine 占比和可售
+  let dailies = null
+  for (const w of weeks) {
+    if (!snapshots[w.id] || listings[w.id]?.length) continue
+    dailies = dailies || readDailySnapshots()
+    const records = dailyListingRecordsFor(w, dailies, shops)
+    if (records.length) listings[w.id] = records
   }
   const histories = collectRestockHistories({
     weeks,
@@ -1849,6 +1900,12 @@ function apiPlugin() {
           if (url === '/restock-config' && req.method === 'GET') {
             return sendJson(res, 200, await loadRestockConfigData())
           }
+          if (url === '/daily-meta' && req.method === 'GET') {
+            const latest = readDailySnapshots().at(-1)
+            if (!latest) return sendJson(res, 200, null)
+            const { items, ...meta } = latest
+            return sendJson(res, 200, { ...meta, count: items?.length || 0 })
+          }
           if (url === '/restock-basis' && req.method === 'GET') {
             return sendJson(res, 200, readRestockBasis(await loadRestockConfigData()))
           }
@@ -1980,9 +2037,6 @@ function apiPlugin() {
               try {
                 const bundle = bundleMap.get(weekId)
                 if (!bundle) throw new Error(`未找到周目录：${weekId}`)
-                if (!bundle.listingFiles || !bundle.listingFiles.length) {
-                  throw new Error('缺少 Listing销售库存 文件')
-                }
                 results.push(importWeekBundle(bundle))
               } catch (e) {
                 results.push({ weekId, error: String(e?.message || e) })
@@ -2310,22 +2364,19 @@ export default defineConfig({
     vue(),
     AutoImport({
       imports: ['vue'],
-      resolvers: [ElementPlusResolver()],
     }),
     Components({
-      resolvers: [ElementPlusResolver({ importStyle: 'css' })],
+      resolvers: [NaiveUiResolver()],
     }),
     apiPlugin(),
   ],
   build: {
-    chunkSizeWarningLimit: 820,
+    chunkSizeWarningLimit: 900,
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes('node_modules/vue')) return 'vendor-vue'
-          if (id.includes('node_modules/element-plus/es/components/table')) return 'vendor-el-table'
-          if (id.includes('node_modules/element-plus')) return 'vendor-element-plus'
-          if (id.includes('node_modules/@element-plus/icons-vue')) return 'vendor-el-icons'
+          if (/node_modules\/(vue|@vue)\//.test(id)) return 'vendor-vue'
+          if (id.includes('node_modules/naive-ui')) return 'vendor-naive-ui'
           return undefined
         },
       },
