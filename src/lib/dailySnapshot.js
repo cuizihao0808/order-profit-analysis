@@ -1,7 +1,7 @@
 /**
  * 每日 MCP 快照：把 MCP 原始返回规整成「店铺 + ASIN」一行，并给出写回产品主数据的字段。
  *
- * 原始数据放在 .daily-raw/{拉取日期}/（git 忽略），由 scripts/daily-import.mjs 读入：
+ * 2026-12-08 起由 scripts/daily-facts.mjs 从逐日数据拼出下面这些窗口再调用；原先的原始文件格式：
  * - sales7.json / sales30.json：get_asin_sales 近 7 天 / 近 30 天（截至 PT 昨天）
  * - listings-*.json：list_listings 各页（FBA 库存四态 + 三段在途）
  * - ads.json：list_asin_performance 近 30 天，cols + rows 的紧凑格式

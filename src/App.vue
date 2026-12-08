@@ -64,6 +64,7 @@ import PlanOverview from './components/PlanOverview.vue'
 import TrendPanel from './components/TrendPanel.vue'
 import WeeklyProfitPanel from './components/WeeklyProfitPanel.vue'
 import AdPerformanceBoard from './components/AdPerformanceBoard.vue'
+import RangeProfitPanel from './components/RangeProfitPanel.vue'
 
 const ImportDialog = defineAsyncComponent(() => import('./components/ImportDialog.vue'))
 
@@ -229,6 +230,7 @@ const VIEWS = [
   { id: 'all', label: '全部' },
   { id: 'focus', label: '重点关注' },
   { id: 'plan', label: '有补货计划' },
+  { id: 'range', label: '区间利润' },
 ]
 
 /** 展开行的 Tab */
@@ -452,6 +454,11 @@ function pairedInventoryText(row, firstKey, secondKey) {
 /* ================= 状态 ================= */
 const shops = ref([])
 const products = ref([])
+/** 区间利润页用：主数据带店铺简码 */
+const rangeProducts = computed(() => {
+  const codeById = new Map(shops.value.map((s) => [s.id, String(s.name || '').split('-')[0].trim()]))
+  return products.value.map((p) => ({ asin: p.asin, shopCode: codeById.get(p.shopId) || '', name: p.name, category: p.category }))
+})
 const weeks = ref([]) // [{ id, filename, startDate, endDate, rowCount, importedAt }]
 const currentWeekId = ref('') // 始终是最新一周（weeks[0]）
 const currentWeek = ref(null) // { columns, rows: [{ asin, values }] }
@@ -2480,7 +2487,7 @@ onBeforeUnmount(() => {
       </NButton>
     </header>
 
-    <div class="filter-row">
+    <div v-if="viewMode !== 'range'" class="filter-row">
       <span class="result-count"><strong>{{ groupCount }}</strong> 个父组 · <strong>{{ asinCount }}</strong> 个 ASIN</span>
       <NButton size="small" secondary @click="showFieldPanel = true">字段设置</NButton>
       <span class="topbar-spacer" />
@@ -2527,7 +2534,9 @@ onBeforeUnmount(() => {
       @copy="copyPlanBatch"
     />
 
-    <div class="table-wrap">
+    <RangeProfitPanel v-if="viewMode === 'range'" :products="rangeProducts" :search="asinSearch" />
+
+    <div v-else class="table-wrap">
       <div v-if="!currentWeek || !tableRows.length" class="empty">
         {{
           status === '正在加载...'

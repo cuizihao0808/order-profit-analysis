@@ -881,6 +881,20 @@ function dailySnapshotFiles() {
     .sort()
 }
 
+/* ============== 逐日数据：src/data/daily-facts/{PT日}.json + 成本表 ============== */
+const FACTS_DIR = 'src/data/daily-facts'
+
+/** 全部逐日数据，按日期升序（区间利润页用） */
+function readDailyFacts() {
+  const dir = fp(FACTS_DIR)
+  if (!existsSync(dir)) return []
+  return readdirSync(dir)
+    .filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))
+    .sort()
+    .map((f) => readJson(`${FACTS_DIR}/${f}`, null))
+    .filter((d) => d && d.items)
+}
+
 /** 全部每日快照，按拉取日升序 */
 function readDailySnapshots() {
   return dailySnapshotFiles()
@@ -1905,6 +1919,12 @@ function apiPlugin() {
             if (!latest) return sendJson(res, 200, null)
             const { items, ...meta } = latest
             return sendJson(res, 200, { ...meta, count: items?.length || 0 })
+          }
+          if (url === '/daily-facts' && req.method === 'GET') {
+            return sendJson(res, 200, {
+              days: readDailyFacts(),
+              costs: readJson(`${DATA_DIR}/costs.json`, { items: {} }),
+            })
           }
           if (url === '/restock-basis' && req.method === 'GET') {
             return sendJson(res, 200, readRestockBasis(await loadRestockConfigData()))
