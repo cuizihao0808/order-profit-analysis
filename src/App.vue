@@ -462,7 +462,6 @@ const rangeProducts = computed(() => {
 const weeks = ref([]) // [{ id, filename, startDate, endDate, rowCount, importedAt }]
 const currentWeekId = ref('') // 始终是最新一周（weeks[0]）
 const currentWeek = ref(null) // { columns, rows: [{ asin, values }] }
-const currentWeekMeta = computed(() => weeks.value.find((w) => w.id === currentWeekId.value) || null)
 /** 最新一份每日 MCP 快照的元信息：{ pulledOn, salesThrough, windows, unsettledFrom, count } */
 const dailyMeta = ref(null)
 /** 北京时间 16:00 后能拉前一天；过了这个点今天还没拉，或者更早以前的数据，标黄提醒 */
@@ -2460,9 +2459,6 @@ onBeforeUnmount(() => {
         <span class="title-badge">OPA</span>
         <strong>ASIN 工作台</strong>
       </div>
-      <NTag v-if="currentWeekMeta" round :bordered="false" type="info" size="medium" class="latest-week-tag">
-        利润 {{ currentWeekMeta.id }} · {{ currentWeekMeta.startDate.slice(5).replace('-', '/') }}–{{ currentWeekMeta.endDate.slice(5).replace('-', '/') }}
-      </NTag>
       <NTag
         round
         :bordered="false"

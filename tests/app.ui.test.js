@@ -21,7 +21,7 @@ afterEach(() => {
 describe('ASIN 工作台', () => {
   it('shows only the latest week, grouped by parent, without abandoned ASINs', async () => {
     const wrapper = await mountApp()
-    expect(wrapper.find('.latest-week-tag').text()).toBe('利润 2周 · 10/04–10/10')
+    expect(api.requests.map((r) => r.path)).toContain('/api/weeks/2周')
     expect(wrapper.find('.daily-tag').text()).toBe('销量/库存截至 10/11')
     // 父组按近 7 天销售额排序（组头 B0A1 200 在 B0C1 300 之后、B0B1 50 之前）；放弃的 B0D1 不显示
     expect(asins(wrapper)).toEqual(['B0C1', 'B0A1', 'B0A2', 'B0B1'])

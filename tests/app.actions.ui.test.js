@@ -485,7 +485,7 @@ describe('import flow', () => {
     importDialog.vm.$emit('import-weeks', ['3周', '4周'])
     await settle()
     expect(api.calls('POST', '/api/import')).toEqual([{ weekIds: ['3周', '4周'] }])
-    expect(wrapper.find('.latest-week-tag').text()).toContain('3周')
+    expect(api.requests.map((r) => r.path)).toContain('/api/weeks/3周')
     expect(importDialog.props('importMessage')).toBe('导入完成：成功 1，失败 1')
     expect(toastText(wrapper)).toContain('导入完成：成功 1，失败 1')
 
@@ -549,7 +549,7 @@ describe('import flow', () => {
     importDialog.vm.$emit('delete-week', { id: '2周', filename: '2周/订单利润.xlsx' })
     await settle()
     expect(api.calls('DELETE', '/api/weeks/2周')).toHaveLength(1)
-    expect(wrapper.find('.latest-week-tag').text()).toContain('1周')
+    expect(api.requests.map((r) => r.path)).toContain('/api/weeks/1周')
     expect(asins(wrapper)).toEqual(['B0A1'])
     // 月销量按剩下的周重算：只剩 1 周卖 5 件
     expect(api.requests.filter((r) => r.path === '/api/restock-basis')).toHaveLength(2)
