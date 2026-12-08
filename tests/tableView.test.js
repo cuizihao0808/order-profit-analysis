@@ -13,6 +13,7 @@ import {
   moveItem,
   normalizeAsinKey,
   progressView,
+  relativeBatchLabel,
   restockTitle,
   restockView,
   sortGroupsBy,
@@ -280,13 +281,39 @@ describe('header and cells', () => {
     })
   })
 
-  it('describes the suggested restock by urgency', () => {
-    const pending = (inDays) => ({ state: 'pending', qty: 200, batch: '10/17', inDays })
+  it('describes the suggested restock by urgency and relative week label', () => {
+    const pending = (inDays, extra = {}) => ({ state: 'pending', qty: 200, batch: '10/17', inDays, ...extra })
     expect(suggestedView(pending(3), true)).toEqual({ qty: '200 件', sub: '3 天后 · 10/17', tone: 'soon' })
     expect(suggestedView(pending(0), true).sub).toBe('今天 · 10/17')
     expect(suggestedView(pending(-2), true)).toEqual({ qty: '200 件', sub: '逾期 2 天 · 10/17', tone: 'bad' })
-    expect(suggestedView(pending(20), true)).toEqual({ qty: '200 件', sub: '10/17', tone: '' })
-    expect(suggestedView(pending(null), true).tone).toBe('')
+    // 超过 7 天时按自然周显示「下周 / 下下周 / N 周后」
+    expect(suggestedView(pending(8, { batch: '12/12', date: '2026-12-12' }), true, '2026-12-04')).toEqual({
+      qty: '200 件',
+      sub: '下周 · 12/12',
+      tone: '',
+    })
+    expect(suggestedView(pending(15, { batch: '12/19', date: '2026-12-19' }), true, '2026-12-04')).toEqual({
+      qty: '200 件',
+      sub: '下下周 · 12/19',
+      tone: '',
+    })
+    expect(suggestedView(pending(22, { batch: '12/26', date: '2026-12-26' }), true, '2026-12-04')).toEqual({
+      qty: '200 件',
+      sub: '3 周后 · 12/26',
+      tone: '',
+    })
+    expect(suggestedView(pending(29, { batch: '01/02', date: '2027-01-02' }), true, '2026-12-04')).toEqual({
+      qty: '200 件',
+      sub: '4 周后 · 01/02',
+      tone: '',
+    })
+    // 无日期时回退按天数折算周数
+    expect(suggestedView(pending(8), true)).toEqual({ qty: '200 件', sub: '下周 · 10/17', tone: '' })
+    expect(suggestedView(pending(14), true)).toEqual({ qty: '200 件', sub: '下下周 · 10/17', tone: '' })
+    expect(suggestedView(pending(20), true)).toEqual({ qty: '200 件', sub: '3 周后 · 10/17', tone: '' })
+    expect(relativeBatchLabel(12, '2026-12-07', '2026-12-19')).toBe('下周') // 周一看下周六
+    expect(relativeBatchLabel(10, 'bad', '2026-10-24')).toBe('下周')
+    expect(suggestedView(pending(null), true)).toEqual({ qty: '200 件', sub: '10/17', tone: '' })
     expect(suggestedView({ state: 'done' }, true)).toEqual({ qty: '', sub: '已发完', tone: 'done' })
     expect(suggestedView({ state: 'none' }, true).sub).toBe('计划不补')
     expect(suggestedView(null, false).sub).toBe('')

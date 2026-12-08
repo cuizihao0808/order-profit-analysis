@@ -264,20 +264,20 @@ export const COMPACT_COL_SPECS = [
   {
     id: 'window-extra',
     kind: 'window-extra',
-    label: '昨广 / 30天',
-    headerLines: ['补充明细', '昨广 · 30天'],
+    label: '昨日广告 / 30天订单日均',
+    headerLines: ['补充明细', '昨日广告 · 30天订单/日均'],
     dataLabel: '昨日广告/30天订单日均',
     group: '',
     numeric: true,
     colClass: 'col-win-extra',
     slots: {
       昨日: [
-        { col: '昨日广告花费', prefix: '广 ', suffix: '' },
-        { col: '昨日广告订单', prefix: '', suffix: '单' },
+        { col: '昨日广告花费', label: '广告花费', prefix: '', suffix: '' },
+        { col: '昨日广告订单', label: '广告订单', prefix: '', suffix: '' },
       ],
       前30天: [
-        { col: '月订单数', prefix: '', suffix: '单' },
-        { col: '日均销量', prefix: '', suffix: '/天' },
+        { col: '月订单数', label: '订单数', prefix: '', suffix: '' },
+        { col: '日均销量', label: '日均', prefix: '', suffix: '件' },
       ],
     },
   },
@@ -331,8 +331,8 @@ function materializeSpec(spec, visibleSet) {
     if (!sourceCols.length) return null
     const hasYest = !!slots.昨日
     const has30 = !!slots.前30天
-    const label = hasYest && has30 ? '昨广 / 30天' : hasYest ? '昨日广告' : '30天单/均'
-    const headerLines = hasYest && has30 ? ['补充明细', '昨广 · 30天'] : [label, '']
+    const label = hasYest && has30 ? '昨日广告 / 30天订单日均' : hasYest ? '昨日广告' : '前30天订单/日均'
+    const headerLines = hasYest && has30 ? ['补充明细', '昨日广告 · 30天订单/日均'] : ['补充明细', label]
     const dataLabel = hasYest && has30 ? spec.dataLabel : hasYest ? '昨日广告' : '前30天订单/日均'
     return { ...spec, label, headerLines, dataLabel, slots, sourceCols }
   }
@@ -462,20 +462,38 @@ export function buildHeaderGroups(displayCols, groupOf) {
   return out
 }
 
-/** 建议补货单元格：第一行件数，第二行「N 天后 · 批次」；7 天内 soon、逾期 bad */
-export function suggestedView(suggested, hasPlan) {
+/** 计算两个 YYYY-MM-DD 日期相差的自然周数（周一为一周起点） */
+function calendarWeekDiff(fromDate, toDate) {
+  const from = Date.parse(`${fromDate}T00:00:00Z`)
+  const to = Date.parse(`${toDate}T00:00:00Z`)
+  if (!Number.isFinite(from) || !Number.isFinite(to)) return null
+  const mondayOf = (ms) => {
+    const day = new Date(ms).getUTCDay()
+    return ms - ((day + 6) % 7) * 86400000
+  }
+  return Math.round((mondayOf(to) - mondayOf(from)) / (7 * 86400000))
+}
+
+/** 批次相对时间标签：逾期 N 天 / 今天 / N 天后（≤7天）/ 下周 / 下下周 / N 周后 */
+export function relativeBatchLabel(inDays, today = '', date = '') {
+  if (inDays == null) return ''
+  if (inDays < 0) return `逾期 ${-inDays} 天`
+  if (inDays === 0) return '今天'
+  if (inDays <= 7) return `${inDays} 天后`
+  const calWeeks = today && date ? calendarWeekDiff(today, date) : null
+  const weeks = calWeeks != null && calWeeks > 0 ? calWeeks : Math.max(1, Math.round(inDays / 7))
+  if (weeks === 1) return '下周'
+  if (weeks === 2) return '下下周'
+  return `${weeks} 周后`
+}
+
+/** 建议补货单元格：第一行件数，第二行「相对时间 · 批次」（今天 / N 天后 / 下周 / 下下周 / N 周后 / 逾期 N 天）；7 天内 soon、逾期 bad */
+export function suggestedView(suggested, hasPlan, today = '') {
   const s = suggested || { state: 'none' }
   if (s.state === 'pending') {
-    let when = ''
-    let tone = ''
-    if (s.inDays != null && s.inDays < 0) {
-      when = `逾期 ${-s.inDays} 天 · `
-      tone = 'bad'
-    } else if (s.inDays != null && s.inDays <= 7) {
-      when = s.inDays === 0 ? '今天 · ' : `${s.inDays} 天后 · `
-      tone = 'soon'
-    }
-    return { qty: `${s.qty} 件`, sub: `${when}${s.batch}`, tone }
+    const label = relativeBatchLabel(s.inDays, today, s.date)
+    const tone = s.inDays != null && s.inDays < 0 ? 'bad' : s.inDays != null && s.inDays <= 7 ? 'soon' : ''
+    return { qty: `${s.qty} 件`, sub: label ? `${label} · ${s.batch}` : s.batch, tone }
   }
   if (s.state === 'done') return { qty: '', sub: '已发完', tone: 'done' }
   return { qty: '', sub: hasPlan ? '计划不补' : '', tone: '' }

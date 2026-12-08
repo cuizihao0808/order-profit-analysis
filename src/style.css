@@ -363,6 +363,8 @@ table.main-table {
   border-collapse: separate !important;
   border-spacing: 0 !important;
   background: var(--bg) !important;
+  overflow: visible !important;
+  border-radius: 0 !important;
 }
 table.main-table.fit-table {
   width: 100%;
@@ -375,41 +377,41 @@ table.main-table.has-extra-cols {
 }
 
 /* 1280px–1399px（13/14 寸窄缩放）：大字号零横向滚动 */
-table.main-table col.cg-select { width: 32px; }
+table.main-table col.cg-select { width: 42px; }
 table.main-table col.cg-product { width: auto; }
-table.main-table col.col-window { width: 48px; }
-table.main-table col.col-sales { width: 52px; }
-table.main-table col.col-revenue { width: 82px; }
-table.main-table col.col-rate { width: 78px; }
-table.main-table col.col-win-extra { width: 124px; }
-table.main-table col.col-restock { width: 114px; }
-table.main-table col.col-plan { width: 104px; }
-table.main-table col.col-note { width: 7.5%; }
+table.main-table col.col-window { width: 44px; }
+table.main-table col.col-sales { width: 48px; }
+table.main-table col.col-revenue { width: 90px; }
+table.main-table col.col-rate { width: 76px; }
+table.main-table col.col-win-extra { width: 172px; }
+table.main-table col.col-restock { width: 110px; }
+table.main-table col.col-plan { width: 108px; }
+table.main-table col.col-note { width: 6%; }
 
 /* 1400px–1719px（14 寸 MacBook 1440 / 1512 标准视口）：舒适宽松主次分明排布 */
 @media (min-width: 1400px) {
-  table.main-table col.cg-select { width: 34px; }
-  table.main-table col.col-window { width: 52px; }
-  table.main-table col.col-sales { width: 60px; }
-  table.main-table col.col-revenue { width: 92px; }
-  table.main-table col.col-rate { width: 86px; }
-  table.main-table col.col-win-extra { width: 136px; }
-  table.main-table col.col-restock { width: 124px; }
-  table.main-table col.col-plan { width: 116px; }
-  table.main-table col.col-note { width: 8.5%; }
+  table.main-table col.cg-select { width: 44px; }
+  table.main-table col.col-window { width: 48px; }
+  table.main-table col.col-sales { width: 56px; }
+  table.main-table col.col-revenue { width: 102px; }
+  table.main-table col.col-rate { width: 82px; }
+  table.main-table col.col-win-extra { width: 182px; }
+  table.main-table col.col-restock { width: 120px; }
+  table.main-table col.col-plan { width: 118px; }
+  table.main-table col.col-note { width: 7%; }
 }
 
 /* 1720px+（外接宽屏显示器） */
 @media (min-width: 1720px) {
-  table.main-table col.cg-select { width: 36px; }
-  table.main-table col.col-window { width: 56px; }
-  table.main-table col.col-sales { width: 68px; }
-  table.main-table col.col-revenue { width: 102px; }
-  table.main-table col.col-rate { width: 94px; }
-  table.main-table col.col-win-extra { width: 152px; }
-  table.main-table col.col-restock { width: 136px; }
+  table.main-table col.cg-select { width: 46px; }
+  table.main-table col.col-window { width: 54px; }
+  table.main-table col.col-sales { width: 64px; }
+  table.main-table col.col-revenue { width: 112px; }
+  table.main-table col.col-rate { width: 90px; }
+  table.main-table col.col-win-extra { width: 202px; }
+  table.main-table col.col-restock { width: 132px; }
   table.main-table col.col-plan { width: 128px; }
-  table.main-table col.col-note { width: 10%; }
+  table.main-table col.col-note { width: 9%; }
 }
 
 table.main-table.has-extra-cols col.cg-product { width: 300px; }
@@ -511,6 +513,25 @@ table.main-table tbody td.select-col input {
 table.main-table .select-cell {
   display: flex;
   align-items: center;
+  gap: 5px;
+}
+.row-expand-caret {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  font-size: 11px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.28);
+  transition: transform 0.16s ease, color 0.14s ease;
+  user-select: none;
+}
+table.main-table tbody tr:hover .row-expand-caret {
+  color: rgba(255, 255, 255, 0.65);
+}
+.row-expand-caret.open {
+  transform: rotate(90deg);
+  color: var(--accent) !important;
 }
 table.main-table thead th.fix-left,
 table.main-table tbody td.fix-left {
@@ -523,11 +544,11 @@ table.main-table thead th.fix-left {
   background: var(--header-bg) !important;
 }
 table.main-table .col-product-cell {
-  left: 34px;
+  left: 44px;
 }
 @media (max-width: 1399px) {
   table.main-table .col-product-cell {
-    left: 32px;
+    left: 42px;
   }
 }
 table.main-table thead th.fix-last,
@@ -663,8 +684,23 @@ table.main-table tbody tr.row-inventory-open.row-need-restock td.select-col {
   color: rgba(255, 255, 255, 0.36);
 }
 .win-extra-val {
-  font-size: 12px;
+  font-size: 11.5px;
   white-space: nowrap;
+}
+@media (min-width: 1400px) {
+  .win-extra-val {
+    font-size: 12px;
+  }
+}
+.win-extra-k {
+  opacity: 0.72;
+  font-weight: 400;
+}
+.win-extra-v {
+  font-weight: 500;
+}
+.win-extra-sep {
+  opacity: 0.45;
 }
 .win-line .v-bad {
   padding: 1px 6px;
@@ -801,6 +837,8 @@ table.main-table tbody tr.row-inventory-open.row-need-restock td.select-col {
 .cell-input-note {
   height: 30px;
   font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .cell-input-note::placeholder {
   color: rgba(255, 255, 255, 0.16);
@@ -1073,6 +1111,7 @@ table.main-table tbody tr.row-inventory-open.row-need-restock td.select-col {
 .suggest-cell small {
   font-size: 12px;
   color: var(--muted);
+  white-space: nowrap;
 }
 .suggest-cell.tone-soon small {
   color: var(--amber);
@@ -1081,6 +1120,7 @@ table.main-table tbody tr.row-inventory-open.row-need-restock td.select-col {
 .suggest-cell.tone-bad small {
   color: var(--red);
   font-weight: 600;
+  font-size: 11.5px;
 }
 .suggest-cell.tone-done small {
   color: var(--green);
@@ -1221,10 +1261,43 @@ table.main-table tbody tr.inventory-row:hover td {
   grid-template-columns: repeat(5, minmax(150px, 1fr));
   gap: 8px;
 }
-@media (max-width: 1280px) {
+@media (max-width: 1120px) {
   .inventory-detail-grid {
     grid-template-columns: repeat(4, minmax(140px, 1fr));
   }
+}
+.inventory-restock-row {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  margin-top: 2px;
+  border-top: 1px dashed var(--line-soft);
+}
+.inventory-restock-inputs,
+.inventory-restock-summary {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.inventory-restock-summary {
+  margin-left: auto;
+  justify-content: flex-end;
+}
+.inventory-restock-inputs .inventory-item {
+  min-width: 156px;
+}
+.inventory-restock-summary .inventory-item {
+  gap: 14px;
+  white-space: nowrap;
+}
+.inventory-item-restock {
+  border-color: rgba(59, 130, 246, 0.22);
+  background: rgba(59, 130, 246, 0.06);
 }
 .inventory-item {
   display: flex;
@@ -1250,9 +1323,6 @@ table.main-table tbody tr.inventory-row:hover td {
   font-variant-numeric: tabular-nums;
   font-size: 13.5px;
   font-weight: 600;
-}
-.inventory-item-end {
-  grid-column-end: -1;
 }
 .inventory-paired-value {
   min-width: 0;

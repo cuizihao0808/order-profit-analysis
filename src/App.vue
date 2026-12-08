@@ -37,13 +37,14 @@ import {
   moveItem,
   normalizeAsinKey,
   progressView as buildProgressView,
+  relativeBatchLabel,
   restockTitle as buildRestockTitle,
   restockView as buildRestockView,
   sortGroupsBy,
   suggestedView as buildSuggestedView,
 } from './lib/tableView.js'
 import { findShopByCode, suggestedRestock } from './lib/replenishmentPlan.js'
-import { METRIC_BY_KEY, buildSeries, deltaOf, fmtMetric, sumMetric } from './lib/trendMetrics.js'
+import { METRIC_BY_KEY, buildSeries, deltaOf, fmtMetric, fmtNum, sumMetric } from './lib/trendMetrics.js'
 import {
   formatRoi,
   inventoryHealthText as productInventoryHealthText,
@@ -68,21 +69,23 @@ const ImportDialog = defineAsyncComponent(() => import('./components/ImportDialo
 
 /* ================= 常量 ================= */
 const FIXED_COLS = ['品名', 'ASIN'] // 品名列里带主图
-const COL_CONFIG_KEY = 'opa:column-config:v10'
+const COL_CONFIG_KEY = 'opa:column-config:v11'
 /**
  * 旧版列配置沿用列顺序，只改几列的显隐：
  * - v6 → v7：销量 / 销售额改成近 7 天，把近 7 天销售额打开
  * - v7 → v8：Vine赠品销量 不在主表展示（数据照常每天写入，在对话里问）
  * - v8 → v9：打开昨日销量 / 昨日广告花费 / 昨日广告订单 / 昨日ACOS
  * - v9 → v10：打开前7天ACOS 和前30天退货率 / 退款率 / ACOS / TACOS
+ * - v10 → v11：默认隐藏「批次进度」，主表补货区只保留「静态补货」与「建议补货」
  */
 const SHOW_WINDOWED = ['7天ACOS', '30天退货率', '30天退款率', '30天ACOS', '30天TACOS']
 const SHOW_YESTERDAY = ['昨日销量', '昨日广告花费', '昨日广告订单', '昨日ACOS', ...SHOW_WINDOWED]
 const LEGACY_COL_CONFIGS = [
-  { key: 'opa:column-config:v9', show: SHOW_WINDOWED, hide: [] },
-  { key: 'opa:column-config:v8', show: SHOW_YESTERDAY, hide: [] },
-  { key: 'opa:column-config:v7', show: SHOW_YESTERDAY, hide: ['Vine赠品销量'] },
-  { key: 'opa:column-config:v6', show: ['销售额', ...SHOW_YESTERDAY], hide: ['Vine赠品销量'] },
+  { key: 'opa:column-config:v10', show: [], hide: ['批次进度'] },
+  { key: 'opa:column-config:v9', show: SHOW_WINDOWED, hide: ['批次进度'] },
+  { key: 'opa:column-config:v8', show: SHOW_YESTERDAY, hide: ['批次进度'] },
+  { key: 'opa:column-config:v7', show: SHOW_YESTERDAY, hide: ['Vine赠品销量', '批次进度'] },
+  { key: 'opa:column-config:v6', show: ['销售额', ...SHOW_YESTERDAY], hide: ['Vine赠品销量', '批次进度'] },
 ]
 const SHOP_FILTER_KEY = 'opa:shop-filter:v1'
 const SUPPLY_FILTER_KEY = 'opa:supply-filter:v1'
@@ -195,7 +198,7 @@ const EXTRA_COLS = [
   { name: '备注', key: 'note', type: 'edit-week-text' },
   { name: '产品分类', key: 'category', type: 'edit-select', options: CATEGORY_OPTIONS },
   { name: '昨日销量', key: 'sales1', type: 'display-num' },
-  { name: '昨日广告花费', key: 'adSpend1', type: 'display-num' },
+  { name: '昨日广告花费', key: 'adSpend1', type: 'display-money' },
   { name: '昨日广告订单', key: 'adOrders1', type: 'display-num' },
   { name: '昨日ACOS', key: 'adAcos1', type: 'display-pct' },
   { name: '7天ACOS', key: 'adAcos7', type: 'display-pct' },
@@ -204,9 +207,9 @@ const EXTRA_COLS = [
   { name: '30天ACOS', key: 'adAcos', type: 'display-pct' },
   { name: '30天TACOS', key: 'adAcoas', type: 'display-pct' },
   { name: '月销量', key: 'monthSales', type: 'display-num' },
-  { name: '月销售额', key: 'monthRevenue', type: 'display-num' },
+  { name: '月销售额', key: 'monthRevenue', type: 'display-money' },
   { name: '月订单数', key: 'monthOrders', type: 'display-num' },
-  { name: '日均销量', key: 'dailySales', type: 'display-num' },
+  { name: '日均销量', key: 'dailySales', type: 'display-dec' },
   { name: 'Vine赠品销量', key: 'vineGiftSales', type: 'display-num' },
   { name: '可售', key: 'sellable', type: 'display-num' },
   { name: '入库中', key: 'inbound', type: 'display-num' },
@@ -383,14 +386,14 @@ function windowCell(row, colName) {
   return v.cls === 'v-dim' ? null : v
 }
 
-function windowExtraText(row, col, win) {
+function windowExtraItems(row, col, win) {
   const items = col.slots[win] || []
-  const parts = []
+  const out = []
   for (const it of items) {
     const v = windowCell(row, it.col)
-    if (v) parts.push(`${it.prefix}${v.text}${it.suffix}`)
+    if (v) out.push({ col: it.col, label: it.label, value: `${it.prefix}${v.text}${it.suffix}` })
   }
-  return parts.join(' · ')
+  return out
 }
 
 /** 列头文字：字段设置面板仍显示完整名 */
@@ -435,7 +438,6 @@ const DEFAULT_VISIBLE_ORDER = [
   '30天TACOS',
   '静态补货',
   '建议补货',
-  '批次进度',
   '备注',
 ]
 
@@ -807,10 +809,8 @@ function getCell(row, colName) {
     if (extra.type === 'calc') {
       if (extra.key === 'roi') return formatRoi(rowRoi(row))
       if (extra.key === 'suggestedQty') {
-        const s = rowSuggested(row)
-        if (s.state === 'done') return '已发完'
-        if (s.state === 'pending') return `${s.qty} · ${s.batch}`
-        return rowPlan(row) ? '计划不补' : ''
+        const v = suggestedView(row)
+        return v.qty ? `${v.qty} · ${v.sub}` : v.sub
       }
       if (extra.key === 'batchProgress') {
         const summary = rowPlan(row)?.summary
@@ -824,15 +824,33 @@ function getCell(row, colName) {
       const v = product?.[extra.key]
       return v === '' || v == null || !Number.isFinite(Number(v)) ? '' : `${Number(v).toFixed(2)}%`
     }
+    if (extra.type === 'display-money') {
+      const v = product?.[extra.key]
+      if (v === '' || v == null) return ''
+      const n = Number(v)
+      return Number.isFinite(n) ? `${n < 0 ? '-' : ''}$${fmtNum(Math.abs(n), 2)}` : String(v)
+    }
+    if (extra.type === 'display-dec') {
+      const v = product?.[extra.key]
+      if (v === '' || v == null) return ''
+      const n = Number(v)
+      return Number.isFinite(n) ? n.toFixed(2) : String(v)
+    }
     // edit-* / display-num: 从 products.json 读
     const v = product?.[extra.key]
     return v == null ? '' : String(v)
   }
 
   // 销量 / 销售额：每日 MCP 的近 7 天（产品主数据里的 sales7 / revenue7）
-  if (colName === '销量' || colName === '销售额') {
-    const v = product?.[colName === '销量' ? 'sales7' : 'revenue7']
+  if (colName === '销量') {
+    const v = product?.sales7
     return v == null ? '' : String(v)
+  }
+  if (colName === '销售额') {
+    const v = product?.revenue7
+    if (v === '' || v == null) return ''
+    const n = Number(v)
+    return Number.isFinite(n) ? `${n < 0 ? '-' : ''}$${fmtNum(Math.abs(n), 2)}` : String(v)
   }
 
   // 广告费率 / 退货率 / 退款率：每日 MCP 近 7 天
@@ -1158,7 +1176,13 @@ function suggestedTitle(row) {
   const s = rowSuggested(row)
   const total = `春节前合计 ${entry.item.preHolidayTotal ?? '—'} 件`
   if (s.state !== 'pending') return total
-  const when = s.inDays == null ? '' : s.inDays < 0 ? `，已逾期 ${-s.inDays} 天` : s.inDays === 0 ? '，今天发货' : `，${s.inDays} 天后`
+  let when = ''
+  if (s.inDays != null) {
+    if (s.inDays < 0) when = `，已逾期 ${-s.inDays} 天`
+    else if (s.inDays === 0) when = '，今天发货'
+    else if (s.inDays <= 7) when = `，${s.inDays} 天后`
+    else when = `，${relativeBatchLabel(s.inDays, today.value, s.date)}（${s.inDays} 天后）`
+  }
   return `下一批 ${s.date}${when}\n${total}`
 }
 
@@ -1171,7 +1195,7 @@ function cellView(row, colName) {
 }
 
 function suggestedView(row) {
-  return buildSuggestedView(rowSuggested(row), !!rowPlan(row))
+  return buildSuggestedView(rowSuggested(row), !!rowPlan(row), today.value)
 }
 
 function progressView(row) {
@@ -1503,7 +1527,7 @@ const numericColumns = computed(() => {
       for (const row of [g.header, ...g.children]) {
         const v = String(getCell(row, col.name) ?? '').trim()
         if (v === '') continue
-        const normalized = v.replace(/,/g, '').replace(/%$/, '')
+        const normalized = v.replace(/[$,]/g, '').replace(/%$/, '')
         if (Number.isFinite(Number(normalized))) hasNumber = true
         else {
           allNumeric = false
@@ -2592,6 +2616,11 @@ onBeforeUnmount(() => {
                     :checked="isAsinSelected(item.row.asin)"
                     @change="toggleAsinSelected(item.row.asin, $event.target.checked)"
                   />
+                  <span
+                    class="row-expand-caret"
+                    :class="{ open: isInventoryRowExpanded(item.row.asin) }"
+                    aria-hidden="true"
+                  >▸</span>
                 </div>
               </td>
               <td class="fix-left fix-last cell-name cell-edit col-product-cell">
@@ -2714,7 +2743,12 @@ onBeforeUnmount(() => {
                       :class="{ 'win-yesterday': w === '昨日', 'win-7d': w === '前7天', 'win-30d': w === '前30天' }"
                       :title="windowExtraTitle(col, w)"
                     >
-                      <span v-if="windowExtraText(item.row, col, w)" class="win-extra-val">{{ windowExtraText(item.row, col, w) }}</span>
+                      <span v-if="windowExtraItems(item.row, col, w).length" class="win-extra-val">
+                        <template v-for="(part, idx) in windowExtraItems(item.row, col, w)" :key="part.col">
+                          <span v-if="idx" class="win-extra-sep"> · </span>
+                          <span class="win-extra-k">{{ part.label }}</span>{{ ' ' }}<span class="win-extra-v">{{ part.value }}</span>
+                        </template>
+                      </span>
                     </div>
                   </div>
                 </template>
@@ -2905,39 +2939,45 @@ onBeforeUnmount(() => {
                       <NRadioButton value="mixed">混装</NRadioButton>
                     </NRadioGroup>
                   </div>
-                  <div class="inventory-item"><span>静态补货</span><strong :title="restockCell(item.row).title">{{ getCell(item.row, '静态补货') || '—' }}{{ restockCell(item.row).view?.boxes || '' }}</strong></div>
-                  <label class="inventory-item inventory-input-item">
-                    <span>补货用时</span>
-                    <input
-                      class="cell-input"
-                      type="number"
-                      :value="rowProduct(item.row)?.restockCycle ?? ''"
-                      @change="commitEditableNumber(item.row, 'restockCycle', $event)"
-                      @blur="commitEditableNumber(item.row, 'restockCycle', $event)"
-                    />
-                  </label>
-                  <label class="inventory-item inventory-input-item">
-                    <span>已下单</span>
-                    <input
-                      class="cell-input"
-                      type="number"
-                      :value="rowProduct(item.row)?.orderedQty ?? 0"
-                      @change="commitEditableNumber(item.row, 'orderedQty', $event)"
-                      @blur="commitEditableNumber(item.row, 'orderedQty', $event)"
-                    />
-                  </label>
-                  <label class="inventory-item inventory-input-item">
-                    <span>本地仓库</span>
-                    <input
-                      class="cell-input"
-                      type="number"
-                      :value="rowProduct(item.row)?.localWarehouse ?? 0"
-                      @change="commitEditableNumber(item.row, 'localWarehouse', $event)"
-                      @blur="commitEditableNumber(item.row, 'localWarehouse', $event)"
-                    />
-                  </label>
-                  <div class="inventory-item"><span>静态月销</span><strong :title="restockCell(item.row).title">{{ restockCell(item.row).view?.sub || '—' }}</strong></div>
-                  <div class="inventory-item inventory-item-end"><span>建议补货</span><strong :title="suggestedTitle(item.row)">{{ getCell(item.row, '建议补货') || '—' }}</strong></div>
+                  <div class="inventory-restock-row">
+                    <div class="inventory-restock-inputs">
+                      <label class="inventory-item inventory-input-item">
+                        <span>补货用时</span>
+                        <input
+                          class="cell-input"
+                          type="number"
+                          :value="rowProduct(item.row)?.restockCycle ?? ''"
+                          @change="commitEditableNumber(item.row, 'restockCycle', $event)"
+                          @blur="commitEditableNumber(item.row, 'restockCycle', $event)"
+                        />
+                      </label>
+                      <label class="inventory-item inventory-input-item">
+                        <span>已下单</span>
+                        <input
+                          class="cell-input"
+                          type="number"
+                          :value="rowProduct(item.row)?.orderedQty ?? 0"
+                          @change="commitEditableNumber(item.row, 'orderedQty', $event)"
+                          @blur="commitEditableNumber(item.row, 'orderedQty', $event)"
+                        />
+                      </label>
+                      <label class="inventory-item inventory-input-item">
+                        <span>本地仓库</span>
+                        <input
+                          class="cell-input"
+                          type="number"
+                          :value="rowProduct(item.row)?.localWarehouse ?? 0"
+                          @change="commitEditableNumber(item.row, 'localWarehouse', $event)"
+                          @blur="commitEditableNumber(item.row, 'localWarehouse', $event)"
+                        />
+                      </label>
+                    </div>
+                    <div class="inventory-restock-summary">
+                      <div class="inventory-item"><span>静态月销</span><strong :title="restockCell(item.row).title">{{ restockCell(item.row).view?.sub || '—' }}</strong></div>
+                      <div class="inventory-item inventory-item-restock"><span>静态补货</span><strong :title="restockCell(item.row).title">{{ getCell(item.row, '静态补货') || '—' }}{{ restockCell(item.row).view?.boxes || '' }}</strong></div>
+                      <div class="inventory-item inventory-item-restock"><span>建议补货</span><strong :title="suggestedTitle(item.row)">{{ getCell(item.row, '建议补货') || '—' }}</strong></div>
+                    </div>
+                  </div>
                 </div>
                 <div class="inventory-footer-bar">
                   <div class="inventory-item inventory-item-image inventory-item-image-footer">
@@ -3049,7 +3089,7 @@ onBeforeUnmount(() => {
     <NModal v-model:show="showFieldPanel" preset="card" class="opa-modal" title="字段配置" style="width: min(92vw, 920px)">
       <div class="modal-stack">
         <NAlert type="info" :show-icon="false">
-          固定列：产品（主图、品名、标题、ASIN）。销售与运营按「昨日 / 前7天 / 前30天」纵向堆叠，产品分类并入产品列，建议补货与批次进度合并展示。其它字段可自定义显隐与顺序，配置保存在浏览器。
+          固定列：产品（主图、品名、标题、ASIN）。销售与运营核心指标按「昨日 / 前7天 / 前30天」纵向堆叠，产品分类并入产品列，默认隐藏「批次进度」。其它字段可自定义显隐与顺序，配置保存在浏览器。
         </NAlert>
         <div class="drawer-actions">
           <NButton size="small" secondary @click="setAllColsVisible(true)">全选</NButton>
@@ -3073,7 +3113,7 @@ onBeforeUnmount(() => {
                 <td>
                   <span>{{ displayColName(row.name) }}</span>
                   <NTag v-if="isCalcCol(row.name)" size="small" type="warning" :bordered="false" style="margin-left: 8px">公式</NTag>
-                  <NTag v-else-if="EXTRA_COL_NAMES.includes(row.name)" size="small" :bordered="false" style="margin-left: 8px">可编辑</NTag>
+                  <NTag v-else-if="isEditableCol(row.name)" size="small" :bordered="false" style="margin-left: 8px">可编辑</NTag>
                 </td>
                 <td style="text-align: center">
                   <div class="table-row-btns">

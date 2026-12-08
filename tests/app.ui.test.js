@@ -49,16 +49,19 @@ describe('ASIN 工作台', () => {
     expect(a1.findAll('.win-axis-label').map((c) => c.text())).toEqual(['昨日', '前7天', '前30天'])
     expect(a1.findAll('.win-line.win-yesterday').map((c) => c.text())).toContain('55.00%')
     expect(a1.findAll('.win-line.win-yesterday').map((c) => c.text())).toContain('3')
-    expect(a1.findAll('.win-extra-val').map((c) => c.text())).toContain('广 5.5 · 1单')
+    expect(a1.findAll('.win-line.win-7d').map((c) => c.text())).toContain('$200.00')
+    expect(a1.findAll('.win-extra-val').map((c) => c.text())).toContain('广告花费 $5.50 · 广告订单 1')
     expect(a1.findAll('.win-line').map((c) => c.text())).not.toContain('—')
     expect(a1.find('.suggest-cell').text()).toBe('30 件3 天后 · 10/17')
     expect(a1.find('.suggest-cell').attributes('title')).toContain('下一批 2026-10-17，3 天后')
-    expect(a1.find('.progress-cell small').text()).toBe('0 / 50')
+    // 批次进度默认不在主表展示（可在字段设置里手动打开）
+    expect(a1.find('.progress-cell').exists()).toBe(false)
 
     const b1 = rowOf(wrapper, 'B0B1')
     // 毛利润 / ROI 不在主表，负数只在展开行「周利润」里标红
     expect(b1.findAll('.v-bad').map((c) => c.text())).toEqual([])
-    expect(b1.find('.suggest-cell').text()).toBe('8 件10/24')
+    expect(b1.find('.suggest-cell').text()).toBe('8 件下周 · 10/24')
+    expect(b1.find('.suggest-cell').attributes('title')).toContain('下一批 2026-10-24，下周（10 天后）')
     expect(rowOf(wrapper, 'B0A2').find('.suggest-cell').text()).toBe('计划不补')
     expect(rowOf(wrapper, 'B0C1').find('.suggest-cell').exists()).toBe(false)
     wrapper.unmount()
@@ -119,6 +122,7 @@ describe('ASIN 工作台', () => {
     await rowOf(wrapper, 'B0A1').find('.select-col input').trigger('click')
     expect(wrapper.find('.inventory-detail-grid').exists()).toBe(false)
     await rowOf(wrapper, 'B0A1').find('td.num').trigger('click')
+    expect(rowOf(wrapper, 'B0A1').find('.row-expand-caret').classes()).toContain('open')
     const tabs = () => wrapper.findAll('.detail-tab')
     expect(tabs().map((t) => t.text())).toEqual(['库存详情', '周利润', '8 周趋势', '补货批次', '发票获取'])
     expect(wrapper.find('.inventory-detail-grid').text()).toContain('静态补货30')
@@ -145,7 +149,7 @@ describe('ASIN 工作台', () => {
     await wrapper.find('.pd-batch').trigger('click')
     await settle()
     expect(api.calls('PUT', '/api/replenishment/shipped')[0].entries).toEqual([{ asin: 'B0A1', date: '2026-10-17' }])
-    expect(rowOf(wrapper, 'B0A1').find('.suggest-cell').text()).toBe('20 件10/24')
+    expect(rowOf(wrapper, 'B0A1').find('.suggest-cell').text()).toBe('20 件下周 · 10/24')
 
     // 没有补货计划的行，补货批次 Tab 不可用，自动退回库存详情
     await rowOf(wrapper, 'B0C1').find('td.num').trigger('click')

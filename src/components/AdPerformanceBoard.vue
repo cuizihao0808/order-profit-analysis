@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { fmtNum } from '../lib/trendMetrics.js'
 
 /**
@@ -53,6 +53,9 @@ const hasActivity = computed(() => {
     (Number.isFinite(r.sales) && r.sales > 0)
   )
 })
+
+const expandedWhenIdle = ref(false)
+const showDetails = computed(() => hasActivity.value || expandedWhenIdle.value)
 
 const statusBadge = computed(() => {
   const r = raw.value
@@ -195,7 +198,17 @@ const efficiencyMetrics = computed(() => {
         <span v-if="dateRange" class="ad-board-range">统计区间 {{ dateRange }}</span>
         <span v-else class="ad-board-range">Listing 统计周期</span>
       </div>
-      <span class="ad-status-pill" :class="`tone-${statusBadge.tone}`">{{ statusBadge.label }}</span>
+      <div class="ad-board-head-right">
+        <span class="ad-status-pill" :class="`tone-${statusBadge.tone}`">{{ statusBadge.label }}</span>
+        <button
+          v-if="!hasActivity"
+          type="button"
+          class="ad-idle-toggle"
+          @click="expandedWhenIdle = !expandedWhenIdle"
+        >
+          {{ expandedWhenIdle ? '收起指标' : '展开指标' }}
+        </button>
+      </div>
     </div>
 
     <div v-if="hasActivity" class="ad-funnel">
@@ -232,7 +245,7 @@ const efficiencyMetrics = computed(() => {
       </div>
     </div>
 
-    <div class="ad-grid-groups">
+    <div v-if="showDetails" class="ad-grid-groups">
       <div class="ad-metric-row">
         <div
           v-for="m in funnelMetrics"
@@ -284,6 +297,7 @@ const efficiencyMetrics = computed(() => {
 }
 .ad-board-idle {
   background: var(--panel);
+  padding: 10px 14px;
 }
 .ad-board-head {
   display: flex;
@@ -291,6 +305,27 @@ const efficiencyMetrics = computed(() => {
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
+}
+.ad-board-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.ad-idle-toggle {
+  padding: 2px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+}
+.ad-idle-toggle:hover {
+  color: var(--text-strong);
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.05);
 }
 .ad-board-title-group {
   display: inline-flex;

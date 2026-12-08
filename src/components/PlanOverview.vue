@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { NAlert, NButton, NRadioButton, NRadioGroup } from 'naive-ui'
+import { relativeBatchLabel } from '../lib/tableView.js'
 import { fmtNum } from '../lib/trendMetrics.js'
 
 /**
@@ -56,6 +57,7 @@ const nextBatchText = computed(() => {
   if (!b) return '全部已发完'
   const days = daysBetween(props.today, b.date)
   const left = fmtNum(b.plannedQty - b.shippedQty)
+  if (days > 7) return `${relativeBatchLabel(days, props.today, b.date)}（${days} 天后） · ${left} 件待发`
   if (days > 0) return `还有 ${days} 天 · ${left} 件待发`
   if (days === 0) return `今天发货 · ${left} 件待发`
   return `已逾期 ${-days} 天 · ${left} 件待发`
@@ -137,12 +139,12 @@ function batchStatusText(b) {
             <div class="po-kpi">
               <div class="po-kpi-label">采购金额参考</div>
               <div class="po-kpi-value">{{ fmtMoney(totals.amount) }}</div>
-              <div class="po-kpi-sub">{{ plan.weeklyNotes.amount || '春节前合计' }}</div>
+              <div class="po-kpi-sub" :title="plan.weeklyNotes.amount || '春节前合计'">{{ plan.weeklyNotes.amount || '春节前合计' }}</div>
             </div>
             <div class="po-kpi">
               <div class="po-kpi-label">净重参考</div>
               <div class="po-kpi-value">{{ fmtNum(totals.weight, 1) }}<small>kg</small></div>
-              <div class="po-kpi-sub">{{ plan.weeklyNotes.weight || '春节前合计' }}</div>
+              <div class="po-kpi-sub" :title="plan.weeklyNotes.weight || '春节前合计'">{{ plan.weeklyNotes.weight || '春节前合计' }}</div>
             </div>
             <div class="po-kpi">
               <div class="po-kpi-label">节后首班参考</div>

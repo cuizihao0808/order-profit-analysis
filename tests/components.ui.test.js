@@ -172,6 +172,7 @@ describe('PlanOverview', () => {
     expect(wrapper.findAll('.po-batch').map((b) => b.find('.po-batch-status').text())).toEqual(['已发货', '待发货', '无计划'])
 
     const firstShipped = { B0T1: { '2026-10-10': 't' } }
+    expect(mountOverview('2026-10-08', firstShipped).text()).toContain('下周（9 天后） · 28 件待发')
     expect(mountOverview('2026-10-17', firstShipped).text()).toContain('今天发货')
     expect(mountOverview('2026-10-20', firstShipped).text()).toContain('已逾期 3 天')
     const all = { B0T1: { '2026-10-10': 't', '2026-10-17': 't' }, B0T2: { '2026-10-17': 't' } }
@@ -308,7 +309,7 @@ describe('AdPerformanceBoard', () => {
     expect(text).toContain('8.80%')
   })
 
-  it('handles high cost, spend-without-orders, zero activity and missing data states', () => {
+  it('handles high cost, spend-without-orders, zero activity and missing data states', async () => {
     const noConv = mount(AdPerformanceBoard, {
       global,
       props: { product: { adImpressions: 2323, adClicks: 31, adSpend: 18.27, adOrders: 0, adSales: 0, adAcoas: 22.86 } },
@@ -329,10 +330,15 @@ describe('AdPerformanceBoard', () => {
     })
     expect(idle.find('.ad-status-pill').text()).toBe('未投放广告')
     expect(idle.find('.ad-funnel').exists()).toBe(false)
+    expect(idle.findAll('.ad-card')).toHaveLength(0)
 
     const empty = mount(AdPerformanceBoard, { global, props: { product: {} } })
     expect(empty.find('.ad-status-pill').text()).toBe('暂无广告数据')
+    expect(empty.findAll('.ad-card')).toHaveLength(0)
+    await empty.find('.ad-idle-toggle').trigger('click')
     expect(empty.findAll('.ad-card')).toHaveLength(10)
+    await empty.find('.ad-idle-toggle').trigger('click')
+    expect(empty.findAll('.ad-card')).toHaveLength(0)
   })
 })
 

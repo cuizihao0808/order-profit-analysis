@@ -252,7 +252,7 @@ describe('more menu', () => {
     expect(sourceCols(wrapper)).not.toContain('Vine赠品销量')
     wrapper.unmount()
 
-    localStorage.removeItem('opa:column-config:v10')
+    localStorage.removeItem('opa:column-config:v11')
     localStorage.setItem(
       'opa:column-config:v7',
       JSON.stringify([
@@ -266,8 +266,8 @@ describe('more menu', () => {
     expect(headers(wrapper)).not.toContain('Vine赠品销量')
     wrapper.unmount()
 
-    // v8 里昨日几列被存成了隐藏：升到 v9 时打开
-    localStorage.removeItem('opa:column-config:v10')
+    // v8 里昨日几列被存成了隐藏：升到 v11 时打开
+    localStorage.removeItem('opa:column-config:v11')
     localStorage.setItem(
       'opa:column-config:v8',
       JSON.stringify([
@@ -280,6 +280,20 @@ describe('more menu', () => {
     wrapper = await mountApp()
     expect(sourceCols(wrapper)).toEqual(expect.arrayContaining(['昨日销量', '昨日ACOS']))
     expect(headers(wrapper)).not.toContain('店铺')
+    wrapper.unmount()
+
+    // v10 里批次进度被存成了打开：升到 v11 时默认隐藏，主表只显示「建议补货」
+    localStorage.removeItem('opa:column-config:v11')
+    localStorage.setItem(
+      'opa:column-config:v10',
+      JSON.stringify([
+        { name: '建议补货', visible: true },
+        { name: '批次进度', visible: true },
+      ]),
+    )
+    wrapper = await mountApp()
+    expect(headers(wrapper)).toContain('建议补货')
+    expect(sourceCols(wrapper)).not.toContain('批次进度')
     wrapper.unmount()
   })
 
@@ -302,12 +316,13 @@ describe('more menu', () => {
       '退款率',
       '昨日广告/30天订单日均',
       '静态补货',
-      '建议补货/批次进度',
+      '建议补货',
       '备注',
     ])
     expect(sourceCols()).toContain('前7天销量')
     expect(sourceCols()).toContain('前7天销售额')
     expect(sourceCols()).not.toContain('毛利润') // 利润列只在展开行「周利润」里
+    expect(sourceCols()).not.toContain('批次进度') // 批次进度默认隐藏
 
     await button(fields, '全不选').trigger('click')
     expect(headers()).toEqual(['', '产品'])
@@ -315,22 +330,28 @@ describe('more menu', () => {
     await button(fields, '全选').trigger('click')
     expect(headers()).toContain('店铺')
     expect(headers()).not.toContain('毛利润')
+    expect(rowOf(wrapper, 'B0A1').find('.progress-cell small').text()).toBe('0 / 50')
     expect(wrapper.find('table').classes()).toContain('has-extra-cols')
     await button(fields, '重置').trigger('click')
     expect(headers()).not.toContain('店铺') // 周表里的列默认隐藏
     expect(wrapper.find('table').classes()).toContain('fit-table')
     expect(sourceCols()).toContain('前7天退货率')
 
+    // 字段配置里只有真正可编辑的列带「可编辑」，只读 MCP 列不误标
+    const fieldRows = fields.findAll('tbody tr').map((tr) => tr.findAll('td')[1].text())
+    expect(fieldRows.find((t) => t.startsWith('产品分类'))).toContain('可编辑')
+    expect(fieldRows.find((t) => t.startsWith('昨日销量'))).not.toContain('可编辑')
+
     // 第一行的「上移」不可用；把第二列上移到第一，再移回
     const moveButtons = () => fields.findAll('tbody tr').map((tr) => tr.findAll('button'))
     expect(moveButtons()[0][0].attributes('disabled')).toBeDefined()
     await moveButtons()[1][0].trigger('click')
-    expect(JSON.parse(localStorage.getItem('opa:column-config:v10')).slice(0, 2).map((c) => c.name)).toEqual([
+    expect(JSON.parse(localStorage.getItem('opa:column-config:v11')).slice(0, 2).map((c) => c.name)).toEqual([
       '昨日销量',
       '产品分类',
     ])
     await moveButtons()[0][1].trigger('click')
-    expect(JSON.parse(localStorage.getItem('opa:column-config:v10')).slice(0, 2).map((c) => c.name)).toEqual([
+    expect(JSON.parse(localStorage.getItem('opa:column-config:v11')).slice(0, 2).map((c) => c.name)).toEqual([
       '产品分类',
       '昨日销量',
     ])
@@ -340,7 +361,7 @@ describe('more menu', () => {
     await settle()
     expect(sourceCols()).not.toContain('产品分类')
     expect(wrapper.find('.cell-cat-select').exists()).toBe(false)
-    expect(JSON.parse(localStorage.getItem('opa:column-config:v10'))[0]).toEqual({ name: '产品分类', visible: false })
+    expect(JSON.parse(localStorage.getItem('opa:column-config:v11'))[0]).toEqual({ name: '产品分类', visible: false })
     wrapper.unmount()
   })
 })
