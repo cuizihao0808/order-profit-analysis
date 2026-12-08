@@ -95,8 +95,8 @@
     "CZH::B0HBKJFMMR": {
       "name": "5PCS硅胶GFA表带",
       "price": 9.99,
-      "unitCostCny": 22.0,
-      "firstLegCny": 10.0,
+      "unitCostCny": 22,
+      "firstLegCny": 10,
       "fbaPeak": 2.77,
       "fbaOffPeak": 2.58,
       "profitSheetVersion": 2,
@@ -304,7 +304,7 @@
     "CZH::B0HSVLL1ZJ": {
       "name": null,
       "price": 26.99,
-      "unitCostCny": 26.0,
+      "unitCostCny": 26,
       "firstLegCny": 0.45,
       "fbaPeak": 4.11,
       "fbaOffPeak": 3.86,
@@ -315,7 +315,7 @@
     "CZH::B0HSVNK28F": {
       "name": null,
       "price": 26.99,
-      "unitCostCny": 83.0,
+      "unitCostCny": 83,
       "firstLegCny": 11.7,
       "fbaPeak": 7.86,
       "fbaOffPeak": 7.3,
@@ -327,7 +327,7 @@
       "name": null,
       "price": 15.99,
       "unitCostCny": 10.5,
-      "firstLegCny": 0.0,
+      "firstLegCny": 0,
       "fbaPeak": 5.53,
       "fbaOffPeak": 5.22,
       "profitSheetVersion": 3,
@@ -337,7 +337,7 @@
     "CZH::B0HSVR5CD5": {
       "name": null,
       "price": 26.99,
-      "unitCostCny": 33.0,
+      "unitCostCny": 33,
       "firstLegCny": 11.7,
       "fbaPeak": 7.86,
       "fbaOffPeak": 7.3,
@@ -359,7 +359,7 @@
     "CZH::B0HSW8WCZM": {
       "name": null,
       "price": 26.99,
-      "unitCostCny": 31.0,
+      "unitCostCny": 31,
       "firstLegCny": 0.63,
       "fbaPeak": 3.63,
       "fbaOffPeak": 3.44,
@@ -381,7 +381,7 @@
     "CZH::B0HSXVYMYX": {
       "name": null,
       "price": 19.99,
-      "unitCostCny": 16.0,
+      "unitCostCny": 16,
       "firstLegCny": 5.22,
       "fbaPeak": 6.1,
       "fbaOffPeak": 5.76,
@@ -392,7 +392,7 @@
     "CZH::B0HSXWLLKN": {
       "name": null,
       "price": 19.99,
-      "unitCostCny": 16.0,
+      "unitCostCny": 16,
       "firstLegCny": 5.22,
       "fbaPeak": 6.1,
       "fbaOffPeak": 5.76,
@@ -403,7 +403,7 @@
     "CZH::B0HSXYRP6X": {
       "name": null,
       "price": 19.99,
-      "unitCostCny": 16.0,
+      "unitCostCny": 16,
       "firstLegCny": 5.22,
       "fbaPeak": 6.1,
       "fbaOffPeak": 5.76,
@@ -425,7 +425,7 @@
     "CZH::B0HSYCQKQL": {
       "name": null,
       "price": 12.99,
-      "unitCostCny": 10.0,
+      "unitCostCny": 10,
       "firstLegCny": 3.6,
       "fbaPeak": 5.06,
       "fbaOffPeak": 4.76,
@@ -437,7 +437,7 @@
       "name": null,
       "price": 17.99,
       "unitCostCny": 16.25,
-      "firstLegCny": 5.0,
+      "firstLegCny": 5,
       "fbaPeak": 5.93,
       "fbaOffPeak": 5.61,
       "profitSheetVersion": 4,
@@ -447,7 +447,7 @@
     "CZH::B0HSYKK76G": {
       "name": null,
       "price": 24.99,
-      "unitCostCny": 18.0,
+      "unitCostCny": 18,
       "firstLegCny": 3.195,
       "fbaPeak": 6.37,
       "fbaOffPeak": 6.02,
@@ -458,7 +458,7 @@
     "CZH::B0HSYKVCTK": {
       "name": null,
       "price": 14.99,
-      "unitCostCny": 9.0,
+      "unitCostCny": 9,
       "firstLegCny": 1.25,
       "fbaPeak": 5.53,
       "fbaOffPeak": 5.22,
@@ -469,7 +469,7 @@
     "CZH::B0HSYNNXPQ": {
       "name": null,
       "price": 14.99,
-      "unitCostCny": 17.0,
+      "unitCostCny": 17,
       "firstLegCny": 0.792,
       "fbaPeak": 4.11,
       "fbaOffPeak": 3.86,
@@ -711,8 +711,8 @@
     "LPH::B0GYF7WK58": {
       "name": "12PcsPremier过滤海绵片",
       "price": 9.99,
-      "unitCostCny": 22.0,
-      "firstLegCny": 0.0,
+      "unitCostCny": 22,
+      "firstLegCny": 0,
       "fbaPeak": 2.86,
       "fbaOffPeak": 2.65,
       "profitSheetVersion": 7,
@@ -810,7 +810,7 @@
     "TZH::B0H25MK5M8": {
       "name": "4PcsEBIKE避震罩",
       "price": 9.99,
-      "unitCostCny": 16.0,
+      "unitCostCny": 16,
       "firstLegCny": 1.61,
       "fbaPeak": 3.51,
       "fbaOffPeak": 3.24,
@@ -1008,7 +1008,7 @@
     "TZH::B0H6XH6KNV": {
       "name": "浅灰毛毡套",
       "price": 16.99,
-      "unitCostCny": 10.0,
+      "unitCostCny": 10,
       "firstLegCny": 5.61,
       "fbaPeak": 6.37,
       "fbaOffPeak": 6.02,
@@ -1019,7 +1019,7 @@
     "TZH::B0H6XH6RLN": {
       "name": "深灰毛毡套",
       "price": 16.99,
-      "unitCostCny": 9.0,
+      "unitCostCny": 9,
       "firstLegCny": null,
       "fbaPeak": 6.1,
       "fbaOffPeak": 5.76,
@@ -1114,6 +1114,24 @@
       "profitSheetVersion": 1,
       "publishedAt": "2026-08-13",
       "note": ""
+    },
+    "CZH::B0FCG3761P": {
+      "name": ""
+    },
+    "CZH::B0FJ1PS6FT": {
+      "name": ""
+    },
+    "CZH::B0FCSM95JP": {
+      "name": ""
+    },
+    "CZH::B0FL2J3T4L": {
+      "name": ""
+    },
+    "CZH::B0FCSQ6PL5": {
+      "name": ""
+    },
+    "CZH::B0FCSLT8ND": {
+      "name": ""
     }
   }
 }

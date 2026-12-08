@@ -1,14 +1,13 @@
 [
   {
     "id": "49周",
-    "filename": "49周(11-29~12-05)/订单利润-ASIN-2026-11-29~2026-12-05-2129835292220596225.xlsx",
+    "filename": "",
+    "source": "mcp",
     "startDate": "2026-11-29",
     "endDate": "2026-12-05",
-    "rowCount": 243,
-    "listingFiles": [
-      "Listing销售库存_2026-11-06_2026-12-05.csv"
-    ],
-    "importedAt": "2026-12-07T07:09:06.279Z"
+    "rowCount": 122,
+    "listingFiles": [],
+    "importedAt": "2026-12-08T07:25:32.249Z"
   },
   {
     "id": "48周",
