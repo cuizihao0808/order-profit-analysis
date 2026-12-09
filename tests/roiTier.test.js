@@ -86,3 +86,29 @@ describe('restockConflictTone / countRoiTiers', () => {
     ])
   })
 })
+
+describe('edge inputs', () => {
+  it('falls back to the lowest tier for NaN', () => {
+    expect(tierOfRoi(NaN).id).toBe('stop')
+  })
+
+  it('accepts flags as a Set, as missing, and non-numeric numbers', () => {
+    const withSet = { units: 2, profit: 50, purchase: 100, flags: new Set(['缺FBA费']) }
+    const noFlags = { units: 'x', vine: 1, profit: 'bad', purchase: 100 }
+    const d = decideRoiTier({ members: [withSet, noFlags, undefined], category: '正常' })
+    expect(d).toMatchObject({ id: 'careful', sold: 2, missing: 1, partial: true, roi: 0.25 })
+    expect(decideRoiTier({ members: undefined, category: '正常' }).reason).toBe('前 90 天没有销量')
+  })
+
+  it('treats a zero purchase total as missing cost', () => {
+    expect(decideRoiTier({ members: [{ units: 1, profit: 5, purchase: 0, flags: [] }], category: '正常' })).toMatchObject({ id: 'nocost', roi: null })
+  })
+
+  it('buildRoiTierTip handles no decision, no reason, and new products with missing cost', () => {
+    expect(buildRoiTierTip(null)).toEqual([])
+    expect(buildRoiTierTip({ id: '', reason: '' })).toEqual([])
+    expect(buildRoiTierTip({ id: 'new', roi: null, missing: 2, partial: false })).toEqual([roiTierSummary('new'), '2 个变体缺成本'])
+    expect(buildRoiTierTip({ id: 'new', roi: null, missing: 0, partial: false })).toEqual([roiTierSummary('new')])
+    expect(roiTierSummary('nope')).toBe('')
+  })
+})
