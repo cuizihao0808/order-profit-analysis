@@ -16,7 +16,7 @@ export { addDays }
 
 /** 利润表人民币成本统一按这个汇率折美元（用户 2026-12-08 定） */
 export const RATE_CNY = 6.6
-/** 佣金统一按销售额的 15% */
+/** 佣金默认按销售额的 15%；costs.json 条目里有 commissionRate 的按条目算（ERP 实扣校准） */
 export const COMMISSION_RATE = 0.15
 /** 国际运费（头程）不进估算利润：ERP 周表的头程成本 / FBA国际物流运费都是 0，跟 ERP 对齐（2026-12-09 定） */
 export const DEDUCT_FIRST_LEG = false
@@ -272,13 +272,14 @@ export function referencePrices(days) {
 /**
  * 区间估算利润（领星「订单利润」口径，按下单日）：
  *   预估销售额 = 已收敛日用实际金额；未收敛日 = max(已回填金额, 销量 × 参考单价)
- *   毛利润 = 预估销售额 − 佣金(15%) − FBA 配送费 + 退款净额 − 广告花费
+ *   毛利润 = 预估销售额 − 佣金(默认 15%，条目可覆盖) − FBA 配送费 + 退款净额 − 广告花费
  *            − 采购成本 − Vine 赠品成本
  *   采购成本 = 采购单价 × (销量 − 可再售退货)
  *   Vine 赠品成本 = Vine 件数 × (采购单价 + FBA 费)
  *   国际运费（头程）不扣，见 DEDUCT_FIRST_LEG；firstLeg 字段恒为 0
  *   不含：仓储费、促销折扣、推广费、入库配置费（MCP 没有）
  * costs：costs.json 的 items（key → { unitCostCny, firstLegCny, fbaPeak, fbaOffPeak, price }）
+ *   可选的 ERP 实扣校准值优先：fbaPeakActual / fbaOffPeakActual（单件 FBA 费）、commissionRate（佣金率）
  * 返回 Map(key → 行)，行里 flags 列出算不准的原因。
  */
 export function estimateProfit({ days, from, to, costs = {}, refPrices }) {
@@ -325,7 +326,8 @@ export function estimateProfit({ days, from, to, costs = {}, refPrices }) {
         if (ref > 0) revenue = Math.max(amount, round2(units * ref))
         else if (amount === 0) r.flags.add('Pending 无参考价')
       }
-      const fbaUnit = c ? num(peak ? c.fbaPeak : c.fbaOffPeak) : 0
+      const fbaUnit = c ? num(peak ? (c.fbaPeakActual ?? c.fbaPeak) : (c.fbaOffPeakActual ?? c.fbaOffPeak)) : 0
+      const commissionRate = c?.commissionRate != null ? num(c.commissionRate) : COMMISSION_RATE
       const unitCost = c && c.unitCostCny != null ? num(c.unitCostCny) / RATE_CNY : 0
       const unitFirstLeg = DEDUCT_FIRST_LEG && c && c.firstLegCny != null ? num(c.firstLegCny) / RATE_CNY : 0
       const vine = num(it.vine)
@@ -339,7 +341,7 @@ export function estimateProfit({ days, from, to, costs = {}, refPrices }) {
       r.amount += amount
       r.revenue += revenue
       r.filled += revenue - amount
-      r.commission += revenue * COMMISSION_RATE
+      r.commission += revenue * commissionRate
       r.fba += fbaUnit * units
       r.refundNet += num(it.refundNet)
       r.refundUnits += num(it.refundUnits)

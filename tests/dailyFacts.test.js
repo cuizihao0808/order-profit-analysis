@@ -126,6 +126,16 @@ describe('estimateProfit', () => {
     expect(r.filled).toBe(60)
   })
 
+  it('prefers calibrated FBA fee and commission rate when the cost item has them', () => {
+    const calibrated = { 'TZH::B1': { ...costs['TZH::B1'], fbaPeakActual: 6, fbaOffPeakActual: 4.5, commissionRate: 0.3 } }
+    const r = estimateProfit({ days, from: '2026-12-01', to: '2026-12-01', costs: calibrated }).rows.get('TZH::B1')
+    // 12-01 是旺季：FBA 按 fbaPeakActual 6；佣金 200 × 30%
+    expect(r.fba).toBe(60)
+    expect(r.commission).toBe(60)
+    // Vine 成本也用校准后的 FBA 费：1 ×（采购 5 + FBA 6）
+    expect(r.vineCost).toBe(11)
+  })
+
   it('computes ERP-style gross profit with vine, ignoring first leg', () => {
     const { rows } = estimateProfit({ days, from: '2026-12-01', to: '2026-12-01', costs })
     const r = rows.get('TZH::B1')

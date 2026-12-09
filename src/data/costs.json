@@ -13,7 +13,9 @@
       "fbaOffPeak": 5.61,
       "profitSheetVersion": 2,
       "publishedAt": "2026-02-03",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 5.69,
+      "fbaPeakActual": 6.2
     },
     "CZH::B0CYCH1Y2T": {
       "name": "战术笔记本A6",
@@ -24,7 +26,9 @@
       "fbaOffPeak": 4.76,
       "profitSheetVersion": 2,
       "publishedAt": "2026-02-03",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 5.03,
+      "fbaPeakActual": 5.35
     },
     "CZH::B0D3HJPD2P": {
       "name": "梅森罐盖无日期24Wide+24Regular",
@@ -35,7 +39,9 @@
       "fbaOffPeak": 3.05,
       "profitSheetVersion": 2,
       "publishedAt": "2025-12-27",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 3.07,
+      "fbaPeakActual": 3.27
     },
     "CZH::B0FMY8F3ST": {
       "name": "18PCS蓝色鲨鱼吸管装饰",
@@ -46,7 +52,9 @@
       "fbaOffPeak": 6.02,
       "profitSheetVersion": 2,
       "publishedAt": "2026-02-03",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 6.3,
+      "fbaPeakActual": 6.98
     },
     "CZH::B0H71CDG4D": {
       "name": "梅森罐种菜配件",
@@ -123,7 +131,9 @@
       "fbaOffPeak": 2.65,
       "profitSheetVersion": 2,
       "publishedAt": "2026-08-05",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 2.71,
+      "fbaPeakActual": 2.93
     },
     "CZH::B0HBN71MVS": {
       "name": "玫红色麻将收纳包",
@@ -200,7 +210,9 @@
       "fbaOffPeak": 4.35,
       "profitSheetVersion": 1,
       "publishedAt": "2026-09-29",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 4.35,
+      "fbaPeakActual": 4.64
     },
     "CZH::B0HH96C3NX": {
       "name": null,
@@ -233,7 +245,9 @@
       "fbaOffPeak": 4.09,
       "profitSheetVersion": 1,
       "publishedAt": "2026-09-29",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 4.22,
+      "fbaPeakActual": 4.5
     },
     "CZH::B0HLDFY176": {
       "name": "沙蜡木碗-底座",
@@ -244,7 +258,9 @@
       "fbaOffPeak": 4.09,
       "profitSheetVersion": 1,
       "publishedAt": "2026-09-29",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 4.09,
+      "fbaPeakActual": 4.36
     },
     "CZH::B0HPFT8CJ6": {
       "name": null,
@@ -574,7 +590,9 @@
       "fbaOffPeak": 3.5,
       "profitSheetVersion": 8,
       "publishedAt": "2026-03-22",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 3.48,
+      "fbaPeakActual": 3.8
     },
     "LPH::B0FWKCXWY6": {
       "name": "12Pcs洗手液套装",
@@ -585,7 +603,9 @@
       "fbaOffPeak": 5.22,
       "profitSheetVersion": 4,
       "publishedAt": "2026-03-22",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 4.84,
+      "fbaPeakActual": 5.12
     },
     "LPH::B0FY2WZLGG": {
       "name": "10PcsB硅胶嘴",
@@ -596,7 +616,9 @@
       "fbaOffPeak": 3.24,
       "profitSheetVersion": 3,
       "publishedAt": "2026-02-02",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 3.39,
+      "fbaPeakActual": 3.59
     },
     "LPH::B0FZSY68B2": {
       "name": "400Pcs黄油收纳套装",
@@ -607,7 +629,9 @@
       "fbaOffPeak": 6.31,
       "profitSheetVersion": 3,
       "publishedAt": "2026-03-22",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 6.52,
+      "fbaPeakActual": 6.77
     },
     "LPH::B0G2BL89SH": {
       "name": "6PcsKee垫",
@@ -618,7 +642,9 @@
       "fbaOffPeak": 5.61,
       "profitSheetVersion": 9,
       "publishedAt": "2026-11-09",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 5.67,
+      "fbaPeakActual": 6.62
     },
     "LPH::B0G2BR58FK": {
       "name": "Gra收纳包",
@@ -629,7 +655,9 @@
       "fbaOffPeak": 5.22,
       "profitSheetVersion": 7,
       "publishedAt": "2026-06-12",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 4.81,
+      "fbaPeakActual": 5.15
     },
     "LPH::B0G57JYVXN": {
       "name": "3PCS盖子Hydro Flask",
@@ -640,7 +668,9 @@
       "fbaOffPeak": 3.24,
       "profitSheetVersion": 3,
       "publishedAt": "2026-03-04",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 3.72,
+      "fbaPeakActual": 4.04
     },
     "LPH::B0G8XXCJ2X": {
       "name": "2pcs沙拉罐收纳袋",
@@ -651,7 +681,9 @@
       "fbaOffPeak": 3.91,
       "profitSheetVersion": 7,
       "publishedAt": "2026-03-22",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 4.15,
+      "fbaPeakActual": 4.24
     },
     "LPH::B0G91V37GH": {
       "name": "12pcs过滤器momcozy",
@@ -662,7 +694,9 @@
       "fbaOffPeak": 4.35,
       "profitSheetVersion": 3,
       "publishedAt": "2026-09-28",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 4.61,
+      "fbaPeakActual": 4.7
     },
     "LPH::B0GCCRNMHK": {
       "name": "4pcs手柄绳",
@@ -673,7 +707,10 @@
       "fbaOffPeak": 2.52,
       "profitSheetVersion": 6,
       "publishedAt": "2026-06-07",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 2.91,
+      "fbaPeakActual": 2.89,
+      "commissionRate": 0.3
     },
     "LPH::B0GGQRSCM1": {
       "name": "轮子替换套装Samsonite",
@@ -684,7 +721,9 @@
       "fbaOffPeak": 4.76,
       "profitSheetVersion": 3,
       "publishedAt": "2026-03-31",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 5,
+      "fbaPeakActual": 4.96
     },
     "LPH::B0GYF5796P": {
       "name": "18PcsPremier过滤海绵片",
@@ -695,7 +734,9 @@
       "fbaOffPeak": 3.57,
       "profitSheetVersion": 6,
       "publishedAt": "2026-07-10",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 4.36,
+      "fbaPeakActual": 4.61
     },
     "LPH::B0GYF5YXXG": {
       "name": "18PcsPremier黑过滤海绵",
@@ -706,7 +747,9 @@
       "fbaOffPeak": 3.91,
       "profitSheetVersion": 5,
       "publishedAt": "2026-07-10",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 3.92,
+      "fbaPeakActual": 4.33
     },
     "LPH::B0GYF7WK58": {
       "name": "12PcsPremier过滤海绵片",
@@ -717,7 +760,9 @@
       "fbaOffPeak": 2.65,
       "profitSheetVersion": 7,
       "publishedAt": "2026-07-10",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 2.92,
+      "fbaPeakActual": 2.83
     },
     "LPH::B0GYFDQ2CG": {
       "name": "12+6PcsPremier黑白过滤套装",
@@ -728,7 +773,9 @@
       "fbaOffPeak": 4.09,
       "profitSheetVersion": 3,
       "publishedAt": "2026-08-24",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 3.76,
+      "fbaPeakActual": 4.8
     },
     "TZH::B0FG2XQ7G3": {
       "name": "雷朋眼镜盒保护盒",
@@ -750,7 +797,9 @@
       "fbaOffPeak": 4.09,
       "profitSheetVersion": 3,
       "publishedAt": "2026-07-01",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 4.13,
+      "fbaPeakActual": 4.37
     },
     "TZH::B0FQNYHWP1": {
       "name": "6PcsKpop支架",
@@ -761,7 +810,9 @@
       "fbaOffPeak": 3.24,
       "profitSheetVersion": 1,
       "publishedAt": "2026-02-02",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 3.48,
+      "fbaPeakActual": 3.7
     },
     "TZH::B0GWFHTRCX": {
       "name": "150SBAM5L锅",
@@ -772,7 +823,9 @@
       "fbaOffPeak": 7.55,
       "profitSheetVersion": 2,
       "publishedAt": "2026-06-07",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 7.35,
+      "fbaPeakActual": 8.24
     },
     "TZH::B0GY94BD4W": {
       "name": "Zo3L锅",
@@ -783,7 +836,9 @@
       "fbaOffPeak": 6.31,
       "profitSheetVersion": 4,
       "publishedAt": "2026-06-07",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 6.04,
+      "fbaPeakActual": 6.81
     },
     "TZH::B0GYF9RK5Y": {
       "name": "卡牌运输套装",
@@ -794,7 +849,9 @@
       "fbaOffPeak": 5.76,
       "profitSheetVersion": 9,
       "publishedAt": "2026-06-15",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 6,
+      "fbaPeakActual": 6.66
     },
     "TZH::B0GZW586ZF": {
       "name": "EU白收纳手提盒",
@@ -805,7 +862,9 @@
       "fbaOffPeak": 6.13,
       "profitSheetVersion": 5,
       "publishedAt": "2026-08-14",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 6.3,
+      "fbaPeakActual": 6.77
     },
     "TZH::B0H25MK5M8": {
       "name": "4PcsEBIKE避震罩",
@@ -816,7 +875,9 @@
       "fbaOffPeak": 3.24,
       "profitSheetVersion": 2,
       "publishedAt": "2026-05-29",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 2.73,
+      "fbaPeakActual": 2.96
     },
     "TZH::B0H366YPGD": {
       "name": "16PcsG165表套装",
@@ -827,7 +888,9 @@
       "fbaOffPeak": 2.52,
       "profitSheetVersion": 2,
       "publishedAt": "2026-07-08",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 2.45,
+      "fbaPeakActual": 2.91
     },
     "TZH::B0H36KW9N8": {
       "name": "2Pcs洗洁精瓶",
@@ -838,7 +901,9 @@
       "fbaOffPeak": 3.5,
       "profitSheetVersion": 6,
       "publishedAt": "2026-08-14",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 3.48,
+      "fbaPeakActual": 3.77
     },
     "TZH::B0H36NTQY2": {
       "name": "EU配件套装",
@@ -849,7 +914,9 @@
       "fbaOffPeak": 4.09,
       "profitSheetVersion": 2,
       "publishedAt": "2026-08-08",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 3.94,
+      "fbaPeakActual": 4.45
     },
     "TZH::B0H36VYNDC": {
       "name": "2Pcs针绣画布",
@@ -860,7 +927,9 @@
       "fbaOffPeak": 3.24,
       "profitSheetVersion": 4,
       "publishedAt": "2026-07-29",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 3.87,
+      "fbaPeakActual": 4.19
     },
     "TZH::B0H45JL95Q": {
       "name": "4色风扇叶",
@@ -871,7 +940,9 @@
       "fbaOffPeak": 3.44,
       "profitSheetVersion": 2,
       "publishedAt": "2026-07-27",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 2.82,
+      "fbaPeakActual": 3.63
     },
     "TZH::B0H4BBYVR9": {
       "name": "2Pcs黑HDJ瓶盖",
@@ -882,7 +953,9 @@
       "fbaOffPeak": 4.35,
       "profitSheetVersion": 1,
       "publishedAt": "2026-06-18",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 3.86,
+      "fbaPeakActual": 4.12
     },
     "TZH::B0H4GMWHNQ": {
       "name": "8Pcs4色KPOP斜挎带",
@@ -893,7 +966,9 @@
       "fbaOffPeak": 2.87,
       "profitSheetVersion": 2,
       "publishedAt": "2026-07-27",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 3.92,
+      "fbaPeakActual": 4.21
     },
     "TZH::B0H4GQMV11": {
       "name": "2Pcs3IN黑垫高块",
@@ -904,7 +979,9 @@
       "fbaOffPeak": 3.24,
       "profitSheetVersion": 2,
       "publishedAt": "2026-07-13",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 3.67,
+      "fbaPeakActual": 3.86
     },
     "TZH::B0H4GRQNW5": {
       "name": "4Pcs3IN黑垫高块",
@@ -915,7 +992,9 @@
       "fbaOffPeak": 4.76,
       "profitSheetVersion": 3,
       "publishedAt": "2026-07-13",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 4.74,
+      "fbaPeakActual": 5.04
     },
     "TZH::B0H4GSWH3T": {
       "name": "4Pcs2IN黑垫高块",
@@ -926,7 +1005,9 @@
       "fbaOffPeak": 4.76,
       "profitSheetVersion": 3,
       "publishedAt": "2026-08-06",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 4.63,
+      "fbaPeakActual": 4.92
     },
     "TZH::B0H4GTCBH2": {
       "name": "4Pcs黑垫高块",
@@ -937,7 +1018,9 @@
       "fbaOffPeak": 3.24,
       "profitSheetVersion": 3,
       "publishedAt": "2026-08-06",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 2.87,
+      "fbaPeakActual": 3.52
     },
     "TZH::B0H4GWDVHD": {
       "name": "8Pcs黑垫高块",
@@ -948,7 +1031,9 @@
       "fbaOffPeak": 4.76,
       "profitSheetVersion": 3,
       "publishedAt": "2026-08-06",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 4.16,
+      "fbaPeakActual": 5.03
     },
     "TZH::B0H5QCYCV4": {
       "name": "2Pcs粉HDJ瓶盖",
@@ -959,7 +1044,9 @@
       "fbaOffPeak": 4.35,
       "profitSheetVersion": 1,
       "publishedAt": "2026-06-18",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 4.37,
+      "fbaPeakActual": 4.65
     },
     "TZH::B0H5RKCN5B": {
       "name": "2PCSHD扭盖器",
@@ -970,7 +1057,9 @@
       "fbaOffPeak": 3.54,
       "profitSheetVersion": 2,
       "publishedAt": "2026-08-05",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 3.52,
+      "fbaPeakActual": 3.63
     },
     "TZH::B0H5W4HJGM": {
       "name": "2Pcs米白HDJ瓶盖",
@@ -981,7 +1070,9 @@
       "fbaOffPeak": 4.35,
       "profitSheetVersion": 1,
       "publishedAt": "2026-06-18",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 4.14,
+      "fbaPeakActual": 4.62
     },
     "TZH::B0H6TTFPPQ": {
       "name": "BJ黑餐盘",
@@ -992,7 +1083,9 @@
       "fbaOffPeak": 6.02,
       "profitSheetVersion": 1,
       "publishedAt": "2026-07-17",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 5.96,
+      "fbaPeakActual": 6.38
     },
     "TZH::B0H6V2TXYM": {
       "name": "VPP斜挎带",
@@ -1003,7 +1096,9 @@
       "fbaOffPeak": 4.35,
       "profitSheetVersion": 2,
       "publishedAt": "2026-08-05",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 3.98,
+      "fbaPeakActual": 4.83
     },
     "TZH::B0H6XH6KNV": {
       "name": "浅灰毛毡套",
@@ -1014,7 +1109,9 @@
       "fbaOffPeak": 6.02,
       "profitSheetVersion": 2,
       "publishedAt": "2026-11-13",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 3.93,
+      "fbaPeakActual": 5.93
     },
     "TZH::B0H6XH6RLN": {
       "name": "深灰毛毡套",
@@ -1025,7 +1122,9 @@
       "fbaOffPeak": 5.76,
       "profitSheetVersion": 1,
       "publishedAt": "2026-07-04",
-      "note": "利润表不全：用采购总额当单件成本"
+      "note": "利润表不全：用采购总额当单件成本",
+      "fbaOffPeakActual": 5.04,
+      "fbaPeakActual": 6.06
     },
     "TZH::B0H7JL7WTR": {
       "name": "CO3L内胆",
@@ -1036,7 +1135,9 @@
       "fbaOffPeak": 6.31,
       "profitSheetVersion": 1,
       "publishedAt": "2026-07-08",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 6.15,
+      "fbaPeakActual": 6.63
     },
     "TZH::B0H7JQCJ61": {
       "name": "TG3L内胆",
@@ -1047,7 +1148,9 @@
       "fbaOffPeak": 6.31,
       "profitSheetVersion": 2,
       "publishedAt": "2026-08-24",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 6.44,
+      "fbaPeakActual": 7.32
     },
     "TZH::B0H7SJHR4W": {
       "name": "100Pcs触发器",
@@ -1058,7 +1161,9 @@
       "fbaOffPeak": 2.65,
       "profitSheetVersion": 2,
       "publishedAt": "2026-08-17",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 3.12,
+      "fbaPeakActual": 3.82
     },
     "TZH::B0H8LNWM5P": {
       "name": "8Pcs喂养套装",
@@ -1080,7 +1185,9 @@
       "fbaOffPeak": 7.3,
       "profitSheetVersion": 6,
       "publishedAt": "2026-07-27",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 7.35,
+      "fbaPeakActual": 7.92
     },
     "TZH::B0H8RZQPVK": {
       "name": "3Pcs面包架套装",
@@ -1091,7 +1198,9 @@
       "fbaOffPeak": 5.61,
       "profitSheetVersion": 3,
       "publishedAt": "2026-09-07",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 5.66,
+      "fbaPeakActual": 5.98
     },
     "TZH::B0HCZT8BMB": {
       "name": "新-2LAM9内胆",
@@ -1102,7 +1211,9 @@
       "fbaOffPeak": 5.76,
       "profitSheetVersion": 2,
       "publishedAt": "2026-08-06",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 5.71,
+      "fbaPeakActual": 6.29
     },
     "TZH::B0HD6C9GT9": {
       "name": "5LAM1020内胆",
@@ -1113,7 +1224,9 @@
       "fbaOffPeak": 7.55,
       "profitSheetVersion": 1,
       "publishedAt": "2026-08-13",
-      "note": ""
+      "note": "",
+      "fbaOffPeakActual": 7.7,
+      "fbaPeakActual": 8.26
     },
     "CZH::B0FCG3761P": {
       "name": ""
@@ -1133,5 +1246,12 @@
     "CZH::B0FCSLT8ND": {
       "name": ""
     }
+  },
+  "fbaCalibration": {
+    "source": "ERP 周表 FBA发货费 ÷ 销量",
+    "offPeakWeeks": "31~41周",
+    "peakWeeks": "43~47周",
+    "minUnits": 50,
+    "updatedAt": "2026-12-09"
   }
 }
