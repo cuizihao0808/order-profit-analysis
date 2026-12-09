@@ -45,7 +45,7 @@ import {
   suggestedView as buildSuggestedView,
 } from './lib/tableView.js'
 import { findShopByCode, suggestedRestock } from './lib/replenishmentPlan.js'
-import { METRIC_BY_KEY, buildSeries, deltaOf, fmtMetric, fmtNum, sumMetric } from './lib/trendMetrics.js'
+import { buildSeries, fmtNum } from './lib/trendMetrics.js'
 import {
   formatRoi,
   inventoryHealthText as productInventoryHealthText,
@@ -61,11 +61,9 @@ import { useTrendWeeks } from './composables/useTrendWeeks.js'
 import { writeClipboard } from './utils/clipboard.js'
 import FilterChip from './components/FilterChip.vue'
 import PlanDetail from './components/PlanDetail.vue'
-import PlanOverview from './components/PlanOverview.vue'
 import TrendPanel from './components/TrendPanel.vue'
 import WeeklyProfitPanel from './components/WeeklyProfitPanel.vue'
 import AdPerformanceBoard from './components/AdPerformanceBoard.vue'
-import RangeProfitPanel from './components/RangeProfitPanel.vue'
 
 const ImportDialog = defineAsyncComponent(() => import('./components/ImportDialog.vue'))
 
@@ -92,7 +90,6 @@ const LEGACY_COL_CONFIGS = [
 const SHOP_FILTER_KEY = 'opa:shop-filter:v1'
 const SUPPLY_FILTER_KEY = 'opa:supply-filter:v1'
 const VIEW_KEY = 'opa:view:v1'
-const PLAN_SHOP_KEY = 'opa:plan-shop:v1'
 const DEV_SESSION_KEY = 'opa:dev-session:v1'
 
 /** 表头分组：列名 → 组名；相邻同组的列合并成一个组头，不在表里的列不显示组名 */
@@ -188,7 +185,7 @@ const naiveThemeOverrides = {
 }
 
 /** 产品分类选项 */
-const CATEGORY_OPTIONS = ['正常', '新品', '观望', '断货', '放弃']
+const CATEGORY_OPTIONS = ['正常', '新品', '观望', '放弃']
 const categorySelectOptions = CATEGORY_OPTIONS.map((c) => ({ label: c, value: c }))
 const batchCategoryOptions = CATEGORY_OPTIONS.map((c) => ({ key: c, label: c }))
 
@@ -249,13 +246,14 @@ const EXTRA_COLS = [
   { name: '批次进度', key: 'batchProgress', type: 'calc' },
 ]
 
-/** 顶部视图：全部 / 重点关注 / 有补货计划 */
-const VIEWS = [
-  { id: 'all', label: '全部' },
-  { id: 'focus', label: '重点关注' },
-  { id: 'plan', label: '有补货计划' },
-  { id: 'range', label: '区间利润' },
+/** 顶部视图：按产品分类的四个 Tab（正常 / 新品 / 观望 / 放弃）。重点关注 / 有补货计划 / 区间利润三个视图 2026-12-09 去掉 */
+const CATEGORY_VIEWS = [
+  { id: 'cat-normal', label: '正常', category: '正常' },
+  { id: 'cat-new', label: '新品', category: '新品' },
+  { id: 'cat-watch', label: '观望', category: '观望' },
+  { id: 'cat-abandoned', label: '放弃', category: '放弃' },
 ]
+const VIEWS = CATEGORY_VIEWS
 
 /** 展开行的 Tab */
 const DETAIL_TABS = [
@@ -552,11 +550,6 @@ function pairedInventoryText(row, firstKey, secondKey) {
 /* ================= 状态 ================= */
 const shops = ref([])
 const products = ref([])
-/** 区间利润页用：主数据带店铺简码 */
-const rangeProducts = computed(() => {
-  const codeById = new Map(shops.value.map((s) => [s.id, String(s.name || '').split('-')[0].trim()]))
-  return products.value.map((p) => ({ asin: p.asin, shopCode: codeById.get(p.shopId) || '', name: p.name, category: p.category }))
-})
 const weeks = ref([]) // [{ id, filename, startDate, endDate, rowCount, importedAt }]
 const currentWeekId = ref('') // 始终是最新一周（weeks[0]）
 const currentWeek = ref(null) // { columns, rows: [{ asin, values }] }
@@ -739,7 +732,6 @@ const restockBasis = ref({}) // 'shopId::ASIN' → 月销量和提示（中间�
 const customCols = ref([]) // [{ name, visible }]
 const shopFilter = ref('__all__')
 const supplyFilter = ref('__all__')
-const categoryFilter = ref('__all__')
 const inventoryHealthFilter = ref('__all__')
 const asinSearch = ref('')
 const status = ref('正在加载...')
@@ -789,17 +781,14 @@ function writeStored(key, value) {
   }
 }
 
-const storedView = readStored(VIEW_KEY, 'all')
-const viewMode = ref(VIEWS.some((v) => v.id === storedView) ? storedView : 'all')
-const planShop = ref(readStored(PLAN_SHOP_KEY, '')) // 补货视图当前店铺（CSV 简码）
-const planBatch = ref('') // 补货视图选中的批次
-const planRowFilter = ref('all') // all | pending | done | batch
-const planOverviewCollapsed = ref(false)
+const storedView = readStored(VIEW_KEY, 'cat-normal')
+const viewMode = ref(VIEWS.some((v) => v.id === storedView) ? storedView : 'cat-normal')
+/** 当前是分类 Tab 时的分类名，否则空串 */
+const viewCategory = computed(() => CATEGORY_VIEWS.find((v) => v.id === viewMode.value)?.category || '')
 const detailTab = ref('inventory')
 
 const {
   orderedPlans,
-  warnings: planWarnings,
   summaries: planSummaries,
   today,
   saving: planSaving,
@@ -814,9 +803,8 @@ const { trendWeeks, trendLoading, ensureTrendWeeks, resetTrendWeeks, seedTrendWe
 
 const hasActiveFilters = computed(
   () =>
-    (viewMode.value !== 'plan' && shopFilter.value !== '__all__') ||
+    shopFilter.value !== '__all__' ||
     supplyFilter.value !== '__all__' ||
-    categoryFilter.value !== '__all__' ||
     inventoryHealthFilter.value !== '__all__' ||
     !!asinSearch.value.trim(),
 )
@@ -824,7 +812,6 @@ const hasActiveFilters = computed(
 function resetFilters() {
   shopFilter.value = '__all__'
   supplyFilter.value = '__all__'
-  categoryFilter.value = '__all__'
   inventoryHealthFilter.value = '__all__'
   asinSearch.value = ''
 }
@@ -915,29 +902,6 @@ function rowSuggested(row) {
   return entry ? suggestedRestock(entry.item, entry.summary) : { state: 'none' }
 }
 
-function rowMatchesPlanFilter(row) {
-  const entry = rowPlan(row)
-  if (!entry || entry.plan.shop !== planShop.value) return false
-  const s = entry.summary
-  switch (planRowFilter.value) {
-    case 'pending':
-      return s.plannedQty > s.shippedQty
-    case 'done':
-      return s.plannedQty > 0 && s.plannedQty === s.shippedQty
-    case 'batch':
-      return !!entry.item.qtyByBatch[planBatch.value]
-    default:
-      return true
-  }
-}
-
-const activePlan = computed(() => orderedPlans.value.find((p) => p.shop === planShop.value) || null)
-const activePlanSummary = computed(() => (activePlan.value ? planSummaries.value[activePlan.value.shop] : null))
-
-function planShopLabel(code) {
-  return findShopByCode(shops.value, code)?.name || code
-}
-
 function inventoryHealthClass(row) {
   return inventoryHealthText(row) === '健康' ? 'inventory-health-good' : 'inventory-health-low'
 }
@@ -958,16 +922,11 @@ function rowMatchesSupplyFilter(row) {
 
 const filteredRows = computed(() => {
   let rows = allRows.value
-  if (viewMode.value === 'focus') rows = rows.filter(isFocus)
-  // 补货视图按补货店铺筛选，忽略店铺下拉
-  if (viewMode.value === 'plan') rows = rows.filter(rowMatchesPlanFilter)
-  else if (shopFilter.value !== '__all__') {
+  if (shopFilter.value !== '__all__') {
     rows = rows.filter((r) => getCell(r, '店铺') === shopFilter.value)
   }
   rows = rows.filter(rowMatchesSupplyFilter)
-  if (categoryFilter.value !== '__all__') {
-    rows = rows.filter((r) => (rowProduct(r)?.category || '') === categoryFilter.value)
-  }
+  // 分类 Tab 不在这里按行筛：同一父体的变体要整组一起显示，在 groups 里按组筛
   if (inventoryHealthFilter.value !== '__all__') {
     rows = rows.filter((r) => inventoryHealthText(r) === inventoryHealthFilter.value)
   }
@@ -1511,31 +1470,58 @@ function rowPackingMode(row) {
   return rowProduct(row)?.packingMode === 'full' ? 'full' : 'mixed'
 }
 
-/** 按父 ASIN 分组、按近 7 天销售额排序；主表不展示「放弃」分类的 ASIN。补货 / 重点视图再按各自的顺序重排 */
-const groups = computed(() => {
-  const sorted = groupByParent(
-    filteredRows.value.filter((row) => !isAbandoned(row)),
-    {
-      parentKey: groupParentKey,
-      sortValue: (row) => toNum(rowProduct(row)?.revenue7),
-      packingMode: rowPackingMode,
-    },
-  )
-  if (viewMode.value === 'plan') return sortGroupsBy(sorted, planUrgencyKey)
-  if (viewMode.value === 'focus') return sortGroupsBy(sorted, focusOrderKey)
-  return sorted
-})
-
-/** 补货视图：首批在临近窗口内的 SKU 按首批日期置顶，其余保持原顺序 */
-function planUrgencyKey(row) {
-  const s = rowPlan(row)?.summary
-  return s?.urgent ? `0-${s.firstDate}` : '1'
+function rowCategory(row) {
+  return rowProduct(row)?.category || '正常'
 }
 
-/** 重点视图：按 focusProducts.json 里的顺序 */
-function focusOrderKey(row) {
-  const i = focusOrder.value.get(rowShopId(row))?.get(String(row?.asin || '').trim())
-  return i == null ? 'z' : String(i).padStart(5, '0')
+/**
+ * 按父 ASIN 分组、按近 7 天销售额排序。分类 Tab 按组筛：组里有任一变体属于当前分类，整组（含其它分类、
+ * 标了放弃还在卖的变体）一起显示，放弃的变体行变暗。
+ */
+const groups = computed(() => {
+  const sorted = groupByParent(filteredRows.value, {
+    parentKey: groupParentKey,
+    sortValue: (row) => toNum(rowProduct(row)?.revenue7),
+    packingMode: rowPackingMode,
+  })
+  const category = viewCategory.value
+  if (!category) return sorted
+  return sorted.filter((g) => [g.header, ...g.children].some((r) => rowCategory(r) === category))
+})
+
+/* 父组折叠：记住折叠了哪些父 ASIN（按浏览器保存） */
+const COLLAPSE_KEY = 'opa:collapsed-groups:v1'
+function readCollapsed() {
+  try {
+    const list = JSON.parse(readStored(COLLAPSE_KEY, '[]'))
+    return new Set(Array.isArray(list) ? list : [])
+  } catch {
+    return new Set()
+  }
+}
+const collapsedGroups = ref(readCollapsed())
+function setCollapsed(next) {
+  collapsedGroups.value = next
+  writeStored(COLLAPSE_KEY, JSON.stringify([...next]))
+}
+function isGroupCollapsed(key) {
+  return collapsedGroups.value.has(key)
+}
+function toggleGroup(key) {
+  const next = new Set(collapsedGroups.value)
+  if (next.has(key)) next.delete(key)
+  else next.add(key)
+  setCollapsed(next)
+}
+const multiGroupKeys = computed(() => groups.value.filter((g) => groupHasSummary(g) || g.children.length > 0).map((g) => g.key))
+const allGroupsCollapsed = computed(
+  () => multiGroupKeys.value.length > 0 && multiGroupKeys.value.every((k) => collapsedGroups.value.has(k)),
+)
+function toggleAllGroups() {
+  const next = new Set(collapsedGroups.value)
+  const collapse = !allGroupsCollapsed.value
+  for (const k of multiGroupKeys.value) collapse ? next.add(k) : next.delete(k)
+  setCollapsed(next)
 }
 
 const visibleRows = computed(() => {
@@ -1547,25 +1533,44 @@ const visibleRows = computed(() => {
   return rows
 })
 
-const tableRows = computed(() => flattenGroups(groups.value))
-/** 主表实际渲染的行：多变体（按主数据数，含「放弃」）的组前面插一行父体合计 */
+/** 全部行（含折叠起来的子体），计数、勾选、复制都按它 */
+const allTableRows = computed(() => flattenGroups(groups.value))
+/** 可折叠的组：有父体合计行，或者表里不止一行 */
+function groupHasSummary(g) {
+  const members = familyByParent.value.get(g.key) || []
+  return members.filter((m) => normalizeAsinKey(m.product.asin) !== g.key).length >= 2
+}
+/**
+ * 主表实际渲染的行：多变体（按主数据数，含「放弃」）的组前面插一行父体合计，折叠按钮在合计行上，
+ * 折叠后只留合计行；没有合计行的多行组，折叠按钮在组头行上，折叠后只留组头行。
+ */
 const displayRows = computed(() => {
   const out = []
   for (const g of groups.value) {
-    const members = familyByParent.value.get(g.key) || []
-    const variants = members.filter((m) => normalizeAsinKey(m.product.asin) !== g.key)
-    if (variants.length >= 2) {
-      out.push({ row: { asin: `__parent__${g.key}`, values: [], _parent: { key: g.key, members, variants } }, isSummary: true })
+    const items = flattenGroups([g])
+    const collapsed = isGroupCollapsed(g.key)
+    if (groupHasSummary(g)) {
+      const members = familyByParent.value.get(g.key) || []
+      const variants = members.filter((m) => normalizeAsinKey(m.product.asin) !== g.key)
+      out.push({
+        row: { asin: `__parent__${g.key}`, values: [], _parent: { key: g.key, members, variants } },
+        isSummary: true,
+        groupKey: g.key,
+        groupSize: items.length,
+      })
+      if (!collapsed) out.push(...items.map((it) => ({ ...it, underSummary: true })))
+    } else {
+      out.push(...(collapsed ? items.filter((it) => it.isGroupHead) : items))
     }
-    out.push(...flattenGroups([g]))
   }
   return out
 })
+const tableRows = computed(() => displayRows.value.filter((i) => !i.isSummary))
 
 const visibleAsinList = computed(() => {
   const list = []
   const seen = new Set()
-  for (const item of tableRows.value) {
+  for (const item of allTableRows.value) {
     const asin = String(item?.row?.asin || '').trim()
     if (!asin || seen.has(asin)) continue
     seen.add(asin)
@@ -1834,11 +1839,10 @@ const groupStartCols = computed(() => new Set(headerGroups.value.map((g) => g.fi
 const totalColSpan = computed(() => compactCols.value.length + 2)
 
 const groupCount = computed(() => groups.value.length)
-const asinCount = computed(() => tableRows.value.length)
+const asinCount = computed(() => allTableRows.value.length)
 const shopNames = computed(() => shops.value.map((s) => s.name))
 const shopSelectOptions = computed(() => shops.value.map((s) => ({ label: s.name, value: s.id })))
 const shopOptions = computed(() => [{ value: '__all__', label: '全部' }, ...shopNames.value.map((n) => ({ value: n, label: n }))])
-const categoryOptions = [{ value: '__all__', label: '全部' }, ...CATEGORY_OPTIONS.map((c) => ({ value: c, label: c }))]
 const moreMenuOptions = computed(() => [
   { key: 'shops', label: '店铺管理' },
   { key: 'products', label: 'ASIN 主数据' },
@@ -1868,39 +1872,6 @@ const shopMdNameByName = computed(() => {
   return map
 })
 
-/* ================= 重点关注 ================= */
-/** 当前筛选下的重点 ASIN 最新周合计，与上一周比 */
-const focusSummary = computed(() => {
-  if (viewMode.value !== 'focus') return null
-  const rows = visibleRows.value
-  const weeksAsc = trendWeeks.value
-  if (!rows.length || !weeksAsc.length) return null
-  const lastTwo = weeksAsc.slice(-2)
-  const seriesList = rows.map((row) => buildSeries(lastTwo, rowShopName(row), String(row.asin || '').trim()))
-  const cur = lastTwo.length - 1
-  return ['sales', 'revenue', 'profit', 'adSpend'].map((key) => {
-    const metric = METRIC_BY_KEY[key]
-    const now = sumMetric(seriesList, cur, key)
-    const prev = cur > 0 ? sumMetric(seriesList, cur - 1, key) : NaN
-    return { key, label: `${metric.label}合计`, value: fmtMetric(metric, now), delta: deltaOf(metric, now, prev) }
-  })
-})
-
-/** 复制当前筛选下的重点 ASIN，顺序与表格一致 */
-async function copyFocusAsins() {
-  const asins = visibleAsinList.value
-  if (!asins.length) {
-    showToast('当前没有可导出的重点关注 ASIN', 'warn')
-    return
-  }
-  try {
-    await writeClipboard(asins.join('\n'))
-    showToast(`已复制 ${asins.length} 个重点关注 ASIN`)
-  } catch {
-    showToast('复制失败，请重试', 'error')
-  }
-}
-
 /* ================= 补货批次 ================= */
 async function toggleRowShipped(row, batch) {
   const entry = rowPlan(row)
@@ -1909,36 +1880,6 @@ async function toggleRowShipped(row, batch) {
   const shipped = !cellShipped(plan.shop, item.asin, batch.date)
   const ok = await saveShipped(plan.shop, [{ asin: item.asin, date: batch.date }], shipped)
   if (ok) showToast(`${item.sku} · ${batch.key} ${shipped ? '已标记发货' : '已撤销发货'}`)
-}
-
-async function markPlanBatch(batch, shipped) {
-  const plan = activePlan.value
-  if (!plan || !batch) return
-  const entries = plan.items
-    .filter((item) => item.asin && item.qtyByBatch[batch.key] && cellShipped(plan.shop, item.asin, batch.date) !== shipped)
-    .map((item) => ({ asin: item.asin, date: batch.date }))
-  if (!entries.length) return
-  const verb = shipped ? '标记为已发货' : '撤销已发货'
-  if (!confirm(`把 ${batch.key} 批次的 ${entries.length} 个 SKU ${verb}？`)) return
-  const ok = await saveShipped(plan.shop, entries, shipped)
-  if (ok) showToast(`${batch.key} 批次 ${entries.length} 个 SKU 已${shipped ? '标记发货' : '撤销发货'}`)
-}
-
-async function copyPlanBatch(batch) {
-  const plan = activePlan.value
-  if (!plan || !batch) return
-  const items = plan.items.filter((item) => item.qtyByBatch[batch.key])
-  const lines = [
-    ['SKU', '品名', 'ASIN', '件数'].join('\t'),
-    ...items.map((item) => [item.sku, item.name, item.asin, item.qtyByBatch[batch.key]].join('\t')),
-    ['合计', '', '', batch.plannedQty].join('\t'),
-  ]
-  try {
-    await writeClipboard(lines.join('\n'))
-    showToast(`已复制 ${batch.key} 批次 ${items.length} 个 SKU`)
-  } catch {
-    showToast('复制失败，请重试', 'error')
-  }
 }
 
 /* ================= 展开行 ================= */
@@ -2027,12 +1968,6 @@ async function loadLatestWeek() {
   await loadCurrentWeek()
 }
 
-function ensurePlanShop() {
-  if (!orderedPlans.value.some((p) => p.shop === planShop.value)) {
-    planShop.value = orderedPlans.value[0]?.shop || ''
-  }
-}
-
 async function bootstrap() {
   try {
     status.value = '正在加载...'
@@ -2041,8 +1976,6 @@ async function bootstrap() {
       loadLatestWeek(),
       loadReplenishment().catch((e) => showToast('补货计划加载失败：' + (e.message || e), 'error')),
     ])
-    ensurePlanShop()
-    if (viewMode.value === 'focus') ensureTrendWeeks()
 
     updateStatus()
   } catch (e) {
@@ -2062,7 +1995,7 @@ function updateStatus() {
       ordered: '已经下单的',
       'local-warehouse': '本地仓库有的',
     }[supplyFilter.value]
-    const viewText = VIEWS.find((v) => v.id === viewMode.value)?.label || '全部'
+    const viewText = VIEWS.find((v) => v.id === viewMode.value)?.label || ''
     status.value = `订单 ${allRows.value.length} 行 · 当前 ${filteredRows.value.length} 行 · 店铺 ${shops.value.length} · ASIN ${products.value.length} · 视图 ${viewText} · 补货筛选 ${supplyFilterText}`
   }
 }
@@ -2677,13 +2610,7 @@ watch(supplyFilter, (v) => {
 })
 watch(viewMode, (v) => {
   writeStored(VIEW_KEY, v)
-  if (v === 'focus') ensureTrendWeeks()
   updateStatus()
-})
-watch(planShop, (v) => {
-  writeStored(PLAN_SHOP_KEY, v)
-  planBatch.value = ''
-  if (planRowFilter.value === 'batch') planRowFilter.value = 'all'
 })
 watch(detailTab, (tab) => {
   if (tab === 'trend' || tab === 'profit') ensureTrendWeeks()
@@ -2758,56 +2685,20 @@ onBeforeUnmount(() => {
       </NButton>
     </header>
 
-    <div v-if="viewMode !== 'range'" class="filter-row">
+    <div class="filter-row">
       <span class="result-count"><strong>{{ groupCount }}</strong> 个父组 · <strong>{{ asinCount }}</strong> 个 ASIN</span>
       <NButton size="small" secondary @click="showFieldPanel = true">字段设置</NButton>
+      <NButton v-if="multiGroupKeys.length" size="small" secondary class="toggle-all-groups" @click="toggleAllGroups">
+        {{ allGroupsCollapsed ? '展开全部变体' : '折叠全部变体' }}
+      </NButton>
       <span class="topbar-spacer" />
       <button v-if="hasActiveFilters" type="button" class="filter-reset" @click="resetFilters">重置</button>
-      <FilterChip v-if="viewMode !== 'plan'" v-model="shopFilter" label="店铺" :options="shopOptions" />
-      <FilterChip v-model="categoryFilter" label="分类" :options="categoryOptions" />
+      <FilterChip v-model="shopFilter" label="店铺" :options="shopOptions" />
       <FilterChip v-model="supplyFilter" label="补货" :options="SUPPLY_OPTIONS" />
       <FilterChip v-model="inventoryHealthFilter" label="库存健康" :options="HEALTH_OPTIONS" />
     </div>
 
-    <section v-if="viewMode === 'focus'" class="focus-bar">
-      <div class="focus-bar-head">
-        <strong>重点产品汇总</strong>
-        <span>当前筛选下 {{ asinCount }} 个重点 ASIN · {{ currentWeekId }} 对比上一周</span>
-        <span class="focus-bar-spacer" />
-        <NButton size="small" secondary :disabled="!asinCount" title="复制当前筛选下的重点关注 ASIN，每行一个" @click="copyFocusAsins">一键导出ASIN</NButton>
-      </div>
-      <div v-if="focusSummary" class="focus-bar-grid">
-        <div v-for="it in focusSummary" :key="it.key" class="focus-bar-kpi">
-          <div class="focus-bar-label">{{ it.label }}</div>
-          <div class="focus-bar-value">{{ it.value }}</div>
-          <div v-if="it.delta" class="focus-bar-delta" :class="`trend-${it.delta.tone}`">
-            {{ it.delta.arrow }} {{ it.delta.text }} <span class="muted">环比</span>
-          </div>
-        </div>
-      </div>
-      <div v-else class="muted">{{ trendLoading ? '正在加载上一周数据…' : '当前筛选下没有重点关注 ASIN' }}</div>
-    </section>
-
-    <PlanOverview
-      v-if="viewMode === 'plan'"
-      v-model:shop="planShop"
-      v-model:batch="planBatch"
-      v-model:row-filter="planRowFilter"
-      v-model:collapsed="planOverviewCollapsed"
-      :plans="orderedPlans"
-      :plan="activePlan"
-      :summary="activePlanSummary"
-      :warnings="planWarnings"
-      :today="today"
-      :saving="planSaving"
-      :shop-label="planShopLabel"
-      @mark="markPlanBatch"
-      @copy="copyPlanBatch"
-    />
-
-    <RangeProfitPanel v-if="viewMode === 'range'" :products="rangeProducts" :search="asinSearch" />
-
-    <div v-else class="table-wrap">
+    <div class="table-wrap">
       <div v-if="!currentWeek || !tableRows.length" class="empty">
         {{
           status === '正在加载...'
@@ -2880,7 +2771,17 @@ onBeforeUnmount(() => {
         <tbody>
           <template v-for="item in displayRows" :key="item.row.asin || item.row._rowIndex">
             <tr v-if="item.isSummary" class="parent-summary-row">
-              <td class="select-col"></td>
+              <td class="select-col">
+                <button
+                  type="button"
+                  class="group-toggle"
+                  :class="{ collapsed: isGroupCollapsed(item.groupKey) }"
+                  :title="isGroupCollapsed(item.groupKey) ? `展开 ${item.groupSize} 个变体` : `折叠 ${item.groupSize} 个变体`"
+                  @click.stop="toggleGroup(item.groupKey)"
+                >
+                  {{ isGroupCollapsed(item.groupKey) ? '▸' : '▾' }} {{ item.groupSize }}
+                </button>
+              </td>
               <td class="fix-left fix-last cell-name col-product-cell">
                 <div class="parent-summary-label" :title="parentSummaryTitle(item.row)">
                   <span class="parent-summary-tag">父体合计</span>
@@ -2926,6 +2827,7 @@ onBeforeUnmount(() => {
               v-else
               :class="[
                 item.isGroupHead ? 'parent-row' : 'child-row',
+                item.isGroupHead && item.groupSize > 1 && !item.underSummary && !isGroupCollapsed(item.groupKey) ? 'group-open' : '',
                 isInventoryRowExpanded(item.row.asin) ? 'row-inventory-open' : '',
                 isAbandoned(item.row) ? 'row-abandoned' : '',
                 hasRestockNeed(item.row) ? 'row-need-restock' : '',
@@ -2946,6 +2848,16 @@ onBeforeUnmount(() => {
                     aria-hidden="true"
                   >▸</span>
                 </div>
+                <button
+                  v-if="item.isGroupHead && item.groupSize > 1 && !item.underSummary"
+                  type="button"
+                  class="group-toggle"
+                  :class="{ collapsed: isGroupCollapsed(item.groupKey) }"
+                  :title="isGroupCollapsed(item.groupKey) ? '展开同父体的变体' : '折叠同父体的变体'"
+                  @click="toggleGroup(item.groupKey)"
+                >
+                  {{ isGroupCollapsed(item.groupKey) ? '▸' : '▾' }} {{ item.groupSize }}
+                </button>
               </td>
               <td class="fix-left fix-last cell-name cell-edit col-product-cell">
                 <div class="product-cell">

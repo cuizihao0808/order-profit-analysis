@@ -1697,3 +1697,28 @@ table.main-table tbody tr.inventory-row:hover td {
 .parent-summary-asin:hover {
   text-decoration: underline;
 }
+
+/* 父组折叠按钮：多变体的组头行，勾选框下方 */
+table.main-table .group-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 6px;
+  padding: 1px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 11px;
+  line-height: 16px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+table.main-table .group-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+table.main-table .group-toggle.collapsed {
+  border-color: var(--accent);
+  color: var(--accent);
+}

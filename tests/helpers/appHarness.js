@@ -48,7 +48,7 @@ function fixtures() {
         shopId: 'shop-2',
         name: '黑垫高块',
         productTitle: 'Treadmill Blocks',
-        category: '新品',
+        category: '正常',
         sales7: 10,
         revenue7: 200,
         sales1: 3,

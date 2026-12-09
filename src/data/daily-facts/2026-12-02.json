@@ -1,17 +1,17 @@
 {
   "date": "2026-12-02",
   "sales": {
-    "pulledOn": "2026-12-08",
-    "salesThrough": "2026-12-07",
+    "pulledOn": "2026-12-09",
+    "salesThrough": "2026-12-08",
     "settled": true,
     "stores": {
       "TZH": {
-        "units": 136,
+        "units": 135,
         "amount": 1977.69
       },
       "LPH": {
         "units": 88,
-        "amount": 1297.14
+        "amount": 1314.13
       },
       "CZH": {
         "units": 4,
@@ -134,7 +134,7 @@
     },
     "LPH::B0FWKCXWY6": {
       "units": 8,
-      "amount": 118.93,
+      "amount": 135.92,
       "orders": 8,
       "vine": 0,
       "adImpressions": 2593,
@@ -869,9 +869,9 @@
       "sku": "TR-HOT"
     },
     "TZH::B0H5W4HJGM": {
-      "units": 5,
+      "units": 4,
       "amount": 51.96,
-      "orders": 5,
+      "orders": 4,
       "vine": 0,
       "adImpressions": 0,
       "adClicks": 0,

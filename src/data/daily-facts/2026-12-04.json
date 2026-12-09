@@ -1,17 +1,17 @@
 {
   "date": "2026-12-04",
   "sales": {
-    "pulledOn": "2026-12-08",
-    "salesThrough": "2026-12-07",
-    "settled": false,
+    "pulledOn": "2026-12-09",
+    "salesThrough": "2026-12-08",
+    "settled": true,
     "stores": {
       "TZH": {
         "units": 172,
-        "amount": 2244.45
+        "amount": 2333.39
       },
       "LPH": {
-        "units": 92,
-        "amount": 1302.19
+        "units": 91,
+        "amount": 1377.14
       },
       "CZH": {
         "units": 9,
@@ -156,7 +156,7 @@
     },
     "LPH::B0FWKCXWY6": {
       "units": 4,
-      "amount": 50.97,
+      "amount": 67.96,
       "orders": 3,
       "vine": 0,
       "adImpressions": 5899,
@@ -313,9 +313,9 @@
       "sku": "DF-PHFR12"
     },
     "LPH::B0GCCRNMHK": {
-      "units": 17,
+      "units": 16,
       "amount": 149.85,
-      "orders": 17,
+      "orders": 16,
       "vine": 0,
       "adImpressions": 15062,
       "adClicks": 40,
@@ -394,7 +394,7 @@
     },
     "LPH::B0GYF7WK58": {
       "units": 10,
-      "amount": 79.92,
+      "amount": 89.91,
       "orders": 10,
       "vine": 0,
       "adImpressions": 174,
@@ -414,7 +414,7 @@
     },
     "LPH::B0GYFDQ2CG": {
       "units": 14,
-      "amount": 127.92,
+      "amount": 175.89,
       "orders": 14,
       "vine": 0,
       "adImpressions": 1112,
@@ -612,7 +612,7 @@
     },
     "TZH::B0GZW586ZF": {
       "units": 14,
-      "amount": 239.88,
+      "amount": 259.87,
       "orders": 12,
       "vine": 0,
       "adImpressions": 8216,
@@ -752,7 +752,7 @@
     },
     "TZH::B0H4GQMV11": {
       "units": 30,
-      "amount": 269.73,
+      "amount": 289.71,
       "orders": 30,
       "vine": 0,
       "adImpressions": 2952,
@@ -930,7 +930,7 @@
     },
     "TZH::B0H6V2TXYM": {
       "units": 5,
-      "amount": 59.96,
+      "amount": 74.95,
       "orders": 5,
       "vine": 0,
       "adImpressions": 3503,
@@ -970,7 +970,7 @@
     },
     "TZH::B0H7JQCJ61": {
       "units": 6,
-      "amount": 119.95,
+      "amount": 143.94,
       "orders": 6,
       "vine": 0,
       "adImpressions": 0,
@@ -990,7 +990,7 @@
     },
     "TZH::B0H7SJHR4W": {
       "units": 15,
-      "amount": 139.86,
+      "amount": 149.85,
       "orders": 14,
       "vine": 0,
       "adImpressions": 0,
