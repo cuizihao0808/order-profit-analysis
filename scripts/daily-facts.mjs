@@ -15,7 +15,7 @@
  */
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
-import { buildDailySnapshot, indexListings, OBSOLETE_RATE_KEYS, pickDailyScope } from '../src/lib/dailySnapshot.js'
+import { buildDailySnapshot, indexListings, listingParentFix, OBSOLETE_RATE_KEYS, pickDailyScope } from '../src/lib/dailySnapshot.js'
 import {
   addDays,
   buildWeekSnapshot,
@@ -259,14 +259,22 @@ if (listingPages.length && latestSalesDate) {
     }
     for (const k of OBSOLETE_RATE_KEYS) delete product[k]
     Object.assign(product, it.fields)
-    // 拉齐主数据：空着的品名 / 标题按 listing 补（不覆盖人工填的）；listing 说它挂在某个父体下、
-    // 主数据却把自己当父体的，改成 listing 的父体，页面才能按父体合在一组
+    // 拉齐主数据：空着的品名 / 标题按 listing 补（不覆盖人工填的）
     if (!String(product.name || '').trim() && it.name) product.name = it.name
     if (!String(product.productTitle || '').trim() && it.title) product.productTitle = it.title
-    if (it.parentAsin && it.parentAsin !== it.asin && (!product.parentAsin || product.parentAsin === product.asin)) {
-      parentFixes.push(`${it.shopCode} ${it.asin}：父体 ${product.parentAsin || '空'} → ${it.parentAsin}`)
-      product.parentAsin = it.parentAsin
-    }
+  }
+
+  // 父体以 listing 为准，不限今天回写的范围（观望、放弃的也算）：挂到别的父体、或在后台拆开
+  // （在售 listing 没有父体 → 自己当父体）都跟着改，页面才能按父体正确分组；停售的丢了父体不算拆开
+  for (const [key, product] of productByKey) {
+    const inv = listingIndex.get(key)
+    if (!inv) continue
+    const [shopCode, asin] = key.split('::')
+    const newParent = listingParentFix(product, { asin, parentAsin: inv.parentAsin, hasInventory: true, active: inv.active })
+    if (!newParent) continue
+    const note = newParent === asin ? '（已拆开，独立）' : ''
+    parentFixes.push(`${shopCode} ${asin}（${product.name || '无品名'}）：父体 ${product.parentAsin || '空'} → ${newParent}${note}`)
+    product.parentAsin = newParent
   }
 }
 

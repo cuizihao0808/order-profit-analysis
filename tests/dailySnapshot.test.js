@@ -3,6 +3,7 @@ import {
   addDays,
   adFields,
   buildDailySnapshot,
+  listingParentFix,
   checkAdsAgainstSales,
   checkReturnsAgainstSales,
   checkSalesTotals,
@@ -73,6 +74,9 @@ describe('每日 MCP 快照', () => {
   it('listing 的英文标题和父体带出来，供主数据补齐', () => {
     const row = { storeCode: 'CZH', asin: 'B0A', parentAsin: 'B0P', itemName: 'Tactical Notebook A5', productNameCn: null }
     expect(indexListings([{ data: { rows: [row] } }]).get('CZH::B0A')).toMatchObject({ title: 'Tactical Notebook A5', parentAsin: 'B0P', name: '' })
+    expect(indexListings([{ data: { rows: [row] } }]).get('CZH::B0A').active).toBe(false)
+    // 同一 ASIN 只要有一个 SKU 在售就算在售
+    expect(indexListings([{ data: { rows: [row, { ...row, status: 1 }] } }]).get('CZH::B0A').active).toBe(true)
   })
 
   it('只处理正常 / 新品和主数据里没有的新 ASIN，放弃的不管', () => {
@@ -177,5 +181,25 @@ describe('每日 MCP 快照', () => {
 
   it('没投广告的 ASIN 记成 0 花费，看板显示「未投放广告」', () => {
     expect(adFields(undefined, 100)).toMatchObject({ adImpressions: 0, adSpend: 0, adAcos: '' })
+  })
+})
+
+describe('listingParentFix', () => {
+  const item = (parentAsin, hasInventory = true, active = true) => ({ asin: 'B0A', parentAsin, hasInventory, active })
+  it('follows the listing parent, including a split-off variant becoming its own parent', () => {
+    expect(listingParentFix({ asin: 'B0A', parentAsin: 'B0A' }, item('B0P'))).toBe('B0P')
+    expect(listingParentFix({ asin: 'B0A', parentAsin: '' }, item('B0P'))).toBe('B0P')
+    expect(listingParentFix({ asin: 'B0A', parentAsin: 'B0OLD' }, item('B0P'))).toBe('B0P')
+    expect(listingParentFix({ asin: 'B0A', parentAsin: 'B0P' }, item(''))).toBe('B0A')
+  })
+  it('leaves the product alone when it already matches or the listing was not pulled', () => {
+    expect(listingParentFix({ asin: 'B0A', parentAsin: 'B0P' }, item('B0P'))).toBeNull()
+    expect(listingParentFix({ asin: 'B0A', parentAsin: '' }, item(''))).toBeNull()
+    expect(listingParentFix({ asin: 'B0A', parentAsin: 'B0P' }, item('', false))).toBeNull()
+    expect(listingParentFix({ asin: 'B0A', parentAsin: 'B0P' }, null)).toBeNull()
+  })
+  it('does not treat an inactive listing without a parent as split off, but still follows a new parent', () => {
+    expect(listingParentFix({ asin: 'B0A', parentAsin: 'B0P' }, item('', true, false))).toBeNull()
+    expect(listingParentFix({ asin: 'B0A', parentAsin: 'B0OLD' }, item('B0P', true, false))).toBe('B0P')
   })
 })

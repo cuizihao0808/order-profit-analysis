@@ -106,13 +106,21 @@ export function isRestockQty(value) {
   return value !== '' && value != null && value !== '无需补货' && Number.isFinite(toNum(value))
 }
 
-/**
- * 补货筛选：
- * need-restock 需要补货 / no-restock 不需要 / ordered 已下单 / local-warehouse 本地仓有货 /
- * need-restock-no-local-no-ordered 需补货且本地仓、已下单都为 0
- * 本地仓库 + 已下单合计 ≥ 静态补货件数或建议补货件数，视为这次已经补上，不算「需要补货」
- */
-export function matchesSupplyFilter(filter, { localWarehouse, orderedQty, needRestock, restockQty, suggestedQty }) {
+/** FBA 库存（可售 + 预留 + 入库中）够卖不到这么多天，算「断货风险」 */
+export const STOCKOUT_RISK_DAYS = 15
+/** 全部库存（FBA + 本地仓 + 已下单）够卖超过这么多天，算「库存偏多」（补货规则是不够 3 个月补 1 个月，正常最多 4 个月） */
+export const OVERSTOCK_DAYS = 120
+
+/** 补货状态（互斥，按严重程度排），补货筛选下拉就按这个顺序 */
+export const SUPPLY_STATUSES = [
+  { id: 'stockout-risk', label: '断货风险', tip: `FBA 可售+预留+入库中，按近 30 天日均够卖不到 ${STOCKOUT_RISK_DAYS} 天` },
+  { id: 'need-unordered', label: '需补未下单', tip: '静态补货要补，本地仓和已下单都没有' },
+  { id: 'need-arranged', label: '需补已部分安排', tip: '静态补货要补，有本地仓或已下单，但还不够这次的量' },
+  { id: 'ok', label: '正常', tip: '不需要补货，库存也不算多' },
+  { id: 'overstock', label: '库存偏多', tip: `FBA + 本地仓 + 已下单，按近 30 天日均够卖超过 ${OVERSTOCK_DAYS} 天（没销量但有库存也算）` },
+]
+
+function supplyFacts({ localWarehouse, orderedQty, needRestock, restockQty, suggestedQty }) {
   const local = toNum(localWarehouse)
   const ordered = toNum(orderedQty)
   const hasLocal = Number.isFinite(local) && local > 0
@@ -122,7 +130,41 @@ export function matchesSupplyFilter(filter, { localWarehouse, orderedQty, needRe
     const n = toNum(qty)
     return Number.isFinite(n) && n > 0 && ready >= n
   }
-  const stillNeed = needRestock && !(ready > 0 && (covers(restockQty) || covers(suggestedQty)))
+  const stillNeed = !!needRestock && !(ready > 0 && (covers(restockQty) || covers(suggestedQty)))
+  return { hasLocal, hasOrdered, ready, stillNeed }
+}
+
+const nonNeg = (v) => {
+  const n = toNum(v)
+  return Number.isFinite(n) && n > 0 ? n : 0
+}
+
+/**
+ * 一个 ASIN 的补货状态（SUPPLY_STATUSES 的 id），互斥，按严重程度先命中先算：
+ * 断货风险 → 需补未下单 → 需补已部分安排 → 库存偏多 → 正常
+ */
+export function supplyStatus(input = {}) {
+  const { sellable, reserved, inbound, monthSales } = input
+  const { hasLocal, hasOrdered, ready, stillNeed } = supplyFacts(input)
+  const daily = nonNeg(monthSales) / 30
+  const fba = nonNeg(sellable) + nonNeg(reserved) + nonNeg(inbound)
+  if (daily > 0 && fba / daily < STOCKOUT_RISK_DAYS) return 'stockout-risk'
+  if (stillNeed) return hasLocal || hasOrdered ? 'need-arranged' : 'need-unordered'
+  const total = fba + ready
+  if (daily > 0 ? total / daily > OVERSTOCK_DAYS : total > 0) return 'overstock'
+  return 'ok'
+}
+
+/**
+ * 补货筛选：
+ * SUPPLY_STATUSES 里的状态 id（互斥）/ ordered 已下单 / local-warehouse 本地仓有货；
+ * 旧值 need-restock 需要补货 / no-restock 不需要 / need-restock-no-local-no-ordered 仍可用
+ * 本地仓库 + 已下单合计 ≥ 静态补货件数或建议补货件数，视为这次已经补上，不算「需要补货」
+ */
+export function matchesSupplyFilter(filter, input) {
+  const { needRestock } = input
+  const { hasLocal, hasOrdered, stillNeed } = supplyFacts(input)
+  if (SUPPLY_STATUSES.some((s) => s.id === filter)) return supplyStatus(input) === filter
   switch (filter) {
     case 'need-restock':
       return stillNeed
@@ -214,7 +256,7 @@ export const STACKED_WINDOWS = ['昨日', '前7天', '前30天', '前60天', '�
 /**
  * 主表紧凑列规格：
  * - 7 个核心指标（销量 / 销售额 / ROI / ACOS / TACOS / 退货率 / 退款率）连成一片，按 昨日 / 前7天 / 前30天 纵向三行对齐
- * - 单窗口补充项（昨日广告花费·订单、前30天订单·日均）收拢到紧邻右侧的同三行「昨广 / 30天」列，不打断横向视线
+ * - 广告花费 / 广告单 / 自然单收拢到紧邻右侧的「广告 · 订单」列，按同样的窗口逐行对齐
  * - 产品分类嵌入左侧「产品」列，建议补货与批次进度合并
  */
 export const COMPACT_COL_SPECS = [
@@ -284,20 +326,43 @@ export const COMPACT_COL_SPECS = [
   {
     id: 'window-extra',
     kind: 'window-extra',
-    label: '昨日广告 / 30天订单日均',
-    headerLines: ['补充明细', '昨日广告 · 30天订单/日均'],
-    dataLabel: '昨日广告/30天订单日均',
+    label: '广告 / 自然订单',
+    headerLines: ['广告 · 订单', ''],
+    dataLabel: '广告花费/广告单/自然单',
     group: '',
     numeric: true,
     colClass: 'col-win-extra',
+    // 每行一个窗口，三格对齐：花费 / 广告单 / 自然单（自然单 = 总订单 - 广告订单）
+    parts: [
+      { id: 'spend', label: '花费' },
+      { id: 'ad', label: '广告单' },
+      { id: 'organic', label: '自然单' },
+    ],
     slots: {
       昨日: [
-        { col: '昨日广告花费', label: '广告花费', prefix: '', suffix: '' },
-        { col: '昨日广告订单', label: '广告订单', prefix: '', suffix: '' },
+        { col: '昨日广告花费', part: 'spend' },
+        { col: '昨日广告订单', part: 'ad' },
+        { col: '昨日自然订单', part: 'organic' },
+      ],
+      前7天: [
+        { col: '7天广告花费', part: 'spend' },
+        { col: '7天广告订单', part: 'ad' },
+        { col: '7天自然订单', part: 'organic' },
       ],
       前30天: [
-        { col: '月订单数', label: '订单数', prefix: '', suffix: '' },
-        { col: '日均销量', label: '日均', prefix: '', suffix: '件' },
+        { col: '30天广告花费', part: 'spend' },
+        { col: '30天广告订单', part: 'ad' },
+        { col: '30天自然订单', part: 'organic' },
+      ],
+      前60天: [
+        { col: '60天广告花费', part: 'spend' },
+        { col: '60天广告订单', part: 'ad' },
+        { col: '60天自然订单', part: 'organic' },
+      ],
+      前90天: [
+        { col: '90天广告花费', part: 'spend' },
+        { col: '90天广告订单', part: 'ad' },
+        { col: '90天自然订单', part: 'organic' },
       ],
     },
   },
@@ -349,12 +414,10 @@ function materializeSpec(spec, visibleSet) {
       }
     }
     if (!sourceCols.length) return null
-    const hasYest = !!slots.昨日
-    const has30 = !!slots.前30天
-    const label = hasYest && has30 ? '昨日广告 / 30天订单日均' : hasYest ? '昨日广告' : '前30天订单/日均'
-    const headerLines = hasYest && has30 ? ['补充明细', '昨日广告 · 30天订单/日均'] : ['补充明细', label]
-    const dataLabel = hasYest && has30 ? spec.dataLabel : hasYest ? '昨日广告' : '前30天订单/日均'
-    return { ...spec, label, headerLines, dataLabel, slots, sourceCols }
+    const used = new Set(Object.values(slots).flatMap((items) => items.map((it) => it.part)))
+    const parts = spec.parts.filter((p) => used.has(p.id))
+    const dataLabel = parts.length === spec.parts.length ? spec.dataLabel : parts.map((p) => p.label).join('/')
+    return { ...spec, parts, dataLabel, slots, sourceCols }
   }
   const hasSuggested = visibleSet.has('建议补货')
   const hasProgress = visibleSet.has('批次进度')
@@ -373,7 +436,7 @@ function materializeSpec(spec, visibleSet) {
 /**
  * 把「当前可见的非固定列」折叠成主表渲染列：
  * - 产品分类并入左侧「产品」列（通过 showCategory 控制）
- * - 6 个核心时间窗口列（销售 + 运营）连贯排列，补充明细（昨广 / 30天订单日均）紧随其后对齐同一三行
+ * - 6 个核心时间窗口列（销售 + 运营）连贯排列，「广告 · 订单」列紧随其后对齐同样的窗口行
  * - 自动在首个堆叠时间窗口列前插入「周期」轴列，仅列出当前有可见指标的窗口
  * - 其余字段（如 静态补货、备注，以及用户在字段设置里手动打开的库存/店铺等列）原样作为单列渲染
  */
@@ -526,18 +589,24 @@ function fmtQty(n) {
   return Math.round(n).toLocaleString('en-US')
 }
 
-/** 静态补货单元格：第一行件数（单位「件」由模板加）或状态 + 人工提示，第二行「月销 M · 覆盖 x.x 月」（紧凑模式拆两行）；算不出返回 null */
+/**
+ * 静态补货单元格：第一行永远是结论——「补 N 件」（单位由模板加）/ 「停滞-人工」/ 「够用」（ok=true，淡灰）；
+ * 第二行「月销 M · 覆盖 x.x 月」（紧凑模式拆两行）。下滑 / 爆量 / 停滞这些人工提示只在要补时显示，够用时只进悬停提示。
+ * 算不出返回 null
+ */
 export function restockView(decision) {
   const d = decision || {}
   if (!d.text) return null
   const subParts = d.monthly > 0 ? [`月销 ${fmtQty(d.monthly)}`, `覆盖 ${d.coverMonths.toFixed(1)} 月`] : ['近 4 周没有销量']
+  const ok = !d.qty && d.text === '无需补货'
   return {
     qty: d.qty ? String(d.qty) : '',
-    boxes: d.boxes ? `（${d.boxes}箱）` : '',
-    status: d.qty ? '' : d.text === '无需补货' ? '' : d.text,
+    boxes: d.boxes ? `${d.boxes} 箱` : '',
+    status: d.qty ? '' : ok ? '够用' : d.text,
+    ok,
     sub: subParts.join(' · '),
     subParts,
-    flags: (d.flags || []).filter((f) => RESTOCK_REVIEW_FLAGS.includes(f)),
+    flags: ok ? [] : (d.flags || []).filter((f) => RESTOCK_REVIEW_FLAGS.includes(f)),
   }
 }
 

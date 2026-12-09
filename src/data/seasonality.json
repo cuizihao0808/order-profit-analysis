@@ -1,0 +1,1679 @@
+{
+  "updatedAt": "2026-12-09",
+  "abaAsOf": "2026-12-05",
+  "items": {
+    "CZH::B0CYCGY6NM": {
+      "family": "tactical-notebook",
+      "keywords": {
+        "product": [
+          "military notebook",
+          "tactical notebook"
+        ],
+        "host": []
+      },
+      "monthIndex": {
+        "1": 1.1,
+        "2": 1.1,
+        "3": 1.08,
+        "4": 1.1,
+        "5": 0.9,
+        "6": 0.82,
+        "7": 0.92,
+        "8": 1.01,
+        "9": 0.96,
+        "10": 0.88,
+        "11": 0.89,
+        "12": 1.24
+      },
+      "hostMomentum": 1,
+      "note": "月指数 12月 1.24 / 1月 1.1 / 2月 1.1 / 3月 1.08 / 4月 1.1（military notebook、tactical notebook）"
+    },
+    "CZH::B0CYCH1Y2T": {
+      "family": "tactical-notebook",
+      "keywords": {
+        "product": [
+          "military notebook",
+          "tactical notebook"
+        ],
+        "host": []
+      },
+      "monthIndex": {
+        "1": 1.1,
+        "2": 1.1,
+        "3": 1.08,
+        "4": 1.1,
+        "5": 0.9,
+        "6": 0.82,
+        "7": 0.92,
+        "8": 1.01,
+        "9": 0.96,
+        "10": 0.88,
+        "11": 0.89,
+        "12": 1.24
+      },
+      "hostMomentum": 1,
+      "note": "月指数 12月 1.24 / 1月 1.1 / 2月 1.1 / 3月 1.08 / 4月 1.1（military notebook、tactical notebook）"
+    },
+    "CZH::B0D3HJPD2P": {
+      "family": "mason-lids",
+      "keywords": {
+        "product": [
+          "mason jar lids",
+          "canning lids"
+        ],
+        "host": []
+      },
+      "monthIndex": {
+        "1": 0.93,
+        "2": 0.82,
+        "3": 0.86,
+        "4": 0.84,
+        "5": 0.86,
+        "6": 0.95,
+        "7": 1.14,
+        "8": 1.42,
+        "9": 1.2,
+        "10": 0.87,
+        "11": 1.1,
+        "12": 1.03
+      },
+      "hostMomentum": 1,
+      "note": "月指数 12月 1.03 / 1月 0.93 / 2月 0.82 / 3月 0.86 / 4月 0.84（mason jar lids、canning lids）"
+    },
+    "CZH::B0FMY8F3ST": {
+      "family": "shark-deco",
+      "keywords": {
+        "product": [
+          "shark party decorations"
+        ],
+        "host": []
+      },
+      "monthIndex": {
+        "1": 0.77,
+        "2": 0.77,
+        "3": 0.82,
+        "4": 0.97,
+        "5": 1.09,
+        "6": 1.28,
+        "7": 2.07,
+        "8": 1.33,
+        "9": 0.94,
+        "10": 0.75,
+        "11": 0.59,
+        "12": 0.62
+      },
+      "hostMomentum": 1,
+      "note": "月指数 12月 0.62 / 1月 0.77 / 2月 0.77 / 3月 0.82 / 4月 0.97（shark party decorations）"
+    },
+    "CZH::B0HB6N81NF": {
+      "family": "mahjong",
+      "keywords": {
+        "product": [
+          "mahjong card holder"
+        ],
+        "host": [
+          "american mahjong",
+          "mahjong"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.04,
+        "2": 1,
+        "3": 0.94,
+        "4": 0.99,
+        "5": 1.01,
+        "6": 1.07,
+        "7": 0.9,
+        "8": 0.82,
+        "9": 0.8,
+        "10": 0.84,
+        "11": 1.1,
+        "12": 1.48
+      },
+      "hostMomentum": 1.01,
+      "note": "月指数 12月 1.48 / 1月 1.04 / 2月 1 / 3月 0.94 / 4月 0.99（american mahjong、mahjong）；主体「american mahjong」近 4 周同比 ×1.66、前 4 周 ×1.81 → 动量 ×1.01；未用：mahjong card holder（同比 ×6.15，爆款涨退潮，去年曲线不作参考）"
+    },
+    "CZH::B0HB77CY81": {
+      "family": "mahjong",
+      "keywords": {
+        "product": [
+          "mahjong card holder"
+        ],
+        "host": [
+          "american mahjong",
+          "mahjong"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.04,
+        "2": 1,
+        "3": 0.94,
+        "4": 0.99,
+        "5": 1.01,
+        "6": 1.07,
+        "7": 0.9,
+        "8": 0.82,
+        "9": 0.8,
+        "10": 0.84,
+        "11": 1.1,
+        "12": 1.48
+      },
+      "hostMomentum": 1.01,
+      "note": "月指数 12月 1.48 / 1月 1.04 / 2月 1 / 3月 0.94 / 4月 0.99（american mahjong、mahjong）；主体「american mahjong」近 4 周同比 ×1.66、前 4 周 ×1.81 → 动量 ×1.01；未用：mahjong card holder（同比 ×6.15，爆款涨退潮，去年曲线不作参考）"
+    },
+    "CZH::B0HB7JRCD6": {
+      "family": "mahjong",
+      "keywords": {
+        "product": [
+          "mahjong card holder"
+        ],
+        "host": [
+          "american mahjong",
+          "mahjong"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.04,
+        "2": 1,
+        "3": 0.94,
+        "4": 0.99,
+        "5": 1.01,
+        "6": 1.07,
+        "7": 0.9,
+        "8": 0.82,
+        "9": 0.8,
+        "10": 0.84,
+        "11": 1.1,
+        "12": 1.48
+      },
+      "hostMomentum": 1.01,
+      "note": "月指数 12月 1.48 / 1月 1.04 / 2月 1 / 3月 0.94 / 4月 0.99（american mahjong、mahjong）；主体「american mahjong」近 4 周同比 ×1.66、前 4 周 ×1.81 → 动量 ×1.01；未用：mahjong card holder（同比 ×6.15，爆款涨退潮，去年曲线不作参考）"
+    },
+    "CZH::B0HBN5LHZL": {
+      "family": "mahjong",
+      "keywords": {
+        "product": [
+          "mahjong card holder"
+        ],
+        "host": [
+          "american mahjong",
+          "mahjong"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.04,
+        "2": 1,
+        "3": 0.94,
+        "4": 0.99,
+        "5": 1.01,
+        "6": 1.07,
+        "7": 0.9,
+        "8": 0.82,
+        "9": 0.8,
+        "10": 0.84,
+        "11": 1.1,
+        "12": 1.48
+      },
+      "hostMomentum": 1.01,
+      "note": "月指数 12月 1.48 / 1月 1.04 / 2月 1 / 3月 0.94 / 4月 0.99（american mahjong、mahjong）；主体「american mahjong」近 4 周同比 ×1.66、前 4 周 ×1.81 → 动量 ×1.01；未用：mahjong card holder（同比 ×6.15，爆款涨退潮，去年曲线不作参考）"
+    },
+    "CZH::B0HBN71MVS": {
+      "family": "mahjong",
+      "keywords": {
+        "product": [
+          "mahjong card holder"
+        ],
+        "host": [
+          "american mahjong",
+          "mahjong"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.04,
+        "2": 1,
+        "3": 0.94,
+        "4": 0.99,
+        "5": 1.01,
+        "6": 1.07,
+        "7": 0.9,
+        "8": 0.82,
+        "9": 0.8,
+        "10": 0.84,
+        "11": 1.1,
+        "12": 1.48
+      },
+      "hostMomentum": 1.01,
+      "note": "月指数 12月 1.48 / 1月 1.04 / 2月 1 / 3月 0.94 / 4月 0.99（american mahjong、mahjong）；主体「american mahjong」近 4 周同比 ×1.66、前 4 周 ×1.81 → 动量 ×1.01；未用：mahjong card holder（同比 ×6.15，爆款涨退潮，去年曲线不作参考）"
+    },
+    "CZH::B0HBN7S6ZX": {
+      "family": "mahjong",
+      "keywords": {
+        "product": [
+          "mahjong card holder"
+        ],
+        "host": [
+          "american mahjong",
+          "mahjong"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.04,
+        "2": 1,
+        "3": 0.94,
+        "4": 0.99,
+        "5": 1.01,
+        "6": 1.07,
+        "7": 0.9,
+        "8": 0.82,
+        "9": 0.8,
+        "10": 0.84,
+        "11": 1.1,
+        "12": 1.48
+      },
+      "hostMomentum": 1.01,
+      "note": "月指数 12月 1.48 / 1月 1.04 / 2月 1 / 3月 0.94 / 4月 0.99（american mahjong、mahjong）；主体「american mahjong」近 4 周同比 ×1.66、前 4 周 ×1.81 → 动量 ×1.01；未用：mahjong card holder（同比 ×6.15，爆款涨退潮，去年曲线不作参考）"
+    },
+    "CZH::B0HBND3T3G": {
+      "family": "mahjong",
+      "keywords": {
+        "product": [
+          "mahjong card holder"
+        ],
+        "host": [
+          "american mahjong",
+          "mahjong"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.04,
+        "2": 1,
+        "3": 0.94,
+        "4": 0.99,
+        "5": 1.01,
+        "6": 1.07,
+        "7": 0.9,
+        "8": 0.82,
+        "9": 0.8,
+        "10": 0.84,
+        "11": 1.1,
+        "12": 1.48
+      },
+      "hostMomentum": 1.01,
+      "note": "月指数 12月 1.48 / 1月 1.04 / 2月 1 / 3月 0.94 / 4月 0.99（american mahjong、mahjong）；主体「american mahjong」近 4 周同比 ×1.66、前 4 周 ×1.81 → 动量 ×1.01；未用：mahjong card holder（同比 ×6.15，爆款涨退潮，去年曲线不作参考）"
+    },
+    "CZH::B0HFJ835FT": {
+      "family": "mahjong",
+      "keywords": {
+        "product": [
+          "mahjong card holder"
+        ],
+        "host": [
+          "american mahjong",
+          "mahjong"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.04,
+        "2": 1,
+        "3": 0.94,
+        "4": 0.99,
+        "5": 1.01,
+        "6": 1.07,
+        "7": 0.9,
+        "8": 0.82,
+        "9": 0.8,
+        "10": 0.84,
+        "11": 1.1,
+        "12": 1.48
+      },
+      "hostMomentum": 1.01,
+      "note": "月指数 12月 1.48 / 1月 1.04 / 2月 1 / 3月 0.94 / 4月 0.99（american mahjong、mahjong）；主体「american mahjong」近 4 周同比 ×1.66、前 4 周 ×1.81 → 动量 ×1.01；未用：mahjong card holder（同比 ×6.15，爆款涨退潮，去年曲线不作参考）"
+    },
+    "CZH::B0HFJBSF6S": {
+      "family": "mahjong",
+      "keywords": {
+        "product": [
+          "mahjong card holder"
+        ],
+        "host": [
+          "american mahjong",
+          "mahjong"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.04,
+        "2": 1,
+        "3": 0.94,
+        "4": 0.99,
+        "5": 1.01,
+        "6": 1.07,
+        "7": 0.9,
+        "8": 0.82,
+        "9": 0.8,
+        "10": 0.84,
+        "11": 1.1,
+        "12": 1.48
+      },
+      "hostMomentum": 1.01,
+      "note": "月指数 12月 1.48 / 1月 1.04 / 2月 1 / 3月 0.94 / 4月 0.99（american mahjong、mahjong）；主体「american mahjong」近 4 周同比 ×1.66、前 4 周 ×1.81 → 动量 ×1.01；未用：mahjong card holder（同比 ×6.15，爆款涨退潮，去年曲线不作参考）"
+    },
+    "CZH::B0HFJ99M3Q": {
+      "family": "ninja-sp101",
+      "keywords": {
+        "product": [
+          "air fryer liners"
+        ],
+        "host": [
+          "ninja foodi air fryer oven"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.16,
+        "2": 1.2,
+        "3": 0.95,
+        "4": 0.87,
+        "5": 1,
+        "6": 0.94,
+        "7": 0.93,
+        "8": 0.9,
+        "9": 0.88,
+        "10": 0.81,
+        "11": 1.02,
+        "12": 1.34
+      },
+      "hostMomentum": 1,
+      "note": "月指数 12月 1.34 / 1月 1.16 / 2月 1.2 / 3月 0.95 / 4月 0.87（air fryer liners、ninja foodi air fryer oven）"
+    },
+    "CZH::B0HKJ3HN7B": {
+      "family": "outlet-spacer",
+      "keywords": {
+        "product": [
+          "outlet spacers"
+        ],
+        "host": []
+      },
+      "monthIndex": {
+        "1": 0.93,
+        "2": 0.87,
+        "3": 0.73,
+        "4": 0.62,
+        "5": 0.57,
+        "6": 0.51,
+        "7": 0.66,
+        "8": 0.87,
+        "9": 1.25,
+        "10": 2.01,
+        "11": 1.76,
+        "12": 1.22
+      },
+      "hostMomentum": 1,
+      "note": "月指数 12月 1.22 / 1月 0.93 / 2月 0.87 / 3月 0.73 / 4月 0.62（outlet spacers）"
+    },
+    "CZH::B0HKNLGY98": {
+      "family": "candle-sand-bowl",
+      "keywords": {
+        "product": [
+          "dough bowl"
+        ],
+        "host": [
+          "candle sand",
+          "pearled candle sand"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.29,
+        "2": 0.93,
+        "3": 0.73,
+        "4": 0.64,
+        "5": 0.71,
+        "6": 0.5,
+        "7": 0.59,
+        "8": 0.86,
+        "9": 1.07,
+        "10": 1.17,
+        "11": 1.47,
+        "12": 2.04
+      },
+      "hostMomentum": 0.73,
+      "note": "月指数 12月 2.04 / 1月 1.29 / 2月 0.93 / 3月 0.73 / 4月 0.64（dough bowl、candle sand、pearled candle sand）；主体「candle sand」近 4 周同比 ×0.71、前 4 周 ×1.32 → 动量 ×0.73"
+    },
+    "CZH::B0HLDFY176": {
+      "family": "candle-sand-bowl",
+      "keywords": {
+        "product": [
+          "dough bowl"
+        ],
+        "host": [
+          "candle sand",
+          "pearled candle sand"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.29,
+        "2": 0.93,
+        "3": 0.73,
+        "4": 0.64,
+        "5": 0.71,
+        "6": 0.5,
+        "7": 0.59,
+        "8": 0.86,
+        "9": 1.07,
+        "10": 1.17,
+        "11": 1.47,
+        "12": 2.04
+      },
+      "hostMomentum": 0.73,
+      "note": "月指数 12月 2.04 / 1月 1.29 / 2月 0.93 / 3月 0.73 / 4月 0.64（dough bowl、candle sand、pearled candle sand）；主体「candle sand」近 4 周同比 ×0.71、前 4 周 ×1.32 → 动量 ×0.73"
+    },
+    "TZH::B0FL2CZBH4": {
+      "family": "labubu-stand",
+      "keywords": {
+        "product": [
+          "labubu stand"
+        ],
+        "host": [
+          "labubu"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.33,
+        "2": 1.26,
+        "3": 1.12,
+        "4": 1.1,
+        "5": 0.88,
+        "6": 0.63,
+        "7": 0.84,
+        "8": 0.81,
+        "9": 0.81,
+        "10": 0.68,
+        "11": 0.89,
+        "12": 1.65
+      },
+      "hostMomentum": 1,
+      "note": "月指数 12月 1.65 / 1月 1.33 / 2月 1.26 / 3月 1.12 / 4月 1.1（labubu stand）；未用：labubu（同比 ×0.04，爆款涨退潮，去年曲线不作参考）"
+    },
+    "TZH::B0FQNYHWP1": {
+      "family": "lightstick",
+      "keywords": {
+        "product": [
+          "lightstick holder",
+          "lightstick stand"
+        ],
+        "host": [
+          "kpop lightstick"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.05,
+        "2": 0.99,
+        "3": 1.02,
+        "4": 0.99,
+        "5": 0.75,
+        "6": 0.78,
+        "7": 0.87,
+        "8": 1.03,
+        "9": 0.94,
+        "10": 0.76,
+        "11": 1.12,
+        "12": 1.68
+      },
+      "hostMomentum": 0.92,
+      "note": "月指数 12月 1.68 / 1月 1.05 / 2月 0.99 / 3月 1.02 / 4月 0.99（lightstick holder、lightstick stand、kpop lightstick）；主体「kpop lightstick」近 4 周同比 ×0.66、前 4 周 ×0.78 → 动量 ×0.92"
+    },
+    "TZH::B0H4GMWHNQ": {
+      "family": "lightstick",
+      "keywords": {
+        "product": [
+          "lightstick holder",
+          "lightstick stand"
+        ],
+        "host": [
+          "kpop lightstick"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.05,
+        "2": 0.99,
+        "3": 1.02,
+        "4": 0.99,
+        "5": 0.75,
+        "6": 0.78,
+        "7": 0.87,
+        "8": 1.03,
+        "9": 0.94,
+        "10": 0.76,
+        "11": 1.12,
+        "12": 1.68
+      },
+      "hostMomentum": 0.92,
+      "note": "月指数 12月 1.68 / 1月 1.05 / 2月 0.99 / 3月 1.02 / 4月 0.99（lightstick holder、lightstick stand、kpop lightstick）；主体「kpop lightstick」近 4 周同比 ×0.66、前 4 周 ×0.78 → 动量 ×0.92"
+    },
+    "TZH::B0GWFHTRCX": {
+      "family": "aroma-pot",
+      "keywords": {
+        "product": [
+          "aroma rice cooker replacement pot"
+        ],
+        "host": [
+          "aroma rice cooker"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.22,
+        "2": 1.07,
+        "3": 0.91,
+        "4": 0.86,
+        "5": 0.78,
+        "6": 0.78,
+        "7": 0.94,
+        "8": 1.05,
+        "9": 1.03,
+        "10": 0.92,
+        "11": 1.06,
+        "12": 1.37
+      },
+      "hostMomentum": 0.94,
+      "note": "月指数 12月 1.37 / 1月 1.22 / 2月 1.07 / 3月 0.91 / 4月 0.86（aroma rice cooker replacement pot、aroma rice cooker）；主体「aroma rice cooker」近 4 周同比 ×0.81、前 4 周 ×0.92 → 动量 ×0.94"
+    },
+    "TZH::B0HCZT8BMB": {
+      "family": "aroma-pot",
+      "keywords": {
+        "product": [
+          "aroma rice cooker replacement pot"
+        ],
+        "host": [
+          "aroma rice cooker"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.22,
+        "2": 1.07,
+        "3": 0.91,
+        "4": 0.86,
+        "5": 0.78,
+        "6": 0.78,
+        "7": 0.94,
+        "8": 1.05,
+        "9": 1.03,
+        "10": 0.92,
+        "11": 1.06,
+        "12": 1.37
+      },
+      "hostMomentum": 0.94,
+      "note": "月指数 12月 1.37 / 1月 1.22 / 2月 1.07 / 3月 0.91 / 4月 0.86（aroma rice cooker replacement pot、aroma rice cooker）；主体「aroma rice cooker」近 4 周同比 ×0.81、前 4 周 ×0.92 → 动量 ×0.94"
+    },
+    "TZH::B0HD6C9GT9": {
+      "family": "aroma-pot",
+      "keywords": {
+        "product": [
+          "aroma rice cooker replacement pot"
+        ],
+        "host": [
+          "aroma rice cooker"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.22,
+        "2": 1.07,
+        "3": 0.91,
+        "4": 0.86,
+        "5": 0.78,
+        "6": 0.78,
+        "7": 0.94,
+        "8": 1.05,
+        "9": 1.03,
+        "10": 0.92,
+        "11": 1.06,
+        "12": 1.37
+      },
+      "hostMomentum": 0.94,
+      "note": "月指数 12月 1.37 / 1月 1.22 / 2月 1.07 / 3月 0.91 / 4月 0.86（aroma rice cooker replacement pot、aroma rice cooker）；主体「aroma rice cooker」近 4 周同比 ×0.81、前 4 周 ×0.92 → 动量 ×0.94"
+    },
+    "TZH::B0GY94BD4W": {
+      "family": "zojirushi-pot",
+      "keywords": {
+        "product": [
+          "zojirushi rice cooker inner pot"
+        ],
+        "host": [
+          "zojirushi rice cooker"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.14,
+        "2": 0.97,
+        "3": 0.81,
+        "4": 0.91,
+        "5": 0.82,
+        "6": 0.82,
+        "7": 0.81,
+        "8": 1.01,
+        "9": 1.02,
+        "10": 1.04,
+        "11": 1.28,
+        "12": 1.37
+      },
+      "hostMomentum": 0.99,
+      "note": "月指数 12月 1.37 / 1月 1.14 / 2月 0.97 / 3月 0.81 / 4月 0.91（zojirushi rice cooker inner pot、zojirushi rice cooker）；主体「zojirushi rice cooker」近 4 周同比 ×0.77、前 4 周 ×0.79 → 动量 ×0.99"
+    },
+    "TZH::B0GYF9RK5Y": {
+      "family": "card-grading",
+      "keywords": {
+        "product": [
+          "card grading kit",
+          "psa submission mailing kit"
+        ],
+        "host": [
+          "psa"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.08,
+        "2": 1.07,
+        "3": 1.07,
+        "4": 1.13,
+        "5": 1.03,
+        "6": 0.79,
+        "7": 0.84,
+        "8": 0.94,
+        "9": 0.91,
+        "10": 0.9,
+        "11": 0.99,
+        "12": 1.26
+      },
+      "hostMomentum": 0.91,
+      "note": "月指数 12月 1.26 / 1月 1.08 / 2月 1.07 / 3月 1.07 / 4月 1.13（card grading kit、psa submission mailing kit、psa）；主体「psa」近 4 周同比 ×1.11、前 4 周 ×1.34 → 动量 ×0.91"
+    },
+    "TZH::B0GZW586ZF": {
+      "family": "eufy-pump",
+      "keywords": {
+        "product": [
+          "breast pump case",
+          "eufy breast pump replacement parts"
+        ],
+        "host": [
+          "eufy breast pump"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.04,
+        "2": 1.06,
+        "3": 1,
+        "4": 0.96,
+        "5": 0.96,
+        "6": 1.06,
+        "7": 0.95,
+        "8": 1,
+        "9": 0.99,
+        "10": 0.92,
+        "11": 0.97,
+        "12": 1.09
+      },
+      "hostMomentum": 1.02,
+      "note": "月指数 12月 1.09 / 1月 1.04 / 2月 1.06 / 3月 1 / 4月 0.96（breast pump case、eufy breast pump replacement parts、eufy breast pump）；主体「eufy breast pump」近 4 周同比 ×1、前 4 周 ×0.96 → 动量 ×1.02"
+    },
+    "TZH::B0H36NTQY2": {
+      "family": "eufy-pump",
+      "keywords": {
+        "product": [
+          "breast pump case",
+          "eufy breast pump replacement parts"
+        ],
+        "host": [
+          "eufy breast pump"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.04,
+        "2": 1.06,
+        "3": 1,
+        "4": 0.96,
+        "5": 0.96,
+        "6": 1.06,
+        "7": 0.95,
+        "8": 1,
+        "9": 0.99,
+        "10": 0.92,
+        "11": 0.97,
+        "12": 1.09
+      },
+      "hostMomentum": 1.02,
+      "note": "月指数 12月 1.09 / 1月 1.04 / 2月 1.06 / 3月 1 / 4月 0.96（breast pump case、eufy breast pump replacement parts、eufy breast pump）；主体「eufy breast pump」近 4 周同比 ×1、前 4 周 ×0.96 → 动量 ×1.02"
+    },
+    "TZH::B0H366YPGD": {
+      "family": "garmin-165",
+      "keywords": {
+        "product": [
+          "garmin forerunner 165 screen protector"
+        ],
+        "host": [
+          "garmin forerunner 165"
+        ]
+      },
+      "monthIndex": {
+        "1": 0.71,
+        "2": 0.63,
+        "3": 0.88,
+        "4": 1.21,
+        "5": 1.33,
+        "6": 1.28,
+        "7": 1.08,
+        "8": 1.04,
+        "9": 0.99,
+        "10": 0.78,
+        "11": 0.87,
+        "12": 1.2
+      },
+      "hostMomentum": 0.91,
+      "note": "月指数 12月 1.2 / 1月 0.71 / 2月 0.63 / 3月 0.88 / 4月 1.21（garmin forerunner 165 screen protector、garmin forerunner 165）；主体「garmin forerunner 165」近 4 周同比 ×1.39、前 4 周 ×1.66 → 动量 ×0.91"
+    },
+    "TZH::B0H36KW9N8": {
+      "family": "dish-soap",
+      "keywords": {
+        "product": [
+          "dish soap dispenser"
+        ],
+        "host": []
+      },
+      "monthIndex": {
+        "1": 1.05,
+        "2": 1.05,
+        "3": 1.01,
+        "4": 0.97,
+        "5": 0.87,
+        "6": 0.86,
+        "7": 1.11,
+        "8": 1.06,
+        "9": 1.1,
+        "10": 0.94,
+        "11": 0.88,
+        "12": 1.09
+      },
+      "hostMomentum": 1,
+      "note": "月指数 12月 1.09 / 1月 1.05 / 2月 1.05 / 3月 1.01 / 4月 0.97（dish soap dispenser）"
+    },
+    "TZH::B0H36VYNDC": {
+      "family": "needlepoint",
+      "keywords": {
+        "product": [
+          "13 mesh needlepoint canvas",
+          "needlepoint canvas"
+        ],
+        "host": [
+          "needlepoint"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.64,
+        "2": 1.27,
+        "3": 1.05,
+        "4": 0.79,
+        "5": 0.67,
+        "6": 0.78,
+        "7": 0.88,
+        "8": 0.81,
+        "9": 0.81,
+        "10": 0.8,
+        "11": 0.92,
+        "12": 1.57
+      },
+      "hostMomentum": 1.08,
+      "note": "月指数 12月 1.57 / 1月 1.64 / 2月 1.27 / 3月 1.05 / 4月 0.79（13 mesh needlepoint canvas、needlepoint canvas、needlepoint）；主体「needlepoint」近 4 周同比 ×1.04、前 4 周 ×0.89 → 动量 ×1.08"
+    },
+    "TZH::B0H45JL95Q": {
+      "family": "snap-circuits",
+      "keywords": {
+        "product": [],
+        "host": [
+          "snap circuits"
+        ]
+      },
+      "monthIndex": {
+        "1": 0.69,
+        "2": 0.69,
+        "3": 0.64,
+        "4": 0.59,
+        "5": 0.57,
+        "6": 0.59,
+        "7": 0.63,
+        "8": 0.62,
+        "9": 0.71,
+        "10": 0.96,
+        "11": 2.24,
+        "12": 3
+      },
+      "hostMomentum": 0.99,
+      "note": "月指数 12月 3 / 1月 0.69 / 2月 0.69 / 3月 0.64 / 4月 0.59（snap circuits）；主体「snap circuits」近 4 周同比 ×0.82、前 4 周 ×0.84 → 动量 ×0.99"
+    },
+    "TZH::B0H4BBYVR9": {
+      "family": "hydrojug",
+      "keywords": {
+        "product": [
+          "hydrojug lid replacement"
+        ],
+        "host": [
+          "hydrojug"
+        ]
+      },
+      "monthIndex": {
+        "1": 1,
+        "2": 0.79,
+        "3": 0.83,
+        "4": 0.79,
+        "5": 0.78,
+        "6": 0.98,
+        "7": 1.04,
+        "8": 1.14,
+        "9": 1.17,
+        "10": 0.97,
+        "11": 1.14,
+        "12": 1.38
+      },
+      "hostMomentum": 1.08,
+      "note": "月指数 12月 1.38 / 1月 1 / 2月 0.79 / 3月 0.83 / 4月 0.79（hydrojug lid replacement、hydrojug）；主体「hydrojug」近 4 周同比 ×1.76、前 4 周 ×1.51 → 动量 ×1.08"
+    },
+    "TZH::B0H5QCYCV4": {
+      "family": "hydrojug",
+      "keywords": {
+        "product": [
+          "hydrojug lid replacement"
+        ],
+        "host": [
+          "hydrojug"
+        ]
+      },
+      "monthIndex": {
+        "1": 1,
+        "2": 0.79,
+        "3": 0.83,
+        "4": 0.79,
+        "5": 0.78,
+        "6": 0.98,
+        "7": 1.04,
+        "8": 1.14,
+        "9": 1.17,
+        "10": 0.97,
+        "11": 1.14,
+        "12": 1.38
+      },
+      "hostMomentum": 1.08,
+      "note": "月指数 12月 1.38 / 1月 1 / 2月 0.79 / 3月 0.83 / 4月 0.79（hydrojug lid replacement、hydrojug）；主体「hydrojug」近 4 周同比 ×1.76、前 4 周 ×1.51 → 动量 ×1.08"
+    },
+    "TZH::B0H5W4HJGM": {
+      "family": "hydrojug",
+      "keywords": {
+        "product": [
+          "hydrojug lid replacement"
+        ],
+        "host": [
+          "hydrojug"
+        ]
+      },
+      "monthIndex": {
+        "1": 1,
+        "2": 0.79,
+        "3": 0.83,
+        "4": 0.79,
+        "5": 0.78,
+        "6": 0.98,
+        "7": 1.04,
+        "8": 1.14,
+        "9": 1.17,
+        "10": 0.97,
+        "11": 1.14,
+        "12": 1.38
+      },
+      "hostMomentum": 1.08,
+      "note": "月指数 12月 1.38 / 1月 1 / 2月 0.79 / 3月 0.83 / 4月 0.79（hydrojug lid replacement、hydrojug）；主体「hydrojug」近 4 周同比 ×1.76、前 4 周 ×1.51 → 动量 ×1.08"
+    },
+    "TZH::B0H5RKCN5B": {
+      "family": "hydrojug",
+      "keywords": {
+        "product": [
+          "hydrojug lid replacement"
+        ],
+        "host": [
+          "hydrojug"
+        ]
+      },
+      "monthIndex": {
+        "1": 1,
+        "2": 0.79,
+        "3": 0.83,
+        "4": 0.79,
+        "5": 0.78,
+        "6": 0.98,
+        "7": 1.04,
+        "8": 1.14,
+        "9": 1.17,
+        "10": 0.97,
+        "11": 1.14,
+        "12": 1.38
+      },
+      "hostMomentum": 1.08,
+      "note": "月指数 12月 1.38 / 1月 1 / 2月 0.79 / 3月 0.83 / 4月 0.79（hydrojug lid replacement、hydrojug）；主体「hydrojug」近 4 周同比 ×1.76、前 4 周 ×1.51 → 动量 ×1.08"
+    },
+    "TZH::B0H4GQMV11": {
+      "family": "riser-blocks",
+      "keywords": {
+        "product": [
+          "treadmill incline riser blocks"
+        ],
+        "host": [
+          "walking pad"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.58,
+        "2": 1.23,
+        "3": 1.07,
+        "4": 1.17,
+        "5": 1.13,
+        "6": 0.94,
+        "7": 0.85,
+        "8": 0.72,
+        "9": 0.73,
+        "10": 0.64,
+        "11": 0.71,
+        "12": 1.24
+      },
+      "hostMomentum": 1.16,
+      "note": "月指数 12月 1.24 / 1月 1.58 / 2月 1.23 / 3月 1.07 / 4月 1.17（treadmill incline riser blocks、walking pad）；主体「walking pad」近 4 周同比 ×1.47、前 4 周 ×1.09 → 动量 ×1.16"
+    },
+    "TZH::B0H4GRQNW5": {
+      "family": "riser-blocks",
+      "keywords": {
+        "product": [
+          "treadmill incline riser blocks"
+        ],
+        "host": [
+          "walking pad"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.58,
+        "2": 1.23,
+        "3": 1.07,
+        "4": 1.17,
+        "5": 1.13,
+        "6": 0.94,
+        "7": 0.85,
+        "8": 0.72,
+        "9": 0.73,
+        "10": 0.64,
+        "11": 0.71,
+        "12": 1.24
+      },
+      "hostMomentum": 1.16,
+      "note": "月指数 12月 1.24 / 1月 1.58 / 2月 1.23 / 3月 1.07 / 4月 1.17（treadmill incline riser blocks、walking pad）；主体「walking pad」近 4 周同比 ×1.47、前 4 周 ×1.09 → 动量 ×1.16"
+    },
+    "TZH::B0H4GSWH3T": {
+      "family": "riser-blocks",
+      "keywords": {
+        "product": [
+          "treadmill incline riser blocks"
+        ],
+        "host": [
+          "walking pad"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.58,
+        "2": 1.23,
+        "3": 1.07,
+        "4": 1.17,
+        "5": 1.13,
+        "6": 0.94,
+        "7": 0.85,
+        "8": 0.72,
+        "9": 0.73,
+        "10": 0.64,
+        "11": 0.71,
+        "12": 1.24
+      },
+      "hostMomentum": 1.16,
+      "note": "月指数 12月 1.24 / 1月 1.58 / 2月 1.23 / 3月 1.07 / 4月 1.17（treadmill incline riser blocks、walking pad）；主体「walking pad」近 4 周同比 ×1.47、前 4 周 ×1.09 → 动量 ×1.16"
+    },
+    "TZH::B0H4GTCBH2": {
+      "family": "riser-blocks",
+      "keywords": {
+        "product": [
+          "treadmill incline riser blocks"
+        ],
+        "host": [
+          "walking pad"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.58,
+        "2": 1.23,
+        "3": 1.07,
+        "4": 1.17,
+        "5": 1.13,
+        "6": 0.94,
+        "7": 0.85,
+        "8": 0.72,
+        "9": 0.73,
+        "10": 0.64,
+        "11": 0.71,
+        "12": 1.24
+      },
+      "hostMomentum": 1.16,
+      "note": "月指数 12月 1.24 / 1月 1.58 / 2月 1.23 / 3月 1.07 / 4月 1.17（treadmill incline riser blocks、walking pad）；主体「walking pad」近 4 周同比 ×1.47、前 4 周 ×1.09 → 动量 ×1.16"
+    },
+    "TZH::B0H4GWDVHD": {
+      "family": "riser-blocks",
+      "keywords": {
+        "product": [
+          "treadmill incline riser blocks"
+        ],
+        "host": [
+          "walking pad"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.58,
+        "2": 1.23,
+        "3": 1.07,
+        "4": 1.17,
+        "5": 1.13,
+        "6": 0.94,
+        "7": 0.85,
+        "8": 0.72,
+        "9": 0.73,
+        "10": 0.64,
+        "11": 0.71,
+        "12": 1.24
+      },
+      "hostMomentum": 1.16,
+      "note": "月指数 12月 1.24 / 1月 1.58 / 2月 1.23 / 3月 1.07 / 4月 1.17（treadmill incline riser blocks、walking pad）；主体「walking pad」近 4 周同比 ×1.47、前 4 周 ×1.09 → 动量 ×1.16"
+    },
+    "TZH::B0H6TTFPPQ": {
+      "family": "stroller-tray",
+      "keywords": {
+        "product": [
+          "stroller snack tray"
+        ],
+        "host": [
+          "baby jogger city mini gt2"
+        ]
+      },
+      "monthIndex": {
+        "1": 0.8,
+        "2": 0.95,
+        "3": 1.14,
+        "4": 1.17,
+        "5": 1.12,
+        "6": 1.2,
+        "7": 1.01,
+        "8": 1,
+        "9": 1.02,
+        "10": 0.94,
+        "11": 0.85,
+        "12": 0.8
+      },
+      "hostMomentum": 0.87,
+      "note": "月指数 12月 0.8 / 1月 0.8 / 2月 0.95 / 3月 1.14 / 4月 1.17（stroller snack tray、baby jogger city mini gt2）；主体「baby jogger city mini gt2」近 4 周同比 ×0.6、前 4 周 ×0.79 → 动量 ×0.87"
+    },
+    "TZH::B0H6V2TXYM": {
+      "family": "vpp-strap",
+      "keywords": {
+        "product": [
+          "veto pro pac shoulder strap"
+        ],
+        "host": [
+          "veto pro pac"
+        ]
+      },
+      "monthIndex": {
+        "1": 0.87,
+        "2": 1.12,
+        "3": 1.04,
+        "4": 1.1,
+        "5": 1.04,
+        "6": 1.15,
+        "7": 1.03,
+        "8": 1.01,
+        "9": 0.93,
+        "10": 0.87,
+        "11": 0.89,
+        "12": 0.94
+      },
+      "hostMomentum": 0.92,
+      "note": "月指数 12月 0.94 / 1月 0.87 / 2月 1.12 / 3月 1.04 / 4月 1.1（veto pro pac shoulder strap、veto pro pac）；主体「veto pro pac」近 4 周同比 ×0.95、前 4 周 ×1.13 → 动量 ×0.92"
+    },
+    "TZH::B0H6XH6KNV": {
+      "family": "alex-felt",
+      "keywords": {
+        "product": [
+          "alex drawer organizer"
+        ],
+        "host": [
+          "ikea alex drawers"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.2,
+        "2": 0.99,
+        "3": 0.91,
+        "4": 0.82,
+        "5": 0.8,
+        "6": 0.85,
+        "7": 1.03,
+        "8": 1.08,
+        "9": 1.06,
+        "10": 0.85,
+        "11": 0.98,
+        "12": 1.42
+      },
+      "hostMomentum": 1.02,
+      "note": "月指数 12月 1.42 / 1月 1.2 / 2月 0.99 / 3月 0.91 / 4月 0.82（alex drawer organizer、ikea alex drawers）；主体「ikea alex drawers」近 4 周同比 ×0.93、前 4 周 ×0.9 → 动量 ×1.02"
+    },
+    "TZH::B0H6XH6RLN": {
+      "family": "alex-felt",
+      "keywords": {
+        "product": [
+          "alex drawer organizer"
+        ],
+        "host": [
+          "ikea alex drawers"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.2,
+        "2": 0.99,
+        "3": 0.91,
+        "4": 0.82,
+        "5": 0.8,
+        "6": 0.85,
+        "7": 1.03,
+        "8": 1.08,
+        "9": 1.06,
+        "10": 0.85,
+        "11": 0.98,
+        "12": 1.42
+      },
+      "hostMomentum": 1.02,
+      "note": "月指数 12月 1.42 / 1月 1.2 / 2月 0.99 / 3月 0.91 / 4月 0.82（alex drawer organizer、ikea alex drawers）；主体「ikea alex drawers」近 4 周同比 ×0.93、前 4 周 ×0.9 → 动量 ×1.02"
+    },
+    "TZH::B0H7JL7WTR": {
+      "family": "cuckoo-pot",
+      "keywords": {
+        "product": [
+          "cuckoo rice cooker inner pot"
+        ],
+        "host": [
+          "cuckoo rice cooker"
+        ]
+      },
+      "monthIndex": {
+        "1": 0.97,
+        "2": 0.89,
+        "3": 0.84,
+        "4": 0.86,
+        "5": 0.85,
+        "6": 0.91,
+        "7": 0.9,
+        "8": 1,
+        "9": 1.05,
+        "10": 1.03,
+        "11": 1.26,
+        "12": 1.44
+      },
+      "hostMomentum": 0.96,
+      "note": "月指数 12月 1.44 / 1月 0.97 / 2月 0.89 / 3月 0.84 / 4月 0.86（cuckoo rice cooker inner pot、cuckoo rice cooker）；主体「cuckoo rice cooker」近 4 周同比 ×0.7、前 4 周 ×0.77 → 动量 ×0.96"
+    },
+    "TZH::B0H7JQCJ61": {
+      "family": "tiger-pot",
+      "keywords": {
+        "product": [
+          "rice cooker inner pot"
+        ],
+        "host": [
+          "tiger rice cooker"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.03,
+        "2": 0.91,
+        "3": 0.77,
+        "4": 0.79,
+        "5": 0.84,
+        "6": 0.92,
+        "7": 0.88,
+        "8": 1.02,
+        "9": 1.12,
+        "10": 1.01,
+        "11": 1.3,
+        "12": 1.41
+      },
+      "hostMomentum": 1,
+      "note": "月指数 12月 1.41 / 1月 1.03 / 2月 0.91 / 3月 0.77 / 4月 0.79（rice cooker inner pot、tiger rice cooker）；主体「tiger rice cooker」近 4 周同比 ×0.8、前 4 周 ×0.8 → 动量 ×1"
+    },
+    "TZH::B0H7SJHR4W": {
+      "family": "3dpci",
+      "keywords": {
+        "product": [],
+        "host": []
+      },
+      "monthIndex": null,
+      "hostMomentum": 1,
+      "note": "没有能用的关键词，按 ×1",
+      "baseline": {
+        "daily": 28,
+        "note": "2026-11-27 定：长期断货，按好的时候（10/11~10/19）日均约 28 备货"
+      }
+    },
+    "TZH::B0H8M2M3PP": {
+      "family": "ebike-chain",
+      "keywords": {
+        "product": [
+          "420 chain"
+        ],
+        "host": [
+          "yozma in10"
+        ]
+      },
+      "monthIndex": {
+        "1": 0.63,
+        "2": 0.72,
+        "3": 1.05,
+        "4": 1.18,
+        "5": 1.38,
+        "6": 1.5,
+        "7": 1.19,
+        "8": 1.01,
+        "9": 0.97,
+        "10": 0.78,
+        "11": 0.75,
+        "12": 0.83
+      },
+      "hostMomentum": 0.88,
+      "note": "月指数 12月 0.83 / 1月 0.63 / 2月 0.72 / 3月 1.05 / 4月 1.18（420 chain、yozma in10）；主体「yozma in10」近 4 周同比 ×2.45、前 4 周 ×3.16 → 动量 ×0.88"
+    },
+    "TZH::B0H8RZQPVK": {
+      "family": "sourdough-rack",
+      "keywords": {
+        "product": [
+          "bread cooling rack"
+        ],
+        "host": [
+          "sourdough starter kit"
+        ]
+      },
+      "monthIndex": {
+        "1": 1.46,
+        "2": 1.25,
+        "3": 0.98,
+        "4": 0.82,
+        "5": 0.78,
+        "6": 0.7,
+        "7": 0.77,
+        "8": 0.86,
+        "9": 0.92,
+        "10": 0.84,
+        "11": 1.01,
+        "12": 1.62
+      },
+      "hostMomentum": 0.95,
+      "note": "月指数 12月 1.62 / 1月 1.46 / 2月 1.25 / 3月 0.98 / 4月 0.82（bread cooling rack、sourdough starter kit）；主体「sourdough starter kit」近 4 周同比 ×0.54、前 4 周 ×0.6 → 动量 ×0.95"
+    },
+    "LPH::B0FWKCXWY6": {
+      "family": "sanitizer-keychain",
+      "keywords": {
+        "product": [
+          "hand sanitizer keychain",
+          "hand sanitizer holder"
+        ],
+        "host": []
+      },
+      "monthIndex": {
+        "1": 0.88,
+        "2": 0.98,
+        "3": 1.24,
+        "4": 1.19,
+        "5": 1.04,
+        "6": 0.93,
+        "7": 1.07,
+        "8": 1.09,
+        "9": 0.85,
+        "10": 0.68,
+        "11": 0.76,
+        "12": 1.31
+      },
+      "hostMomentum": 1,
+      "note": "月指数 12月 1.31 / 1月 0.88 / 2月 0.98 / 3月 1.24 / 4月 1.19（hand sanitizer keychain、hand sanitizer holder）"
+    },
+    "LPH::B0FY2WZLGG": {
+      "family": "brita-mouthpiece",
+      "keywords": {
+        "product": [
+          "brita mouthpiece replacement"
+        ],
+        "host": [
+          "brita water bottle"
+        ]
+      },
+      "monthIndex": {
+        "1": 0.95,
+        "2": 0.94,
+        "3": 0.92,
+        "4": 0.93,
+        "5": 0.97,
+        "6": 1.03,
+        "7": 1.01,
+        "8": 1.22,
+        "9": 0.97,
+        "10": 0.87,
+        "11": 0.96,
+        "12": 1.23
+      },
+      "hostMomentum": 1,
+      "note": "月指数 12月 1.23 / 1月 0.95 / 2月 0.94 / 3月 0.92 / 4月 0.93（brita mouthpiece replacement、brita water bottle）；主体「brita water bottle」近 4 周同比 ×0.66、前 4 周 ×0.66 → 动量 ×1"
+    },
+    "LPH::B0FZSY68B2": {
+      "family": "butter-paper",
+      "keywords": {
+        "product": [
+          "butter paper"
+        ],
+        "host": []
+      },
+      "monthIndex": {
+        "1": 1.07,
+        "2": 1.04,
+        "3": 1.12,
+        "4": 0.89,
+        "5": 0.84,
+        "6": 0.83,
+        "7": 0.86,
+        "8": 1.05,
+        "9": 1.03,
+        "10": 0.92,
+        "11": 1.02,
+        "12": 1.33
+      },
+      "hostMomentum": 1,
+      "note": "月指数 12月 1.33 / 1月 1.07 / 2月 1.04 / 3月 1.12 / 4月 0.89（butter paper）"
+    },
+    "LPH::B0G2BL89SH": {
+      "family": "keekaroo",
+      "keywords": {
+        "product": [
+          "changing pad liners"
+        ],
+        "host": [
+          "keekaroo changing pad"
+        ]
+      },
+      "monthIndex": {
+        "1": 0.97,
+        "2": 0.82,
+        "3": 0.9,
+        "4": 0.99,
+        "5": 1,
+        "6": 1.08,
+        "7": 1.07,
+        "8": 1.1,
+        "9": 1.1,
+        "10": 0.99,
+        "11": 0.95,
+        "12": 1.03
+      },
+      "hostMomentum": 0.97,
+      "note": "月指数 12月 1.03 / 1月 0.97 / 2月 0.82 / 3月 0.9 / 4月 0.99（changing pad liners、keekaroo changing pad）；主体「keekaroo changing pad」近 4 周同比 ×2.35、前 4 周 ×2.49 → 动量 ×0.97"
+    },
+    "LPH::B0G2BR58FK": {
+      "family": "graco-bag",
+      "keywords": {
+        "product": [
+          "pack n play travel bag"
+        ],
+        "host": [
+          "pack n play"
+        ]
+      },
+      "monthIndex": {
+        "1": 0.87,
+        "2": 1.01,
+        "3": 1.07,
+        "4": 1.03,
+        "5": 1.19,
+        "6": 1.23,
+        "7": 1.17,
+        "8": 0.89,
+        "9": 0.91,
+        "10": 0.8,
+        "11": 0.85,
+        "12": 0.98
+      },
+      "hostMomentum": 1,
+      "note": "月指数 12月 0.98 / 1月 0.87 / 2月 1.01 / 3月 1.07 / 4月 1.03（pack n play travel bag、pack n play）；主体「pack n play」近 4 周同比 ×0.86、前 4 周 ×0.86 → 动量 ×1"
+    },
+    "LPH::B0G57JYVXN": {
+      "family": "hydroflask-lid",
+      "keywords": {
+        "product": [
+          "hydro flask straw lid"
+        ],
+        "host": [
+          "hydro flask"
+        ]
+      },
+      "monthIndex": {
+        "1": 0.8,
+        "2": 0.82,
+        "3": 0.94,
+        "4": 0.9,
+        "5": 0.9,
+        "6": 1.05,
+        "7": 1.2,
+        "8": 1.3,
+        "9": 1.13,
+        "10": 0.95,
+        "11": 0.92,
+        "12": 1.1
+      },
+      "hostMomentum": 0.91,
+      "note": "月指数 12月 1.1 / 1月 0.8 / 2月 0.82 / 3月 0.94 / 4月 0.9（hydro flask straw lid、hydro flask）；主体「hydro flask」近 4 周同比 ×0.57、前 4 周 ×0.69 → 动量 ×0.91"
+    },
+    "LPH::B0G8XXCJ2X": {
+      "family": "salad-pod",
+      "keywords": {
+        "product": [],
+        "host": [
+          "salad pod"
+        ]
+      },
+      "monthIndex": null,
+      "hostMomentum": 1,
+      "note": "没有能用的关键词，按 ×1；未用：salad pod（同比 ×0.1，爆款涨退潮，去年曲线不作参考）"
+    },
+    "LPH::B0G91V37GH": {
+      "family": "momcozy-filter",
+      "keywords": {
+        "product": [
+          "bottle washer"
+        ],
+        "host": [
+          "momcozy bottle washer"
+        ]
+      },
+      "monthIndex": {
+        "1": 0.99,
+        "2": 0.98,
+        "3": 0.97,
+        "4": 0.88,
+        "5": 0.83,
+        "6": 1.02,
+        "7": 0.97,
+        "8": 1.02,
+        "9": 1.1,
+        "10": 1.15,
+        "11": 1.14,
+        "12": 0.97
+      },
+      "hostMomentum": 0.95,
+      "note": "月指数 12月 0.97 / 1月 0.99 / 2月 0.98 / 3月 0.97 / 4月 0.88（bottle washer、momcozy bottle washer）；主体「momcozy bottle washer」近 4 周同比 ×0.68、前 4 周 ×0.76 → 动量 ×0.95"
+    },
+    "LPH::B0GCCRNMHK": {
+      "family": "quest-straps",
+      "keywords": {
+        "product": [
+          "quest 3 controller straps"
+        ],
+        "host": [
+          "quest 3 accessories",
+          "meta quest 3"
+        ]
+      },
+      "monthIndex": {
+        "1": 0.99,
+        "2": 0.87,
+        "3": 0.74,
+        "4": 0.76,
+        "5": 0.69,
+        "6": 0.77,
+        "7": 0.85,
+        "8": 0.81,
+        "9": 0.96,
+        "10": 0.88,
+        "11": 1.39,
+        "12": 2.29
+      },
+      "hostMomentum": 1.01,
+      "note": "月指数 12月 2.29 / 1月 0.99 / 2月 0.87 / 3月 0.74 / 4月 0.76（quest 3 controller straps、quest 3 accessories、meta quest 3）；主体「quest 3 accessories」近 4 周同比 ×0.67、前 4 周 ×0.62 → 动量 ×1.01"
+    },
+    "LPH::B0GGQRSCM1": {
+      "family": "samsonite-wheels",
+      "keywords": {
+        "product": [
+          "luggage wheels replacement"
+        ],
+        "host": [
+          "samsonite luggage"
+        ]
+      },
+      "monthIndex": {
+        "1": 0.83,
+        "2": 0.86,
+        "3": 0.9,
+        "4": 1.08,
+        "5": 1.27,
+        "6": 1.37,
+        "7": 1.09,
+        "8": 0.87,
+        "9": 0.85,
+        "10": 0.87,
+        "11": 0.95,
+        "12": 1.05
+      },
+      "hostMomentum": 1.04,
+      "note": "月指数 12月 1.05 / 1月 0.83 / 2月 0.86 / 3月 0.9 / 4月 1.08（luggage wheels replacement、samsonite luggage）；主体「samsonite luggage」近 4 周同比 ×0.97、前 4 周 ×0.91 → 动量 ×1.04"
+    },
+    "LPH::B0GYF5796P": {
+      "family": "premier-filter",
+      "keywords": {
+        "product": [
+          "cat fountain filter",
+          "cat water fountain filters"
+        ],
+        "host": []
+      },
+      "monthIndex": {
+        "1": 1.01,
+        "2": 1.03,
+        "3": 1.07,
+        "4": 0.97,
+        "5": 0.9,
+        "6": 0.9,
+        "7": 1.01,
+        "8": 1.04,
+        "9": 1.05,
+        "10": 0.91,
+        "11": 0.94,
+        "12": 1.17
+      },
+      "hostMomentum": 1,
+      "note": "月指数 12月 1.17 / 1月 1.01 / 2月 1.03 / 3月 1.07 / 4月 0.97（cat fountain filter、cat water fountain filters）"
+    },
+    "LPH::B0GYF5YXXG": {
+      "family": "premier-filter",
+      "keywords": {
+        "product": [
+          "cat fountain filter",
+          "cat water fountain filters"
+        ],
+        "host": []
+      },
+      "monthIndex": {
+        "1": 1.01,
+        "2": 1.03,
+        "3": 1.07,
+        "4": 0.97,
+        "5": 0.9,
+        "6": 0.9,
+        "7": 1.01,
+        "8": 1.04,
+        "9": 1.05,
+        "10": 0.91,
+        "11": 0.94,
+        "12": 1.17
+      },
+      "hostMomentum": 1,
+      "note": "月指数 12月 1.17 / 1月 1.01 / 2月 1.03 / 3月 1.07 / 4月 0.97（cat fountain filter、cat water fountain filters）"
+    },
+    "LPH::B0GYF7WK58": {
+      "family": "premier-filter",
+      "keywords": {
+        "product": [
+          "cat fountain filter",
+          "cat water fountain filters"
+        ],
+        "host": []
+      },
+      "monthIndex": {
+        "1": 1.01,
+        "2": 1.03,
+        "3": 1.07,
+        "4": 0.97,
+        "5": 0.9,
+        "6": 0.9,
+        "7": 1.01,
+        "8": 1.04,
+        "9": 1.05,
+        "10": 0.91,
+        "11": 0.94,
+        "12": 1.17
+      },
+      "hostMomentum": 1,
+      "note": "月指数 12月 1.17 / 1月 1.01 / 2月 1.03 / 3月 1.07 / 4月 0.97（cat fountain filter、cat water fountain filters）"
+    },
+    "LPH::B0GYFDQ2CG": {
+      "family": "premier-filter",
+      "keywords": {
+        "product": [
+          "cat fountain filter",
+          "cat water fountain filters"
+        ],
+        "host": []
+      },
+      "monthIndex": {
+        "1": 1.01,
+        "2": 1.03,
+        "3": 1.07,
+        "4": 0.97,
+        "5": 0.9,
+        "6": 0.9,
+        "7": 1.01,
+        "8": 1.04,
+        "9": 1.05,
+        "10": 0.91,
+        "11": 0.94,
+        "12": 1.17
+      },
+      "hostMomentum": 1,
+      "note": "月指数 12月 1.17 / 1月 1.01 / 2月 1.03 / 3月 1.07 / 4月 0.97（cat fountain filter、cat water fountain filters）"
+    }
+  }
+}

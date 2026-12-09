@@ -9,6 +9,7 @@ import {
   groupByParent,
   isRestockQty,
   matchesSupplyFilter,
+  supplyStatus,
   mergeColumnConfig,
   moveItem,
   normalizeAsinKey,
@@ -142,6 +143,37 @@ describe('supply filter', () => {
   })
 })
 
+describe('supplyStatus', () => {
+  // 月销 30 → 日均 1
+  const base = { sellable: 100, reserved: 0, inbound: 0, monthSales: 30, localWarehouse: 0, orderedQty: 0, needRestock: false }
+  const status = (patch) => supplyStatus({ ...base, ...patch })
+
+  it('puts stockout risk first, counting inbound but not local / ordered', () => {
+    expect(status({ sellable: 10, reserved: 4 })).toBe('stockout-risk') // 14 天
+    expect(status({ sellable: 10, reserved: 4, inbound: 1 })).toBe('ok') // 15 天
+    expect(status({ sellable: 10, localWarehouse: 500, orderedQty: 500 })).toBe('stockout-risk')
+    expect(status({ sellable: 0, needRestock: true })).toBe('stockout-risk')
+  })
+
+  it('splits still-needed restock into unordered / partly arranged', () => {
+    expect(status({ needRestock: true, restockQty: '60' })).toBe('need-unordered')
+    expect(status({ needRestock: true, restockQty: '60', orderedQty: 20 })).toBe('need-arranged')
+    expect(status({ sellable: 40, needRestock: true, restockQty: '60', localWarehouse: 60 })).toBe('ok') // 已经补上
+  })
+
+  it('flags overstock above 120 days of everything on hand, or stock with no sales', () => {
+    expect(status({ sellable: 100, localWarehouse: 21 })).toBe('overstock') // 121 天
+    expect(status({ sellable: 100, localWarehouse: 20 })).toBe('ok') // 120 天
+    expect(status({ monthSales: 0, sellable: 3 })).toBe('overstock')
+    expect(status({ monthSales: 0, sellable: 0 })).toBe('ok')
+  })
+
+  it('is usable as a supply filter value', () => {
+    expect(matchesSupplyFilter('stockout-risk', { ...base, sellable: 5 })).toBe(true)
+    expect(matchesSupplyFilter('ok', { ...base, sellable: 5 })).toBe(false)
+  })
+})
+
 describe('grouping', () => {
   const row = (asin, parent, profit, packing = 'mixed') => ({ asin, parent, profit, packing })
   const get = {
@@ -215,7 +247,7 @@ describe('header and cells', () => {
   it('folds windowed sales/ops metrics, category and plan progress into compact zero-scroll columns', () => {
     const defaultVisible = [
       '产品分类',
-      '昨日销量', '销量', '销售额', '月销量', '月销售额', '月订单数', '日均销量',
+      '昨日销量', '销量', '销售额', '月销量', '月销售额', '30天广告花费', '30天广告订单', '30天自然订单',
       '昨日广告花费', '昨日广告订单', '昨日ACOS', '退货率', '退款率', '7天ACOS', '广告费率',
       '30天退货率', '30天退款率', '30天ACOS', '30天TACOS',
       '静态补货', '建议补货', '批次进度', '备注',
@@ -227,7 +259,7 @@ describe('header and cells', () => {
     expect(layout.columns.map((c) => c.dataLabel)).toEqual([
       '周期', '销量', '销售额',
       'ACOS', 'TACOS', '退货率', '退款率',
-      '昨日广告/30天订单日均',
+      '广告花费/广告单/自然单',
       '静态补货', '建议补货/批次进度', '备注',
     ])
     expect(buildHeaderGroups(layout.columns)).toEqual([
@@ -246,7 +278,8 @@ describe('header and cells', () => {
     expect(opsOnly.showCategory).toBe(false)
     expect(opsOnly.hasExtraCols).toBe(true)
     expect(opsOnly.activeWindows).toEqual(['昨日', '前7天'])
-    expect(opsOnly.columns.map((c) => c.dataLabel)).toEqual(['周期', 'ACOS', '昨日广告', '批次进度', 'FBA总量'])
+    expect(opsOnly.columns.map((c) => c.dataLabel)).toEqual(['周期', 'ACOS', '花费', '批次进度', 'FBA总量'])
+    expect(opsOnly.columns.find((c) => c.kind === 'window-extra').parts.map((p) => p.id)).toEqual(['spend'])
     expect(buildHeaderGroups(opsOnly.columns)).toEqual([
       { name: '', span: 1, first: 'window-axis' },
       { name: '运营', span: 1, first: 'metric-acos' },
@@ -263,10 +296,10 @@ describe('header and cells', () => {
       { name: '销售', span: 2, first: 'Vine赠品销量' },
     ])
 
-    // 只开前30天单窗口补充列 + 建议补货
-    const partial = buildCompactTableColumns(['日均销量', '建议补货'])
+    // 只开前30天的广告单 / 自然单 + 建议补货
+    const partial = buildCompactTableColumns(['30天广告订单', '30天自然订单', '建议补货'])
     expect(partial.activeWindows).toEqual(['前30天'])
-    expect(partial.columns.map((c) => c.dataLabel)).toEqual(['周期', '前30天订单/日均', '建议补货'])
+    expect(partial.columns.map((c) => c.dataLabel)).toEqual(['周期', '广告单/自然单', '建议补货'])
 
     // 纯非时间窗口列时不插入周期列
     const plain = buildCompactTableColumns(['建议补货', '备注'])
@@ -354,9 +387,11 @@ describe('header and cells', () => {
       sub: '月销 479 · 覆盖 1.5 月',
       subParts: ['月销 479', '覆盖 1.5 月'],
       flags: ['爆量'],
+      ok: false,
     })
-    expect(restockView(decision({ text: '无需补货', qty: null })).status).toBe('')
-    expect(restockView(decision({ text: '360', qty: 360, boxes: 9 })).boxes).toBe('（9箱）')
+    // 不用补：第一行写「够用」，下滑 / 爆量不再挂在单元格上
+    expect(restockView(decision({ text: '无需补货', qty: null }))).toMatchObject({ status: '够用', ok: true, flags: [] })
+    expect(restockView(decision({ text: '360', qty: 360, boxes: 9 })).boxes).toBe('9 箱')
     expect(restockView(decision({ text: '停滞-人工', qty: null, monthly: 0 }))).toMatchObject({ status: '停滞-人工', sub: '近 4 周没有销量' })
     expect(restockView({ text: '' })).toBeNull()
     expect(restockView(null)).toBeNull()

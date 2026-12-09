@@ -34,21 +34,21 @@ import {
   groupByParent,
   isRestockQty,
   matchesSupplyFilter,
+  SUPPLY_STATUSES,
+  supplyStatus,
   mergeColumnConfig,
   moveItem,
   normalizeAsinKey,
-  progressView as buildProgressView,
   relativeBatchLabel,
   restockTitle as buildRestockTitle,
   restockView as buildRestockView,
   sortGroupsBy,
-  suggestedView as buildSuggestedView,
 } from './lib/tableView.js'
-import { findShopByCode, suggestedRestock } from './lib/replenishmentPlan.js'
+import { findShopByCode } from './lib/replenishmentPlan.js'
+import { baselineDaily, dynamicSuggestedTitle, dynamicSuggestedView, simulateRestock } from './lib/dynamicRestock.js'
 import { buildSeries, fmtNum } from './lib/trendMetrics.js'
 import {
   formatRoi,
-  inventoryHealthText as productInventoryHealthText,
   isWeekFieldAlert,
   pairedText,
   shopCodeOf,
@@ -60,7 +60,7 @@ import { useReplenishment } from './composables/useReplenishment.js'
 import { useTrendWeeks } from './composables/useTrendWeeks.js'
 import { writeClipboard } from './utils/clipboard.js'
 import FilterChip from './components/FilterChip.vue'
-import PlanDetail from './components/PlanDetail.vue'
+import RestockSimDetail from './components/RestockSimDetail.vue'
 import TrendPanel from './components/TrendPanel.vue'
 import WeeklyProfitPanel from './components/WeeklyProfitPanel.vue'
 import AdPerformanceBoard from './components/AdPerformanceBoard.vue'
@@ -68,7 +68,7 @@ import AdPerformanceBoard from './components/AdPerformanceBoard.vue'
 
 /* ================= 常量 ================= */
 const FIXED_COLS = ['品名', 'ASIN'] // 品名列里带主图
-const COL_CONFIG_KEY = 'opa:column-config:v12'
+const COL_CONFIG_KEY = 'opa:column-config:v13'
 /**
  * 旧版列配置沿用列顺序，只改几列的显隐：
  * - v6 → v7：销量 / 销售额改成近 7 天，把近 7 天销售额打开
@@ -77,19 +77,43 @@ const COL_CONFIG_KEY = 'opa:column-config:v12'
  * - v9 → v10：打开前7天ACOS 和前30天退货率 / 退款率 / ACOS / TACOS
  * - v10 → v11：默认隐藏「批次进度」，主表补货区只保留「静态补货」与「建议补货」
  * - v11 → v12：加「补货档位」，插在「静态补货」前面（所有旧版配置都补，见 loadStoredConfig）
+ * - v12 → v13：「补充明细」改成五个窗口的广告花费 / 广告单 / 自然单，隐藏月订单数 / 日均销量（新列默认可见，不用列）
  */
 const SHOW_WINDOWED = ['7天ACOS', '30天退货率', '30天退款率', '30天ACOS', '30天TACOS']
 const SHOW_YESTERDAY = ['昨日销量', '昨日广告花费', '昨日广告订单', '昨日ACOS', ...SHOW_WINDOWED]
+const HIDE_V13 = ['月订单数', '日均销量']
 const LEGACY_COL_CONFIGS = [
-  { key: 'opa:column-config:v11', show: [], hide: [] },
-  { key: 'opa:column-config:v10', show: [], hide: ['批次进度'] },
-  { key: 'opa:column-config:v9', show: SHOW_WINDOWED, hide: ['批次进度'] },
-  { key: 'opa:column-config:v8', show: SHOW_YESTERDAY, hide: ['批次进度'] },
-  { key: 'opa:column-config:v7', show: SHOW_YESTERDAY, hide: ['Vine赠品销量', '批次进度'] },
-  { key: 'opa:column-config:v6', show: ['销售额', ...SHOW_YESTERDAY], hide: ['Vine赠品销量', '批次进度'] },
+  { key: 'opa:column-config:v12', show: [], hide: HIDE_V13 },
+  { key: 'opa:column-config:v11', show: [], hide: HIDE_V13 },
+  { key: 'opa:column-config:v10', show: [], hide: ['批次进度', ...HIDE_V13] },
+  { key: 'opa:column-config:v9', show: SHOW_WINDOWED, hide: ['批次进度', ...HIDE_V13] },
+  { key: 'opa:column-config:v8', show: SHOW_YESTERDAY, hide: ['批次进度', ...HIDE_V13] },
+  { key: 'opa:column-config:v7', show: SHOW_YESTERDAY, hide: ['Vine赠品销量', '批次进度', ...HIDE_V13] },
+  { key: 'opa:column-config:v6', show: ['销售额', ...SHOW_YESTERDAY], hide: ['Vine赠品销量', '批次进度', ...HIDE_V13] },
 ]
+/** 广告 · 订单列的逐日估算字段：五个窗口 × 广告花费 / 广告订单 / 自然订单（昨日广告花费、昨日广告订单沿用主数据字段） */
+const AD_ORDER_WINDOWS = [
+  { prefix: '昨日', win: 'yesterday' },
+  { prefix: '7天', win: 'sales7' },
+  { prefix: '30天', win: 'sales30' },
+  { prefix: '60天', win: 'd60' },
+  { prefix: '90天', win: 'd90' },
+]
+const AD_ORDER_FACT_COLS = Object.fromEntries(
+  AD_ORDER_WINDOWS.flatMap(({ prefix, win }) => [
+    ...(prefix === '昨日'
+      ? []
+      : [
+          [`${prefix}广告花费`, { win, field: 'adCost', fmt: 'money' }],
+          [`${prefix}广告订单`, { win, field: 'adOrders', fmt: 'int' }],
+        ]),
+    [`${prefix}自然订单`, { win, field: 'organicOrders', fmt: 'int' }],
+  ]),
+)
+const AD_ORDER_COL_NAMES = Object.keys(AD_ORDER_FACT_COLS)
 const SHOP_FILTER_KEY = 'opa:shop-filter:v1'
-const SUPPLY_FILTER_KEY = 'opa:supply-filter:v1'
+/** 旧版会记住补货筛选；现在每次打开都回到「全部」，启动时顺手清掉这个旧 key */
+const LEGACY_SUPPLY_FILTER_KEY = 'opa:supply-filter:v1'
 const VIEW_KEY = 'opa:view:v1'
 const DEV_SESSION_KEY = 'opa:dev-session:v1'
 
@@ -97,7 +121,7 @@ const DEV_SESSION_KEY = 'opa:dev-session:v1'
 const COL_GROUPS = {
   销售: ['销量', '昨日销量', '月销量', '月销售额', '昨日销售额', '昨日ROI', '7天ROI', '30天ROI', '60天销量', '60天销售额', '60天ROI', '90天销量', '90天销售额', '90天ROI', '月订单数', '日均销量', 'Vine赠品销量', '销售额', '平均日销', '含税销售额', '净销售额', '平均售价', '广告销售额', '广告销量', '多渠道销量'],
   利润: ['采购成本', '毛利润', '毛利率', 'ROI', '净毛利率', '平均毛利润', '合计成本', '头程成本', '采购均价', '头程均价'],
-  运营: ['广告费率', '广告花费', '退货率', '退款率', '昨日广告花费', '昨日广告订单', '昨日ACOS', '昨日TACOS', '昨日退货率', '昨日退款率', '7天ACOS', '30天退货率', '30天退款率', '30天ACOS', '30天TACOS', '60天ACOS', '60天TACOS', '60天退货率', '60天退款率', '90天ACOS', '90天TACOS', '90天退货率', '90天退款率', '退货量', '退款量', '退款金额', '推广费', '平台费', 'FBA发货费'],
+  运营: ['广告费率', '广告花费', '退货率', '退款率', '昨日广告花费', '昨日广告订单', ...AD_ORDER_COL_NAMES, '昨日ACOS', '昨日TACOS', '昨日退货率', '昨日退款率', '7天ACOS', '30天退货率', '30天退款率', '30天ACOS', '30天TACOS', '60天ACOS', '60天TACOS', '60天退货率', '60天退款率', '90天ACOS', '90天TACOS', '90天退货率', '90天退款率', '退货量', '退款量', '退款金额', '推广费', '平台费', 'FBA发货费'],
   库存: ['可售', '入库中', '不可售', '预留', 'FBA总量', '本地仓库', '已下单', '补货用时'],
   补货: ['补货档位', '静态补货', '建议补货', '批次进度'],
 }
@@ -113,20 +137,27 @@ const COL_WINDOWS = {
   前60天: ['60天销量', '60天销售额', '60天ROI', '60天ACOS', '60天TACOS', '60天退货率', '60天退款率'],
   前90天: ['90天销量', '90天销售额', '90天ROI', '90天ACOS', '90天TACOS', '90天退货率', '90天退款率'],
 }
+for (const name of AD_ORDER_COL_NAMES) {
+  const prefix = AD_ORDER_WINDOWS.find((w) => name.startsWith(w.prefix)).prefix
+  COL_WINDOWS[prefix === '昨日' ? '昨日' : `前${prefix}`].push(name)
+}
 const WINDOW_OF_COL = Object.fromEntries(Object.entries(COL_WINDOWS).flatMap(([w, cols]) => cols.map((c) => [c, w])))
 
-const SUPPLY_OPTIONS = [
-  { value: '__all__', label: '全部' },
-  { value: 'need-restock', label: '需要补货' },
-  { value: 'need-restock-no-local-no-ordered', label: '需补货未下单' },
-  { value: 'no-restock', label: '不需要补货' },
+/**
+ * 补货筛选：先「待处理」（断货风险 + 需补未下单 + 慎补/不补却有待发），再五个互斥状态（lib/tableView.js 的
+ * SUPPLY_STATUSES），最后两个不互斥的「已下单 / 本地仓有货」（本地仓有货 + 单店才能导出 PDF）。
+ * 原来的「库存健康」筛选并进来了：它只看可售+预留 vs 月销，不算在途，跟补货重复。
+ */
+const SUPPLY_EXTRA_OPTIONS = [
   { value: 'ordered', label: '已下单' },
   { value: 'local-warehouse', label: '本地仓有货' },
 ]
-const HEALTH_OPTIONS = [
-  { value: '__all__', label: '全部' },
-  { value: '健康', label: '健康' },
-  { value: '不足', label: '不足' },
+const ATTENTION_FILTER = 'attention'
+/** 待处理里的三类，提示条按这个顺序列 */
+const ATTENTION_KINDS = [
+  { id: 'stockout-risk', label: '断货风险' },
+  { id: 'need-unordered', label: '需补未下单' },
+  { id: 'tier-conflict', label: '慎补/不补却有待发' },
 ]
 
 /**
@@ -231,6 +262,7 @@ const EXTRA_COLS = [
   { name: '90天TACOS', key: 'fact90天TACOS', type: 'calc' },
   { name: '90天退货率', key: 'fact90天退货率', type: 'calc' },
   { name: '90天退款率', key: 'fact90天退款率', type: 'calc' },
+  ...AD_ORDER_COL_NAMES.map((name) => ({ name, key: `fact${name}`, type: 'calc' })),
   { name: '月订单数', key: 'monthOrders', type: 'display-num' },
   { name: '日均销量', key: 'dailySales', type: 'display-dec' },
   { name: 'Vine赠品销量', key: 'vineGiftSales', type: 'display-num' },
@@ -262,7 +294,7 @@ const DETAIL_TABS = [
   { id: 'inventory', label: '库存详情' },
   { id: 'profit', label: '周利润' },
   { id: 'trend', label: '8 周趋势' },
-  { id: 'plan', label: '补货批次' },
+  { id: 'plan', label: '建议补货' },
   { id: 'invoice', label: '发票获取' },
 ]
 const EXTRA_COL_NAMES = EXTRA_COLS.map((c) => c.name)
@@ -293,6 +325,7 @@ const DAILY_COL_LABELS = {
   '7天ROI': '前7天ROI',
   '30天ROI': '前30天ROI',
   月订单数: '前30天订单数',
+  ...Object.fromEntries(AD_ORDER_COL_NAMES.filter((n) => !n.startsWith('昨日')).map((n) => [n, `前${n}`])),
   日均销量: '前30天日均销量',
   广告费率: '前7天TACOS',
   退货率: '前7天退货率',
@@ -378,8 +411,8 @@ function displayColName(name) {
 /** 表头悬停说明：两列补货口径不同，要说清楚 */
 const HEADER_TITLES = {
   补货档位: '按前 90 天估算 ROI（父体汇总，不含头程）定档：≥60% 加量 / 40%~60% 正常补 / 25%~40% 慎补 / <25% 不补；新品不定档',
-  静态补货: '库存位置（FBA总量+本地仓+已下单）覆盖不到 3 个月 → 发 1 个月；只做预警，实际发货以「建议补货」为准',
-  建议补货: '补货批次计划（CSV）：含季节系数、春节班期、人工例外，按它发货',
+  静态补货: '库存位置（FBA总量+本地仓+已下单）覆盖不到 3 个月 → 补 1 个月，否则显示「够用」；只做预警，实际发货以「建议补货」为准',
+  建议补货: '本周要发多少：前 21 天日均 × 季节系数（每周按 ABA 产品词 + 主体词更新），逐周模拟到下一班落地 + 15 天；含春节停发，按它发货',
 }
 
 function fmtMd(date) {
@@ -479,14 +512,23 @@ function windowCell(row, colName) {
   return null
 }
 
-function windowExtraItems(row, col, win) {
+/** 广告 · 订单列每行行首的窗口标签，让人不用对照左边的「周期」列就知道是哪段时间 */
+const WINDOW_EXTRA_TAGS = { 昨日: '昨日', 前7天: '7天', 前30天: '30天', 前60天: '60天', 前90天: '90天' }
+/** 某个窗口这一行有没有广告 · 订单数据列（没有就整行留白，不显示标签） */
+function windowExtraHasSlot(col, win) {
+  return !!(col.slots[win] || []).length
+}
+
+/** 一行三格（花费 / 广告单 / 自然单），按 col.parts 对齐；没数据显示「—」，0 照常显示但变淡 */
+function windowExtraCells(row, col, win) {
   const items = col.slots[win] || []
-  const out = []
-  for (const it of items) {
-    const v = windowCell(row, it.col)
-    if (v) out.push({ col: it.col, label: it.label, value: `${it.prefix}${v.text}${it.suffix}` })
-  }
-  return out
+  return col.parts.map((p) => {
+    const it = items.find((x) => x.part === p.id)
+    if (!it) return { part: p.id, text: '', cls: '' }
+    const text = String(getCell(row, it.col) ?? '').trim()
+    if (!text) return { part: p.id, text: '—', cls: 'v-dim' }
+    return { part: p.id, text, cls: toNum(text) === 0 ? 'v-dim' : '' }
+  })
 }
 
 /** 列头文字：字段设置面板仍显示完整名 */
@@ -518,10 +560,9 @@ const DEFAULT_VISIBLE_ORDER = [
   '月销售额',
   '7天ROI',
   '30天ROI',
-  '月订单数',
-  '日均销量',
   '昨日广告花费',
   '昨日广告订单',
+  ...AD_ORDER_COL_NAMES,
   '昨日销售额',
   '昨日ROI',
   '昨日ACOS',
@@ -600,6 +641,7 @@ const FACT_COLS = {
   '90天TACOS': { win: 'd90', field: 'adRate', fmt: 'pct' },
   '90天退货率': { win: 'd90', field: 'returnRate', fmt: 'pct' },
   '90天退款率': { win: 'd90', field: 'refundRate', fmt: 'pct' },
+  ...AD_ORDER_FACT_COLS,
 }
 /** 逐日数据算的长窗口：截至 salesThrough 往前 N 天 */
 const LONG_WINDOW_DAYS = { d60: 60, d90: 90 }
@@ -684,7 +726,7 @@ const PARENT_COLS = {
   '30天退货率': { win: 'sales30', field: 'returnRate', fmt: 'pct' },
   '30天退款率': { win: 'sales30', field: 'refundRate', fmt: 'pct' },
 }
-const FAMILY_SUM_FIELDS = ['units', 'vine', 'amount', 'revenue', 'adCost', 'adSales', 'returnUnits', 'refundUnits', 'profit', 'purchase']
+const FAMILY_SUM_FIELDS = ['units', 'vine', 'amount', 'revenue', 'adCost', 'adSales', 'returnUnits', 'refundUnits', 'profit', 'purchase', 'orders', 'adOrders', 'organicOrders']
 function familyWindowSum(row, win) {
   const rows = windowProfit.value[win]
   if (!rows) return null
@@ -749,7 +791,6 @@ const restockBasis = ref({}) // 'shopId::ASIN' → 月销量和提示（中间�
 const customCols = ref([]) // [{ name, visible }]
 const shopFilter = ref('__all__')
 const supplyFilter = ref('__all__')
-const inventoryHealthFilter = ref('__all__')
 /** 补货档位筛选：'__all__' 或 roiTier 的档位 id（按父组筛） */
 const tierFilter = ref('__all__')
 const asinSearch = ref('')
@@ -792,17 +833,8 @@ const viewMode = ref(VIEWS.some((v) => v.id === storedView) ? storedView : 'cat-
 const viewCategory = computed(() => CATEGORY_VIEWS.find((v) => v.id === viewMode.value)?.category || '')
 const detailTab = ref('inventory')
 
-const {
-  orderedPlans,
-  summaries: planSummaries,
-  today,
-  saving: planSaving,
-  loadReplenishment,
-  planEntry,
-  cellShipped,
-  shippedAt,
-  saveShipped,
-} = useReplenishment(shops, { onError: (text) => showToast(text, 'error') })
+// 补货批次 CSV 已退役（2026-12-09），只用它的 today；CSV 和标记发货的接口保留，要回滚把 loadReplenishment 接回来
+const { today } = useReplenishment(shops, { onError: (text) => showToast(text, 'error') })
 
 const { trendWeeks, trendLoading, ensureTrendWeeks, resetTrendWeeks, seedTrendWeek } = useTrendWeeks(weeks)
 
@@ -810,7 +842,6 @@ const hasActiveFilters = computed(
   () =>
     shopFilter.value !== '__all__' ||
     supplyFilter.value !== '__all__' ||
-    inventoryHealthFilter.value !== '__all__' ||
     tierFilter.value !== '__all__' ||
     !!asinSearch.value.trim(),
 )
@@ -818,7 +849,6 @@ const hasActiveFilters = computed(
 function resetFilters() {
   shopFilter.value = '__all__'
   supplyFilter.value = '__all__'
-  inventoryHealthFilter.value = '__all__'
   tierFilter.value = '__all__'
   asinSearch.value = ''
 }
@@ -874,8 +904,35 @@ function rowProduct(row) {
   return productMap.value.get(asin) || null
 }
 
-function inventoryHealthText(row) {
-  return productInventoryHealthText(rowProduct(row))
+/** 补货状态的输入：库存 / 月销来自主数据，需不需要补来自静态补货，够不够这次的量再看建议补货 */
+function rowSupplyInput(row) {
+  const product = rowProduct(row)
+  const suggested = rowSuggested(row)
+  return {
+    sellable: product?.sellable,
+    reserved: product?.reserved,
+    inbound: product?.inbound,
+    monthSales: product?.monthSales,
+    localWarehouse: product?.localWarehouse,
+    orderedQty: product?.orderedQty,
+    needRestock: hasRestockNeed(row),
+    restockQty: getCell(row, '静态补货'),
+    suggestedQty: suggested.state === 'ship' ? suggested.qty : null,
+  }
+}
+function rowSupplyStatus(row) {
+  return supplyStatus(rowSupplyInput(row))
+}
+function supplyStatusLabel(row) {
+  return SUPPLY_STATUSES.find((s) => s.id === rowSupplyStatus(row))?.label || ''
+}
+/** 这一行要处理的事：ATTENTION_KINDS 的 id 列表（空 = 不用管） */
+function rowAttentionKinds(row) {
+  const kinds = []
+  const status = rowSupplyStatus(row)
+  if (status === 'stockout-risk' || status === 'need-unordered') kinds.push(status)
+  if (suggestedConflictTone(row)) kinds.push('tier-conflict')
+  return kinds
 }
 
 /* ---------- 重点关注 / 补货计划：都按「店铺 + ASIN」关联 ---------- */
@@ -897,54 +954,80 @@ function isFocus(row) {
   return !!focusOrder.value.get(rowShopId(row))?.has(String(row?.asin || '').trim())
 }
 
-/** 该行在补货计划里的条目：{ plan, item, summary } 或 null */
-function rowPlan(row) {
-  const shopId = rowShopId(row)
-  const asin = String(row?.asin || '').trim()
-  return shopId && asin ? planEntry(shopId, asin) : null
+/* ---------- 建议补货：逐日日均 × 季节系数，逐班模拟（lib/dynamicRestock.js） ---------- */
+const factDaysByDate = computed(() => new Map((dailyFacts.value?.days || []).map((d) => [d.date, d])))
+const factsThrough = computed(() => dailyFacts.value?.days?.at(-1)?.date || '')
+const seasonality = computed(() => dailyFacts.value?.seasonality || null)
+const suggestedConfig = computed(() => restockConfig.value?.suggested || {})
+
+function rowSeason(row) {
+  return seasonality.value?.items?.[rowFactKey(row)] || null
 }
 
+function computeRowSim(row) {
+  if (!row || row._parent || !factsThrough.value) return { state: 'none' }
+  const config = suggestedConfig.value
+  const base = baselineDaily({ daysByDate: factDaysByDate.value, key: rowFactKey(row), salesThrough: factsThrough.value, config })
+  return simulateRestock({ today: today.value, product: rowProduct(row), base, season: rowSeason(row), config })
+}
+
+const simByRow = computed(() => new Map(allRows.value.map((row) => [row, computeRowSim(row)])))
+
+/** 这一行的建议补货模拟：state 'ship'（本周发 qty 件）/ 'hold' / 'no-sales' / 'none' */
 function rowSuggested(row) {
-  const entry = rowPlan(row)
-  return entry ? suggestedRestock(entry.item, entry.summary) : { state: 'none' }
+  return simByRow.value.get(row) || computeRowSim(row)
 }
 
-function inventoryHealthClass(row) {
-  return inventoryHealthText(row) === '健康' ? 'inventory-health-good' : 'inventory-health-low'
+function supplyStatusClass(row) {
+  const status = rowSupplyStatus(row)
+  return status === 'ok' ? 'inventory-health-good' : status === 'overstock' ? 'inventory-health-over' : 'inventory-health-low'
 }
 
 const allRows = computed(() => currentWeek.value?.rows ?? [])
 
 function rowMatchesSupplyFilter(row) {
-  const product = rowProduct(row)
-  const suggested = rowSuggested(row)
-  return matchesSupplyFilter(supplyFilter.value, {
-    localWarehouse: product?.localWarehouse,
-    orderedQty: product?.orderedQty,
-    needRestock: hasRestockNeed(row),
-    restockQty: getCell(row, '静态补货'),
-    suggestedQty: suggested.state === 'pending' ? suggested.qty : null,
-  })
+  if (supplyFilter.value === ATTENTION_FILTER) return rowAttentionKinds(row).length > 0
+  return matchesSupplyFilter(supplyFilter.value, rowSupplyInput(row))
 }
 
-const filteredRows = computed(() => {
-  let rows = allRows.value
-  if (shopFilter.value !== '__all__') {
-    rows = rows.filter((r) => getCell(r, '店铺') === shopFilter.value)
-  }
-  rows = rows.filter(rowMatchesSupplyFilter)
-  // 分类 Tab 不在这里按行筛：同一父体的变体要整组一起显示，在 groups 里按组筛
-  if (inventoryHealthFilter.value !== '__all__') {
-    rows = rows.filter((r) => inventoryHealthText(r) === inventoryHealthFilter.value)
-  }
-
+/** 补货 / 搜索：单行是否命中（店铺不在这里，店铺仍按行筛） */
+function rowMatchesRowFilters(row) {
+  if (!rowMatchesSupplyFilter(row)) return false
   const q = asinSearch.value.trim().toLowerCase()
-  if (!q) return rows
-  return rows.filter((r) =>
-    [getCell(r, 'ASIN'), getCell(r, 'FNSKU'), getCell(r, '品名')].some((v) =>
-      String(v || '').toLowerCase().includes(q),
-    ),
+  if (!q) return true
+  return [getCell(row, 'ASIN'), getCell(row, 'FNSKU'), getCell(row, '品名')].some((v) =>
+    String(v || '').toLowerCase().includes(q),
   )
+}
+
+const rowFiltersActive = computed(
+  () => supplyFilter.value !== '__all__' || !!asinSearch.value.trim(),
+)
+
+/** 开了补货 / 搜索筛选时，没命中的变体行（因同组有变体命中而整组显示，行变淡） */
+const filterMissRows = computed(() => {
+  const set = new Set()
+  if (!rowFiltersActive.value) return set
+  for (const row of shopRows.value) if (!rowMatchesRowFilters(row)) set.add(row)
+  return set
+})
+
+const shopRows = computed(() => {
+  const rows = allRows.value
+  if (shopFilter.value === '__all__') return rows
+  return rows.filter((r) => getCell(r, '店铺') === shopFilter.value)
+})
+
+/**
+ * 筛选按父体整组生效：组里只要有一个变体命中补货 / 搜索，整组都显示（没命中的行变淡）。
+ * 分类 Tab 也不在这里按行筛，在 groups 里按组筛。
+ */
+const filteredRows = computed(() => {
+  const rows = shopRows.value
+  if (!rowFiltersActive.value) return rows
+  const miss = filterMissRows.value
+  const hitParents = new Set(rows.filter((r) => !miss.has(r)).map(groupParentKey))
+  return rows.filter((r) => hitParents.has(groupParentKey(r)))
 })
 
 function getWeekNote(asin) {
@@ -993,7 +1076,7 @@ async function patchWeekNote(asin, note) {
  *  2. 扩展字段（产品分类/库存明细/补货用时）取 products.json
  *  3. ROI = 毛利润 / 采购成本（不取整，展示两位小数）
  *  4. 静态补货：库存位置覆盖不到 3 个月 → 发 1 个月（见 lib/restockRules.js）
- *  5. 建议补货 / 批次进度 取补货批次计划 CSV
+ *  5. 建议补货 页面实时模拟（lib/dynamicRestock.js）；批次进度随 CSV 退役为空
  *  6. 其余取 xlsx 快照
  */
 function getCell(row, colName) {
@@ -1034,13 +1117,10 @@ function getCell(row, colName) {
       if (FACT_COLS[colName]) return factCellText(row, colName)
       if (extra.key === 'suggestedQty') {
         const v = suggestedView(row)
-        return v.qty ? `${v.qty} · ${v.sub}` : v.sub
+        if (!v) return ''
+        return `${v.head}${v.qty ? ` ${v.qty}` : ''} · ${v.sub}`
       }
-      if (extra.key === 'batchProgress') {
-        const summary = rowPlan(row)?.summary
-        if (!summary?.plannedQty) return ''
-        return `${summary.shippedQty}/${summary.plannedQty}`
-      }
+      if (extra.key === 'batchProgress') return ''
       if (extra.key === 'restockQty') return rowRestock(row).text
       return ''
     }
@@ -1381,7 +1461,7 @@ function isAbandoned(row) {
 /** 单元格告警高亮：
  *  - 广告费率 > 15、退款率 / 退货率 > 10、毛利润 / ROI 为负 → 红（规则见 isWeekFieldAlert）
  *  - 静态补货 是数字（库存位置覆盖不到 3 个月） → 黄
- *  - 建议补货 / 批次进度：有逾期未发的批次 → 红；7 天内要发 → 黄
+ *  - 建议补货：落地前就会断货 → 红；本周要发 → 黄
  */
 function cellAlertClass(row, colName) {
   if (!row) return ''
@@ -1392,32 +1472,26 @@ function cellAlertClass(row, colName) {
     return isWeekFieldAlert(alertName, getCell(row, colName)) ? 'alert-red' : ''
   }
   if (colName === '静态补货') return hasRestockNeed(row) ? 'alert-yellow' : ''
-  if (colName === '建议补货' || colName === '批次进度') {
+  if (colName === '建议补货') {
     const s = rowSuggested(row)
-    if (s.state !== 'pending') return ''
-    if (s.overdue) return 'alert-red'
-    if (colName === '建议补货' && s.inDays != null && s.inDays <= 7) return 'alert-yellow'
+    if (s.gapFrom) return 'alert-red'
+    if (s.state === 'ship') return 'alert-yellow'
   }
   return ''
 }
 
 /** 建议补货的悬停提示 */
 function suggestedTitle(row) {
-  const entry = rowPlan(row)
-  if (!entry) return '没有补货批次计划'
   const s = rowSuggested(row)
-  const total = `春节前合计 ${entry.item.preHolidayTotal ?? '—'} 件`
-  if (s.state !== 'pending') return total
+  const tip = dynamicSuggestedTitle(s, {
+    season: rowSeason(row),
+    seasonUpdatedAt: seasonality.value?.updatedAt,
+    today: today.value,
+    config: suggestedConfig.value,
+  })
   const tone = suggestedConflictTone(row)
   const conflict = tone ? `\n补货档位是「${rowTier(row).label}」，这批货${tone === 'red' ? '建议先别发' : '发之前再看一下'}` : ''
-  let when = ''
-  if (s.inDays != null) {
-    if (s.inDays < 0) when = `，已逾期 ${-s.inDays} 天`
-    else if (s.inDays === 0) when = '，今天发货'
-    else if (s.inDays <= 7) when = `，${s.inDays} 天后`
-    else when = `，${relativeBatchLabel(s.inDays, today.value, s.date)}（${s.inDays} 天后）`
-  }
-  return `下一批 ${s.date}${when}\n${total}${conflict}`
+  return tip + conflict + (s.batches ? '\n点开看之后几班' : '')
 }
 
 /** 普通单元格：告警值加红色小底；0 / 0.00% / 空值显示为淡灰 —，让真正的数字更显眼 */
@@ -1429,11 +1503,12 @@ function cellView(row, colName) {
 }
 
 function suggestedView(row) {
-  return buildSuggestedView(rowSuggested(row), !!rowPlan(row), today.value)
+  return dynamicSuggestedView(rowSuggested(row))
 }
 
-function progressView(row) {
-  return buildProgressView(rowPlan(row)?.summary)
+/** 批次进度跟着 CSV 退役，不再显示 */
+function progressView() {
+  return null
 }
 
 function decideRowRestock(row) {
@@ -1503,15 +1578,37 @@ function groupCategory(g) {
  * 按父 ASIN 分组、按近 7 天销售额排序。分类 Tab 按组筛（groupCategory）：只要有一个子体是正常，整组就在
  * 「正常」Tab，其次新品、观望，全部子体都放弃才进「放弃」Tab。整组一起显示，放弃的变体行变暗。
  */
-const categoryGroups = computed(() => {
-  const sorted = groupByParent(filteredRows.value, {
+function groupRows(rows) {
+  return groupByParent(rows, {
     parentKey: groupParentKey,
     sortValue: (row) => toNum(rowProduct(row)?.revenue7),
     packingMode: rowPackingMode,
   })
+}
+const categoryGroups = computed(() => {
+  const sorted = groupRows(filteredRows.value)
   const category = viewCategory.value
   if (!category) return sorted
   return sorted.filter((g) => groupCategory(g) === category)
+})
+
+/** 当前店铺下全部父组（不看补货 / 档位 / 搜索 / 分类 Tab）：下拉计数和「筛选外待处理」提示用 */
+const shopGroups = computed(() => groupRows(shopRows.value))
+const groupMembers = (g) => [g.header, ...g.children].filter(Boolean)
+
+/** 补货下拉：每项后面带当前店铺 + 当前分类 Tab 里的 ASIN 数（不受补货 / 档位 / 搜索本身影响） */
+const supplyOptions = computed(() => {
+  const category = viewCategory.value
+  const rows = shopGroups.value.filter((g) => !category || groupCategory(g) === category).flatMap(groupMembers)
+  const count = (fn) => rows.filter(fn).length
+  const withCount = (label, n) => `${label} ${n}`
+  const supplyInputs = new Map(rows.map((r) => [r, rowSupplyInput(r)]))
+  return [
+    { value: '__all__', label: '全部' },
+    { value: ATTENTION_FILTER, label: withCount('待处理', count((r) => rowAttentionKinds(r).length > 0)) },
+    ...SUPPLY_STATUSES.map((s) => ({ value: s.id, label: withCount(s.label, count((r) => supplyStatus(supplyInputs.get(r)) === s.id)) })),
+    ...SUPPLY_EXTRA_OPTIONS.map((o) => ({ ...o, label: withCount(o.label, count((r) => matchesSupplyFilter(o.value, supplyInputs.get(r)))) })),
+  ]
 })
 
 /* ---------- 补货档位：前 90 天估算 ROI 定档（规则见 lib/roiTier.js） ---------- */
@@ -1567,7 +1664,7 @@ function rowTierTip(row) {
 /** 建议补货有待发件数、但档位是慎补 / 不补 → 'amber' / 'red' */
 function suggestedConflictTone(row) {
   const s = rowSuggested(row)
-  if (s.state !== 'pending' || !(Number(s.qty) > 0)) return ''
+  if (s.state !== 'ship' || !(Number(s.qty) > 0)) return ''
   return restockConflictTone(rowTier(row).id)
 }
 /** 当前分类 Tab 里各档位的父组数（不受档位筛选本身影响） */
@@ -1577,6 +1674,43 @@ const groups = computed(() => {
   if (tier === '__all__') return categoryGroups.value
   return categoryGroups.value.filter((g) => tierByGroup.value.get(g.key)?.id === tier)
 })
+
+/**
+ * 「筛选外还有要处理的」提示：当前店铺里，正常 / 观望 / 新品三个 Tab 中有待处理变体、但现在没显示出来的父组
+ * （被补货 / 档位 / 搜索筛掉，或在别的 Tab）。放弃 Tab 不提示。整组显示但变淡的不算没显示。
+ */
+const hiddenAttention = computed(() => {
+  const shown = new Set(groups.value.map((g) => g.key))
+  const kindCounts = new Map()
+  const byView = new Map()
+  let total = 0
+  for (const g of shopGroups.value) {
+    if (shown.has(g.key)) continue
+    const view = CATEGORY_VIEWS.find((v) => v.category === groupCategory(g))
+    if (!view || view.category === '放弃') continue
+    const kinds = new Set(groupMembers(g).flatMap(rowAttentionKinds))
+    if (!kinds.size) continue
+    total += 1
+    for (const k of kinds) kindCounts.set(k, (kindCounts.get(k) || 0) + 1)
+    byView.set(view.id, (byView.get(view.id) || 0) + 1)
+  }
+  return {
+    total,
+    kinds: ATTENTION_KINDS.filter((k) => kindCounts.has(k.id)).map((k) => ({ ...k, count: kindCounts.get(k.id) })),
+    views: CATEGORY_VIEWS.filter((v) => byView.has(v.id)).map((v) => ({
+      id: v.id,
+      label: v.id === viewMode.value ? '本 Tab' : v.label,
+      count: byView.get(v.id),
+    })),
+  }
+})
+/** 点提示条：切到那个 Tab，清掉档位 / 搜索，补货切「待处理」；店铺不动 */
+function showAttention(viewId) {
+  viewMode.value = viewId
+  tierFilter.value = '__all__'
+  asinSearch.value = ''
+  supplyFilter.value = ATTENTION_FILTER
+}
 // 换分类 Tab 后原来选的档位可能一个都没有，退回全部
 watch(tierCounts, (list) => {
   if (tierFilter.value !== '__all__' && !list.some((t) => t.id === tierFilter.value)) tierFilter.value = '__all__'
@@ -1736,13 +1870,14 @@ function toggleAllGroups() {
   )
 }
 
+/** 命中筛选的行（导出 PDF、复制 ASIN 用）：整组显示时跟着出来、变淡的变体不算 */
 const visibleRows = computed(() => {
   const rows = []
   for (const g of groups.value) {
     rows.push(g.header)
     rows.push(...g.children)
   }
-  return rows
+  return rows.filter((r) => !filterMissRows.value.has(r))
 })
 
 /** 全部行（含折叠起来的子体），计数、勾选、复制都按它 */
@@ -2104,23 +2239,13 @@ const shopMdNameByName = computed(() => {
   return map
 })
 
-/* ================= 补货批次 ================= */
-async function toggleRowShipped(row, batch) {
-  const entry = rowPlan(row)
-  if (!entry) return
-  const { plan, item } = entry
-  const shipped = !cellShipped(plan.shop, item.asin, batch.date)
-  const ok = await saveShipped(plan.shop, [{ asin: item.asin, date: batch.date }], shipped)
-  if (ok) showToast(`${item.sku} · ${batch.key} ${shipped ? '已标记发货' : '已撤销发货'}`)
-}
-
 /* ================= 展开行 ================= */
 function rowTrendSeries(row) {
   return buildSeries(trendWeeks.value, rowShopName(row), String(row?.asin || '').trim())
 }
 
 function isDetailTabDisabled(row, tab) {
-  return tab === 'plan' && !rowPlan(row)
+  return tab === 'plan' && !rowSuggested(row)?.batches
 }
 
 /** 当前 Tab 在这一行不可用时（没有补货计划）退回库存详情 */
@@ -2204,10 +2329,7 @@ async function bootstrap() {
   try {
     status.value = '正在加载...'
     await Promise.all([loadShops(), loadProducts(), loadWeeks(), loadRestockConfig(), loadDailyMeta(), loadDailyFacts()])
-    await Promise.all([
-      loadLatestWeek(),
-      loadReplenishment().catch((e) => showToast('补货计划加载失败：' + (e.message || e), 'error')),
-    ])
+    await loadLatestWeek()
 
     updateStatus()
   } catch (e) {
@@ -2219,14 +2341,12 @@ function updateStatus() {
   if (!weeks.value.length) {
     status.value = '还没有周数据（每日 MCP 拉取后自动生成）'
   } else {
-    const supplyFilterText = {
-      '__all__': '全部',
-      'need-restock': '需要补货',
-      'need-restock-no-local-no-ordered': '需补货未下单',
-      'no-restock': '不需要补货',
-      ordered: '已经下单的',
-      'local-warehouse': '本地仓库有的',
-    }[supplyFilter.value]
+    const supplyFilterText =
+      supplyFilter.value === '__all__'
+        ? '全部'
+        : supplyFilter.value === ATTENTION_FILTER
+          ? '待处理'
+          : [...SUPPLY_STATUSES.map((s) => ({ value: s.id, label: s.label })), ...SUPPLY_EXTRA_OPTIONS].find((o) => o.value === supplyFilter.value)?.label || ''
     const viewText = VIEWS.find((v) => v.id === viewMode.value)?.label || ''
     status.value = `订单 ${allRows.value.length} 行 · 当前 ${filteredRows.value.length} 行 · 店铺 ${shops.value.length} · ASIN ${products.value.length} · 视图 ${viewText} · 补货筛选 ${supplyFilterText}`
   }
@@ -2626,14 +2746,8 @@ watch(shopFilter, (v) => {
   }
   updateStatus()
 })
-watch(supplyFilter, (v) => {
-  try {
-    localStorage.setItem(SUPPLY_FILTER_KEY, v)
-  } catch {
-    /* ignore */
-  }
-  updateStatus()
-})
+// 补货筛选只是临时看一眼，不跨次记忆（店铺是工作上下文，仍然记住）
+watch(supplyFilter, () => updateStatus())
 watch(viewMode, (v) => {
   writeStored(VIEW_KEY, v)
   updateStatus()
@@ -2660,8 +2774,7 @@ onMounted(async () => {
   try {
     const v = localStorage.getItem(SHOP_FILTER_KEY)
     if (v) shopFilter.value = v
-    const supply = localStorage.getItem(SUPPLY_FILTER_KEY)
-    if (supply) supplyFilter.value = supply
+    localStorage.removeItem(LEGACY_SUPPLY_FILTER_KEY)
   } catch {
     /* ignore */
   }
@@ -2747,8 +2860,20 @@ onBeforeUnmount(() => {
       <span class="topbar-spacer" />
       <button v-if="hasActiveFilters" type="button" class="filter-reset" @click="resetFilters">重置</button>
       <FilterChip v-model="shopFilter" label="店铺" :options="shopOptions" />
-      <FilterChip v-model="supplyFilter" label="补货" :options="SUPPLY_OPTIONS" />
-      <FilterChip v-model="inventoryHealthFilter" label="库存健康" :options="HEALTH_OPTIONS" />
+      <FilterChip v-model="supplyFilter" label="补货" :options="supplyOptions" />
+    </div>
+
+    <div v-if="hiddenAttention.total" class="attention-bar" role="status">
+      <span class="attention-bar-icon" aria-hidden="true">!</span>
+      <span class="attention-bar-text">
+        筛选外还有 <strong>{{ hiddenAttention.total }}</strong> 个父体要处理{{ shopFilter !== '__all__' ? `（${shopFilter}）` : '' }}：
+        <template v-for="(k, i) in hiddenAttention.kinds" :key="k.id">{{ i ? ' · ' : '' }}{{ k.label }} {{ k.count }}</template>
+      </span>
+      <span class="attention-bar-actions">
+        <button v-for="v in hiddenAttention.views" :key="v.id" type="button" class="attention-bar-btn" @click="showAttention(v.id)">
+          查看{{ v.label }} {{ v.count }} →
+        </button>
+      </span>
     </div>
 
     <div class="table-wrap">
@@ -2811,7 +2936,14 @@ onBeforeUnmount(() => {
               :data-label="col.dataLabel"
               :data-cols="col.sourceCols.map(displayColName).join(',') || null"
             >
-              <template v-if="col.headerLines && col.headerLines[1]">
+              <template v-if="col.kind === 'window-extra'">
+                <span class="th-sub">{{ col.headerLines[0] }}</span>
+                <span class="win-extra-head">
+                  <span class="win-extra-win-pad" />
+                  <span v-for="p in col.parts" :key="p.id" class="win-extra-cell">{{ p.label }}</span>
+                </span>
+              </template>
+              <template v-else-if="col.headerLines && col.headerLines[1]">
                 <span class="th-sub">{{ col.headerLines[0] }}</span>
                 <span class="th-main">{{ col.headerLines[1] }}</span>
               </template>
@@ -2892,12 +3024,10 @@ onBeforeUnmount(() => {
                 </div>
                 <div v-else-if="col.kind === 'window-extra'" class="win-stack win-extra-stack" :style="{ '--win-rows': activeWindows.length }">
                   <div v-for="w in activeWindows" :key="w" class="win-line win-extra-line" :class="winLineClass(w)">
-                    <span v-if="windowExtraItems(item.row, col, w).length" class="win-extra-val">
-                      <template v-for="(part, idx) in windowExtraItems(item.row, col, w)" :key="part.col">
-                        <span v-if="idx" class="win-extra-sep"> · </span>
-                        <span class="win-extra-k">{{ part.label }}</span>{{ ' ' }}<span class="win-extra-v">{{ part.value }}</span>
-                      </template>
-                    </span>
+                    <template v-if="windowExtraHasSlot(col, w)">
+                      <span class="win-extra-win">{{ WINDOW_EXTRA_TAGS[w] }}</span>
+                      <span v-for="cell in windowExtraCells(item.row, col, w)" :key="cell.part" class="win-extra-cell" :class="cell.cls">{{ cell.text }}</span>
+                    </template>
                   </div>
                 </div>
                 <span
@@ -2922,6 +3052,7 @@ onBeforeUnmount(() => {
                 item.isLastVariant ? 'variant-last' : '',
                 isInventoryRowExpanded(item.row.asin) ? 'row-inventory-open' : '',
                 isAbandoned(item.row) ? 'row-abandoned' : '',
+                filterMissRows.has(item.row) ? 'row-filter-miss' : '',
                 hasRestockNeed(item.row) ? 'row-need-restock' : '',
                 isAsinSelected(item.row.asin) ? 'row-selected' : '',
               ]"
@@ -3073,12 +3204,10 @@ onBeforeUnmount(() => {
                       :class="winLineClass(w)"
                       :title="windowExtraTitle(col, w)"
                     >
-                      <span v-if="windowExtraItems(item.row, col, w).length" class="win-extra-val">
-                        <template v-for="(part, idx) in windowExtraItems(item.row, col, w)" :key="part.col">
-                          <span v-if="idx" class="win-extra-sep"> · </span>
-                          <span class="win-extra-k">{{ part.label }}</span>{{ ' ' }}<span class="win-extra-v">{{ part.value }}</span>
-                        </template>
-                      </span>
+                      <template v-if="windowExtraHasSlot(col, w)">
+                        <span class="win-extra-win">{{ WINDOW_EXTRA_TAGS[w] }}</span>
+                        <span v-for="cell in windowExtraCells(item.row, col, w)" :key="cell.part" class="win-extra-cell" :class="cell.cls">{{ cell.text }}</span>
+                      </template>
                     </div>
                   </div>
                 </template>
@@ -3086,15 +3215,21 @@ onBeforeUnmount(() => {
                   <div class="plan-combo-cell">
                     <template v-if="col.hasSuggested">
                       <button
-                        v-if="rowPlan(item.row)"
+                        v-if="suggestedView(item.row)"
                         type="button"
                         class="suggest-cell"
                         :class="[`tone-${suggestedView(item.row).tone}`, suggestedConflictTone(item.row) ? `tier-conflict-${suggestedConflictTone(item.row)}` : '']"
                         :title="suggestedTitle(item.row)"
                         @click="toggleInventoryRow(item.row.asin, 'plan')"
                       >
-                        <strong v-if="suggestedView(item.row).qty">{{ suggestedView(item.row).qty }}</strong>
-                        <small>{{ suggestedView(item.row).sub }}</small>
+                        <span class="suggest-head">
+                          <i v-if="suggestedView(item.row).blackout" class="restock-flag">春节前末班</i>
+                          <span class="suggest-label">{{ suggestedView(item.row).head }}</span>
+                          <strong v-if="suggestedView(item.row).qty">{{ suggestedView(item.row).qty }}</strong>
+                        </span>
+                        <small class="suggest-lines">
+                          <span v-for="(line, i) in suggestedView(item.row).lines" :key="i">{{ line }}</span>
+                        </small>
                       </button>
                     </template>
                     <template v-if="col.hasProgress">
@@ -3123,10 +3258,12 @@ onBeforeUnmount(() => {
                   <div v-if="restockCell(item.row).view" class="restock-cell" :title="restockCell(item.row).title">
                     <span v-if="restockCell(item.row).view.qty || restockCell(item.row).view.status || restockCell(item.row).view.flags.length" class="restock-head">
                       <i v-for="f in restockCell(item.row).view.flags" :key="f" class="restock-flag">{{ f }}</i>
-                      <strong v-if="restockCell(item.row).view.qty" class="v-amber">{{ restockCell(item.row).view.qty }}<span class="restock-unit"> 件</span><span v-if="restockCell(item.row).view.boxes" class="restock-boxes">{{ restockCell(item.row).view.boxes }}</span></strong>
+                      <strong v-if="restockCell(item.row).view.qty" class="v-amber">补 {{ restockCell(item.row).view.qty }} 件</strong>
+                      <span v-else-if="restockCell(item.row).view.ok" class="restock-ok">够用</span>
                       <strong v-else-if="restockCell(item.row).view.status" class="v-amber">{{ restockCell(item.row).view.status }}</strong>
                     </span>
                     <small class="restock-sub">
+                      <span v-if="restockCell(item.row).view.boxes" class="restock-boxes">{{ restockCell(item.row).view.boxes }}</span>
                       <template v-for="(part, i) in restockCell(item.row).view.subParts" :key="i">
                         <span v-if="i" class="restock-sep"> · </span><span>{{ part }}</span>
                       </template>
@@ -3227,16 +3364,10 @@ onBeforeUnmount(() => {
                   />
                 </div>
 
-                <PlanDetail
+                <RestockSimDetail
                   v-else-if="rowDetailTab(item.row) === 'plan'"
-                  :plan="rowPlan(item.row).plan"
-                  :item="rowPlan(item.row).item"
-                  :summary="rowPlan(item.row).summary"
-                  :batches="planSummaries[rowPlan(item.row).plan.shop]?.batches || []"
-                  :is-shipped="(date) => cellShipped(rowPlan(item.row).plan.shop, rowPlan(item.row).item.asin, date)"
-                  :shipped-at="(date) => shippedAt(rowPlan(item.row).plan.shop, rowPlan(item.row).item.asin, date)"
-                  :saving="planSaving"
-                  @toggle="toggleRowShipped(item.row, $event)"
+                  :sim="rowSuggested(item.row)"
+                  :title="suggestedTitle(item.row)"
                 />
 
                 <label v-else-if="rowDetailTab(item.row) === 'invoice'" class="invoice-status-field">
@@ -3255,8 +3386,8 @@ onBeforeUnmount(() => {
                 <template v-else>
                 <div class="inventory-detail-grid">
                   <div class="inventory-item">
-                    <span>库存健康</span>
-                    <strong :class="inventoryHealthClass(item.row)">{{ inventoryHealthText(item.row) }}</strong>
+                    <span>补货状态</span>
+                    <strong :class="supplyStatusClass(item.row)">{{ supplyStatusLabel(item.row) }}</strong>
                   </div>
                   <div class="inventory-item"><span>FNSKU</span><strong>{{ getCell(item.row, 'FNSKU') || '—' }}</strong></div>
                   <div class="inventory-item"><span>可售</span><strong>{{ getCell(item.row, '可售') || '—' }}</strong></div>
@@ -3318,7 +3449,7 @@ onBeforeUnmount(() => {
                     </div>
                     <div class="inventory-restock-summary">
                       <div class="inventory-item"><span>静态月销</span><strong :title="restockCell(item.row).title">{{ restockCell(item.row).view?.sub || '—' }}</strong></div>
-                      <div class="inventory-item inventory-item-restock"><span>静态补货</span><strong :title="restockCell(item.row).title">{{ getCell(item.row, '静态补货') || '—' }}{{ restockCell(item.row).view?.boxes || '' }}</strong></div>
+                      <div class="inventory-item inventory-item-restock"><span>静态补货</span><strong :title="restockCell(item.row).title">{{ getCell(item.row, '静态补货') || '—' }}{{ restockCell(item.row).view?.boxes ? `（${restockCell(item.row).view.boxes}）` : '' }}</strong></div>
                       <div class="inventory-item inventory-item-restock"><span>建议补货</span><strong :title="suggestedTitle(item.row)">{{ getCell(item.row, '建议补货') || '—' }}</strong></div>
                     </div>
                   </div>

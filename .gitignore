@@ -6,3 +6,4 @@ coverage
 *.log
 .vscode/
 .daily-raw/
+.season-raw/

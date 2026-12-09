@@ -312,6 +312,8 @@ export function estimateProfit({ days, from, to, costs = {}, refPrices }) {
         adCost: 0,
         adSales: 0,
         adUnits: 0,
+        orders: 0,
+        adOrders: 0,
         purchase: 0,
         firstLeg: 0,
         vineCost: 0,
@@ -350,6 +352,8 @@ export function estimateProfit({ days, from, to, costs = {}, refPrices }) {
       r.adCost += num(it.adCost)
       r.adSales += num(it.adSales)
       r.adUnits += num(it.adUnits)
+      r.orders += num(it.orders)
+      r.adOrders += num(it.adPurchases)
       r.purchase += unitCost * (units - sellable)
       r.firstLeg += unitFirstLeg * units
       r.vineCost += vine * (unitCost + unitFirstLeg + fbaUnit)
@@ -361,6 +365,8 @@ export function estimateProfit({ days, from, to, costs = {}, refPrices }) {
       r[f] = round2(r[f])
     }
     r.profit = round2(r.revenue - r.commission - r.fba + r.refundNet - r.adCost - r.purchase - r.firstLeg - r.vineCost)
+    // 自然单 = 总订单 - 广告订单；广告归因会把关联 ASIN 的成交也算进来，偶尔大于总订单，按 0 算
+    r.organicOrders = Math.max(0, r.orders - r.adOrders)
     r.margin = r.revenue > 0 ? round2((r.profit / r.revenue) * 100) : null
     r.roi = r.purchase > 0 ? round2(r.profit / r.purchase) : null
     r.adRate = r.revenue > 0 ? round2((r.adCost / r.revenue) * 100) : null

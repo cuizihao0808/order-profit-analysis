@@ -975,6 +975,8 @@ function apiPlugin() {
             return sendJson(res, 200, {
               days: readDailyFacts(),
               costs: readJson(`${DATA_DIR}/costs.json`, { items: {} }),
+              // 建议补货的季节系数（scripts/seasonality.mjs 每周按 ABA 重算）
+              seasonality: readJson(`${DATA_DIR}/seasonality.json`, null),
             })
           }
           if (url === '/restock-basis' && req.method === 'GET') {

@@ -91,6 +91,7 @@ export function indexListings(pages) {
         name: '',
         title: '',
         parentAsin: '',
+        active: false,
         skus: [],
       }
       prev.sellable += num(row.afnFulfillableQuantity)
@@ -100,12 +101,28 @@ export function indexListings(pages) {
         num(row.afnInboundWorkingQuantity) + num(row.afnInboundShippedQuantity) + num(row.afnInboundReceivingQuantity)
       prev.name = prev.name || String(row.productNameCn || '').trim()
       prev.parentAsin = prev.parentAsin || String(row.parentAsin || '').trim()
+      prev.active = prev.active || Number(row.status) === 1
       prev.title = prev.title || String(row.itemName || '').trim()
       if (row.sellerSku) prev.skus.push(String(row.sellerSku))
       map.set(key, prev)
     }
   }
   return map
+}
+
+/**
+ * 按 listing 拉齐主数据的父体：listing 挂在哪个父体下就改成哪个；在售的 listing 没有父体（后台拆开了）就改成自己。
+ * 停售的 listing 常常丢了父体，不当作拆开；这次没拉到 listing（hasInventory 为假）时也不动。
+ * item：{ asin, parentAsin, hasInventory, active }。返回新父体，不用改返回 null。
+ */
+export function listingParentFix(product, item) {
+  if (!item?.hasInventory) return null
+  const asin = String(item.asin || '').trim()
+  const listed = String(item.parentAsin || '').trim()
+  if (!listed && !item.active) return null
+  const target = listed || asin
+  const current = String(product?.parentAsin || '').trim() || String(product?.asin || '').trim()
+  return target && target !== current ? target : null
 }
 
 /** ads.json（cols + rows）→ Map('店铺::ASIN' → { impressions, clicks, cost, sales, purchases, unitsSold, totalUnits, totalSalesAmount }) */

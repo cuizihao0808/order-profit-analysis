@@ -59,6 +59,7 @@ function fixtures() {
         returnRate7: 3.5,
         refundRate7: '',
         fbaTotal: 10,
+        sellable: 10,
         restockCycle: 2,
         monthSales: 40,
         localWarehouse: 0,
@@ -83,7 +84,7 @@ function fixtures() {
         adAcoas: 8.7987,
       },
       { asin: 'B0A2', sales7: 5, revenue7: 150, returnRate7: 12.5, parentAsin: 'B0P1', shopId: 'shop-2', name: '白垫高块', category: '正常', fbaTotal: 999, restockCycle: 2, localWarehouse: 12 },
-      { asin: 'B0B1', sales7: 8, revenue7: 50, shopId: 'shop-2', name: '收纳包', category: '正常', fbaTotal: 500, restockCycle: 2 },
+      { asin: 'B0B1', sales7: 8, revenue7: 50, shopId: 'shop-2', name: '收纳包', category: '正常', fbaTotal: 500, sellable: 60, restockCycle: 2 },
       { asin: 'B0C1', sales7: 3, revenue7: 300, shopId: 'shop-1', name: '笔记本', category: '正常', fbaTotal: 500, restockCycle: 2, localWarehouse: 5, packageType: '磨砂袋' },
       { asin: 'B0D1', shopId: 'shop-2', name: '已放弃', category: '放弃' },
     ],
@@ -113,6 +114,19 @@ function fixtures() {
       count: 4,
     },
     restockBasisOverride: {}, // 'shopId::ASIN' → basis，测试里直接塞特殊情况（停滞等）
+    // 建议补货用的逐日销量：09/21~10/11，B0A1 每天 2 件、B0B1 每天 1 件（10/06~07 会员日剔除）
+    dailyFacts: {
+      days: Array.from({ length: 21 }, (_, i) => {
+        const d = new Date(Date.UTC(2026, 8, 21 + i)).toISOString().slice(0, 10)
+        return { date: d, items: { 'TZH::B0A1': { units: 2 }, 'TZH::B0B1': { units: 1 } } }
+      }),
+      costs: { items: {} },
+      seasonality: {
+        updatedAt: '2026-10-12',
+        abaAsOf: '2026-10-10',
+        items: { 'TZH::B0B1': { monthIndex: { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1.5, 12: 2 }, hostMomentum: 1, note: '测试词' } },
+      },
+    },
   }
 }
 
@@ -153,6 +167,7 @@ export function createApi() {
     if (path === '/api/dev-session') return respond({ sessionId: 'test' })
     if (path === '/api/daily-meta') return respond(db.dailyMeta)
     if (path === '/api/restock-config') return respond({})
+    if (path === '/api/daily-facts') return respond(db.dailyFacts)
     if (path === '/api/restock-basis') {
       return respond({ weeks: db.weeks.map((w) => w.id), basis: { ...restockBasis(db), ...db.restockBasisOverride } })
     }

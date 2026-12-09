@@ -118,6 +118,17 @@ describe('estimateProfit', () => {
   ]
   const costs = { 'TZH::B1': { unitCostCny: 33, firstLegCny: 6.6, fbaPeak: 5, fbaOffPeak: 4, price: 25 } }
 
+  it('sums orders and ad orders; organic orders never go below 0', () => {
+    const orderDays = [
+      day('2026-12-01', true, { 'TZH::B1': { units: 9, orders: 8, adPurchases: 3 }, 'TZH::B2': { units: 1, orders: 1, adPurchases: 2 } }),
+      day('2026-12-02', true, { 'TZH::B1': { units: 4, orders: 4, adPurchases: 1 } }),
+    ]
+    const { rows } = estimateProfit({ days: orderDays, from: '2026-12-01', to: '2026-12-02', costs: {} })
+    expect(rows.get('TZH::B1')).toMatchObject({ orders: 12, adOrders: 4, organicOrders: 8 })
+    // 广告归因到别的 ASIN 的成交：广告单 2 > 总订单 1，自然单按 0
+    expect(rows.get('TZH::B2')).toMatchObject({ orders: 1, adOrders: 2, organicOrders: 0 })
+  })
+
   it('fills pending revenue with the settled average price', () => {
     expect(referencePrices(days).get('TZH::B1')).toBe(20)
     const { rows } = estimateProfit({ days, from: '2026-12-06', to: '2026-12-06', costs })
