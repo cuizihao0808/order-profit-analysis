@@ -63,10 +63,10 @@ describe('inline edits', () => {
       { productTitle: 'Treadmill Blocks v2', shopId: 'shop-2' },
       { category: '观望', shopId: 'shop-2' },
     ])
-    // 同父体的 B0A2 还是正常，整组留在「正常」Tab；「观望」Tab 也整组显示
+    // 同父体的 B0A2 还是正常：只要有一个子体正常，整组只在「正常」Tab
     expect(a1().find('.cell-cat-select').classes()).toContain('cat-观望')
     await switchView(wrapper, 'cat-watch')
-    expect(asins(wrapper)).toEqual(['B0A1', 'B0A2'])
+    expect(asins(wrapper)).toEqual([])
     wrapper.unmount()
   })
 

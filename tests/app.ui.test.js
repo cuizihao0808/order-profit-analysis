@@ -114,8 +114,8 @@ describe('ASIN 工作台', () => {
   it('shows variants of one parent together and folds them', async () => {
     const wrapper = await mountApp()
     // 折叠按钮在父体合计行上，折叠后只留合计行
-    const toggle = () => wrapper.find('tbody .parent-summary-row .group-toggle')
-    expect(toggle().text()).toContain('2')
+    const toggle = () => wrapper.find('tbody .parent-summary-row .group-chevron')
+    expect(toggle().attributes('aria-expanded')).toBe('true')
     await toggle().trigger('click')
     expect(asins(wrapper)).toEqual(['B0C1', 'B0B1'])
     // 折叠只影响显示，计数仍算全部 ASIN；按浏览器记住
@@ -131,6 +131,12 @@ describe('ASIN 工作台', () => {
     expect(allBtn().text()).toBe('展开全部变体')
     await allBtn().trigger('click')
     expect(asins(wrapper)).toHaveLength(4)
+
+    // 点合计行空白处也能折叠；合计行勾选框选中整组
+    await wrapper.find('tbody .parent-summary-row td.num, tbody .parent-summary-row td:nth-child(3)').trigger('click')
+    expect(asins(wrapper)).toEqual(['B0C1', 'B0B1'])
+    await wrapper.find('tbody .parent-summary-row .select-col input').setValue(true)
+    expect(wrapper.find('.selbar').text()).toContain('已选 2 个 ASIN')
     wrapper.unmount()
   })
 

@@ -1698,27 +1698,122 @@ table.main-table tbody tr.inventory-row:hover td {
   text-decoration: underline;
 }
 
-/* 父组折叠按钮：多变体的组头行，勾选框下方 */
-table.main-table .group-toggle {
+/* 父组折叠：父体合计行是组头，左侧箭头按钮；子体行用树形引导线挂在它下面 */
+table.main-table tbody tr.parent-summary-row {
+  cursor: pointer;
+}
+table.main-table tbody tr.parent-summary-row:hover td {
+  background: rgba(59, 130, 246, 0.12) !important;
+}
+table.main-table tbody tr.parent-summary-row.is-collapsed td {
+  background: rgba(59, 130, 246, 0.045);
+}
+.parent-summary-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.parent-summary-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.group-chevron {
+  flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  margin-top: 6px;
-  padding: 1px 6px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 11px;
-  line-height: 16px;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid rgba(147, 197, 253, 0.35);
+  border-radius: 8px;
+  background: rgba(59, 130, 246, 0.12);
+  color: #93c5fd;
   cursor: pointer;
-  white-space: nowrap;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
-table.main-table .group-toggle:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+.group-chevron svg {
+  transition: transform 0.18s ease;
 }
-table.main-table .group-toggle.collapsed {
-  border-color: var(--accent);
-  color: var(--accent);
+.group-chevron.open svg {
+  transform: rotate(90deg);
+}
+.group-chevron:hover {
+  background: rgba(59, 130, 246, 0.25);
+  border-color: #93c5fd;
+  color: #dbeafe;
+}
+.group-chevron:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.group-chevron-sm {
+  width: 22px;
+  height: 22px;
+  margin-top: 6px;
+  border-radius: 6px;
+}
+.parent-summary-thumbs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+}
+.parent-summary-thumbs img,
+.parent-summary-thumbs .thumb-empty {
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+  object-fit: cover;
+  background: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.parent-summary-thumbs .thumb-empty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 11px;
+}
+.parent-summary-thumbs .thumb-more {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.55);
+}
+/* 子体行：产品格左侧一条竖线 + 横线挂到父体合计下 */
+table.main-table tbody tr.variant-row td.col-product-cell {
+  padding-left: 30px !important;
+}
+table.main-table tbody tr.variant-row td.col-product-cell::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: -10px;
+  bottom: -10px;
+  border-left: 1.5px solid rgba(147, 197, 253, 0.35);
+  pointer-events: none;
+}
+table.main-table tbody tr.variant-row.variant-last td.col-product-cell::before {
+  bottom: 50%;
+}
+table.main-table tbody tr.variant-row td.col-product-cell::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  width: 10px;
+  border-top: 1.5px solid rgba(147, 197, 253, 0.35);
+  pointer-events: none;
+}
+.toggle-all-icon {
+  display: inline-flex;
+  margin-right: 4px;
+}
+.toggle-all-icon svg {
+  transition: transform 0.18s ease;
+}
+.toggle-all-icon.open svg {
+  transform: rotate(90deg);
 }

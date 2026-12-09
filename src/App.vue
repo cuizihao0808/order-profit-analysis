@@ -1316,6 +1316,13 @@ function isInventoryRowClosing(asin) {
 
 /** 点行里的空白处展开 / 收起详情；点到输入框、按钮、下拉等控件或正在选中文字时不触发 */
 const ROW_CLICK_IGNORE = 'input, textarea, select, button, a, label, [role="button"], .n-select, .n-base-selection, .n-input, .n-radio-group, .n-checkbox'
+/** 点父体合计行的空白处也能折叠 / 展开（点链接、勾选框不算） */
+function onSummaryRowClick(key, event) {
+  if (event.target instanceof Element && event.target.closest(ROW_CLICK_IGNORE)) return
+  if (window.getSelection?.()?.toString()) return
+  toggleGroup(key)
+}
+
 function onRowClick(asin, event) {
   if (event.target instanceof Element && event.target.closest(ROW_CLICK_IGNORE)) return
   if (window.getSelection?.()?.toString()) return
@@ -1474,9 +1481,17 @@ function rowCategory(row) {
   return rowProduct(row)?.category || '正常'
 }
 
+/** 一个父体只归一个分类 Tab：按主数据里全部子体（含本周没数据的）取优先级最高的分类 */
+const CATEGORY_PRIORITY = ['正常', '新品', '观望', '放弃']
+function groupCategory(g) {
+  const cats = new Set([g.header, ...g.children].map(rowCategory))
+  for (const m of familyByParent.value.get(g.key) || []) cats.add(m.product.category || '正常')
+  return CATEGORY_PRIORITY.find((c) => cats.has(c)) || '正常'
+}
+
 /**
- * 按父 ASIN 分组、按近 7 天销售额排序。分类 Tab 按组筛：组里有任一变体属于当前分类，整组（含其它分类、
- * 标了放弃还在卖的变体）一起显示，放弃的变体行变暗。
+ * 按父 ASIN 分组、按近 7 天销售额排序。分类 Tab 按组筛（groupCategory）：只要有一个子体是正常，整组就在
+ * 「正常」Tab，其次新品、观望，全部子体都放弃才进「放弃」Tab。整组一起显示，放弃的变体行变暗。
  */
 const groups = computed(() => {
   const sorted = groupByParent(filteredRows.value, {
@@ -1486,7 +1501,7 @@ const groups = computed(() => {
   })
   const category = viewCategory.value
   if (!category) return sorted
-  return sorted.filter((g) => [g.header, ...g.children].some((r) => rowCategory(r) === category))
+  return sorted.filter((g) => groupCategory(g) === category)
 })
 
 /* 父组折叠：记住折叠了哪些父 ASIN（按浏览器保存） */
@@ -1557,8 +1572,11 @@ const displayRows = computed(() => {
         isSummary: true,
         groupKey: g.key,
         groupSize: items.length,
+        memberRows: items.map((it) => it.row),
       })
-      if (!collapsed) out.push(...items.map((it) => ({ ...it, underSummary: true })))
+      if (!collapsed) {
+        out.push(...items.map((it, i) => ({ ...it, underSummary: true, isLastVariant: i === items.length - 1 })))
+      }
     } else {
       out.push(...(collapsed ? items.filter((it) => it.isGroupHead) : items))
     }
@@ -1630,6 +1648,22 @@ function toggleAsinSelected(asin, checked) {
   const next = new Set(selectedAsins.value)
   if (checked) next.add(key)
   else next.delete(key)
+  selectedAsins.value = next
+}
+
+/** 父体合计行的勾选框：选中 / 取消整组变体 */
+function groupSelectState(rows) {
+  const n = rows.filter((r) => isAsinSelected(r.asin)).length
+  return n === 0 ? 'none' : n === rows.length ? 'all' : 'some'
+}
+function toggleGroupSelected(rows, checked) {
+  const next = new Set(selectedAsins.value)
+  for (const r of rows) {
+    const key = String(r.asin || '').trim()
+    if (!key) continue
+    if (checked) next.add(key)
+    else next.delete(key)
+  }
   selectedAsins.value = next
 }
 
@@ -2689,6 +2723,9 @@ onBeforeUnmount(() => {
       <span class="result-count"><strong>{{ groupCount }}</strong> 个父组 · <strong>{{ asinCount }}</strong> 个 ASIN</span>
       <NButton size="small" secondary @click="showFieldPanel = true">字段设置</NButton>
       <NButton v-if="multiGroupKeys.length" size="small" secondary class="toggle-all-groups" @click="toggleAllGroups">
+        <span class="toggle-all-icon" :class="{ open: !allGroupsCollapsed }" aria-hidden="true">
+          <svg viewBox="0 0 16 16" width="12" height="12"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </span>
         {{ allGroupsCollapsed ? '展开全部变体' : '折叠全部变体' }}
       </NButton>
       <span class="topbar-spacer" />
@@ -2770,25 +2807,51 @@ onBeforeUnmount(() => {
         </thead>
         <tbody>
           <template v-for="item in displayRows" :key="item.row.asin || item.row._rowIndex">
-            <tr v-if="item.isSummary" class="parent-summary-row">
+            <tr
+              v-if="item.isSummary"
+              class="parent-summary-row"
+              :class="{ 'is-collapsed': isGroupCollapsed(item.groupKey) }"
+              @click="onSummaryRowClick(item.groupKey, $event)"
+            >
               <td class="select-col">
-                <button
-                  type="button"
-                  class="group-toggle"
-                  :class="{ collapsed: isGroupCollapsed(item.groupKey) }"
-                  :title="isGroupCollapsed(item.groupKey) ? `展开 ${item.groupSize} 个变体` : `折叠 ${item.groupSize} 个变体`"
-                  @click.stop="toggleGroup(item.groupKey)"
-                >
-                  {{ isGroupCollapsed(item.groupKey) ? '▸' : '▾' }} {{ item.groupSize }}
-                </button>
+                <div class="select-cell">
+                  <input
+                    type="checkbox"
+                    :title="`勾选这个父体下的 ${item.groupSize} 个变体`"
+                    :checked="groupSelectState(item.memberRows) === 'all'"
+                    :indeterminate.prop="groupSelectState(item.memberRows) === 'some'"
+                    @change="toggleGroupSelected(item.memberRows, $event.target.checked)"
+                  />
+                </div>
               </td>
               <td class="fix-left fix-last cell-name col-product-cell">
-                <div class="parent-summary-label" :title="parentSummaryTitle(item.row)">
-                  <span class="parent-summary-tag">父体合计</span>
-                  <a class="parent-summary-asin" :href="`https://www.amazon.com/dp/${item.row._parent.key}`" target="_blank" rel="noopener">{{ item.row._parent.key }}</a>
-                  <span class="parent-summary-sub">
-                    {{ item.row._parent.variants.length }} 个变体<template v-if="item.row._parent.variants.some((m) => m.product.category === '放弃')">（含放弃 {{ item.row._parent.variants.filter((m) => m.product.category === '放弃').length }} 个）</template>
-                  </span>
+                <div class="parent-summary-head">
+                  <button
+                    type="button"
+                    class="group-chevron"
+                    :class="{ open: !isGroupCollapsed(item.groupKey) }"
+                    :aria-expanded="!isGroupCollapsed(item.groupKey)"
+                    :title="isGroupCollapsed(item.groupKey) ? `展开 ${item.groupSize} 个变体` : `折叠 ${item.groupSize} 个变体`"
+                    @click.stop="toggleGroup(item.groupKey)"
+                  >
+                    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  </button>
+                  <div class="parent-summary-label" :title="parentSummaryTitle(item.row)">
+                    <div class="parent-summary-line">
+                      <span class="parent-summary-tag">父体合计</span>
+                      <a class="parent-summary-asin" :href="`https://www.amazon.com/dp/${item.row._parent.key}`" target="_blank" rel="noopener">{{ item.row._parent.key }}</a>
+                    </div>
+                    <span class="parent-summary-sub">
+                      {{ item.row._parent.variants.length }} 个变体<template v-if="item.row._parent.variants.some((m) => m.product.category === '放弃')"> · 含放弃 {{ item.row._parent.variants.filter((m) => m.product.category === '放弃').length }} 个</template><template v-if="isGroupCollapsed(item.groupKey)"> · 已折叠</template>
+                    </span>
+                    <div v-if="isGroupCollapsed(item.groupKey)" class="parent-summary-thumbs">
+                      <template v-for="r in item.memberRows.slice(0, 5)" :key="r.asin">
+                        <img v-if="amazonMainImageUrl(r)" :src="amazonMainImageUrl(r)" :alt="r.asin" :title="`${displayProductName(r) || ''} ${r.asin}`" loading="lazy" />
+                        <span v-else class="thumb-empty" :title="r.asin">—</span>
+                      </template>
+                      <span v-if="item.memberRows.length > 5" class="thumb-more">+{{ item.memberRows.length - 5 }}</span>
+                    </div>
+                  </div>
                 </div>
               </td>
               <td
@@ -2827,7 +2890,8 @@ onBeforeUnmount(() => {
               v-else
               :class="[
                 item.isGroupHead ? 'parent-row' : 'child-row',
-                item.isGroupHead && item.groupSize > 1 && !item.underSummary && !isGroupCollapsed(item.groupKey) ? 'group-open' : '',
+                item.underSummary ? 'variant-row' : '',
+                item.isLastVariant ? 'variant-last' : '',
                 isInventoryRowExpanded(item.row.asin) ? 'row-inventory-open' : '',
                 isAbandoned(item.row) ? 'row-abandoned' : '',
                 hasRestockNeed(item.row) ? 'row-need-restock' : '',
@@ -2851,12 +2915,13 @@ onBeforeUnmount(() => {
                 <button
                   v-if="item.isGroupHead && item.groupSize > 1 && !item.underSummary"
                   type="button"
-                  class="group-toggle"
-                  :class="{ collapsed: isGroupCollapsed(item.groupKey) }"
-                  :title="isGroupCollapsed(item.groupKey) ? '展开同父体的变体' : '折叠同父体的变体'"
-                  @click="toggleGroup(item.groupKey)"
+                  class="group-chevron group-chevron-sm"
+                  :class="{ open: !isGroupCollapsed(item.groupKey) }"
+                  :aria-expanded="!isGroupCollapsed(item.groupKey)"
+                  :title="isGroupCollapsed(item.groupKey) ? `展开 ${item.groupSize} 个变体` : `折叠 ${item.groupSize} 个变体`"
+                  @click.stop="toggleGroup(item.groupKey)"
                 >
-                  {{ isGroupCollapsed(item.groupKey) ? '▸' : '▾' }} {{ item.groupSize }}
+                  <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
                 </button>
               </td>
               <td class="fix-left fix-last cell-name cell-edit col-product-cell">
