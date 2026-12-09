@@ -418,7 +418,7 @@ export function buildCompactTableColumns(visibleColNames, groupOf = {}) {
       }
       continue
     }
-    const colClass = name === '静态补货' ? 'col-restock' : name === '备注' ? 'col-note' : 'col-extra'
+    const colClass = name === '静态补货' ? 'col-restock' : name === '补货档位' ? 'col-tier' : name === '备注' ? 'col-note' : 'col-extra'
     columns.push({
       id: name,
       kind: 'single',
