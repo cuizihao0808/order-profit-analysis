@@ -70,6 +70,11 @@ describe('每日 MCP 快照', () => {
     expect(inv).toMatchObject({ sellable: 9, reserved: 4, unsellable: 2, inbound: 12 })
   })
 
+  it('listing 的英文标题和父体带出来，供主数据补齐', () => {
+    const row = { storeCode: 'CZH', asin: 'B0A', parentAsin: 'B0P', itemName: 'Tactical Notebook A5', productNameCn: null }
+    expect(indexListings([{ data: { rows: [row] } }]).get('CZH::B0A')).toMatchObject({ title: 'Tactical Notebook A5', parentAsin: 'B0P', name: '' })
+  })
+
   it('只处理正常 / 新品和主数据里没有的新 ASIN，放弃的不管', () => {
     const products = [
       { shopCode: 'LPH', asin: 'B0A', category: '正常' },

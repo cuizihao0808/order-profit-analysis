@@ -165,6 +165,7 @@ const summary = []
 const warnings = []
 let snapshot = null
 const added = []
+const parentFixes = []
 
 /* ---------- 3. 主表窗口字段（需要 listings） ---------- */
 if (listingPages.length && latestSalesDate) {
@@ -258,6 +259,14 @@ if (listingPages.length && latestSalesDate) {
     }
     for (const k of OBSOLETE_RATE_KEYS) delete product[k]
     Object.assign(product, it.fields)
+    // 拉齐主数据：空着的品名 / 标题按 listing 补（不覆盖人工填的）；listing 说它挂在某个父体下、
+    // 主数据却把自己当父体的，改成 listing 的父体，页面才能按父体合在一组
+    if (!String(product.name || '').trim() && it.name) product.name = it.name
+    if (!String(product.productTitle || '').trim() && it.title) product.productTitle = it.title
+    if (it.parentAsin && it.parentAsin !== it.asin && (!product.parentAsin || product.parentAsin === product.asin)) {
+      parentFixes.push(`${it.shopCode} ${it.asin}：父体 ${product.parentAsin || '空'} → ${it.parentAsin}`)
+      product.parentAsin = it.parentAsin
+    }
   }
 }
 
@@ -330,6 +339,7 @@ if (snapshot) console.log(`主表：${snapshot.items.length} 个 ASIN 写回前7
 else console.log('主表：本次没有 listings 文件，主数据不动')
 console.log(`周快照：${weekWrites.length ? weekWrites.map((w) => w.meta.id + (w.replacedErp ? '（替换 ERP 导入）' : '')).join('、') : '无'}`)
 console.log(`新出现的 ASIN ${added.length} 个${added.length ? '：\n  ' + added.join('\n  ') : '：无'}`)
+if (parentFixes.length) console.log(`按 listing 改父体 ${parentFixes.length} 个：\n  ${parentFixes.join('\n  ')}`)
 console.log(`缺成本 ASIN ${missingCost.length} 个${missingCost.length ? '：\n  ' + missingCost.join('\n  ') : '：无'}`)
 if (warnings.length) console.log(`提醒 ${warnings.length} 条：\n  ${warnings.join('\n  ')}`)
 

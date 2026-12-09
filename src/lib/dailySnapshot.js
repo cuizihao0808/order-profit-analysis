@@ -89,6 +89,7 @@ export function indexListings(pages) {
         unsellable: 0,
         inbound: 0,
         name: '',
+        title: '',
         parentAsin: '',
         skus: [],
       }
@@ -99,6 +100,7 @@ export function indexListings(pages) {
         num(row.afnInboundWorkingQuantity) + num(row.afnInboundShippedQuantity) + num(row.afnInboundReceivingQuantity)
       prev.name = prev.name || String(row.productNameCn || '').trim()
       prev.parentAsin = prev.parentAsin || String(row.parentAsin || '').trim()
+      prev.title = prev.title || String(row.itemName || '').trim()
       if (row.sellerSku) prev.skus.push(String(row.sellerSku))
       map.set(key, prev)
     }
@@ -328,6 +330,7 @@ export function buildDailySnapshot({
       isNew,
       name: s30?.name || s7?.name || inv?.name || names[key] || '',
       parentAsin: inv?.parentAsin || '',
+      title: inv?.title || '',
       hasInventory: !!inv,
       fields: {
         sales7: s7 ? s7.units : 0,
