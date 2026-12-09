@@ -21,6 +21,7 @@ import {
 } from 'naive-ui'
 import focusConfig from './data/focusProducts.json'
 import { decideRestock } from './lib/restockRules.js'
+import { addDays, estimateProfit, referencePrices } from './lib/dailyFacts.js'
 import { prepareImportScan } from './lib/importScan.js'
 import { buildProductPatchTargets } from './lib/productUpdates.js'
 import {
@@ -96,9 +97,9 @@ const DEV_SESSION_KEY = 'opa:dev-session:v1'
 
 /** 表头分组：列名 → 组名；相邻同组的列合并成一个组头，不在表里的列不显示组名 */
 const COL_GROUPS = {
-  销售: ['销量', '昨日销量', '月销量', '月销售额', '月订单数', '日均销量', 'Vine赠品销量', '销售额', '平均日销', '含税销售额', '净销售额', '平均售价', '广告销售额', '广告销量', '多渠道销量'],
+  销售: ['销量', '昨日销量', '月销量', '月销售额', '昨日销售额', '昨日ROI', '7天ROI', '30天ROI', '60天销量', '60天销售额', '60天ROI', '90天销量', '90天销售额', '90天ROI', '月订单数', '日均销量', 'Vine赠品销量', '销售额', '平均日销', '含税销售额', '净销售额', '平均售价', '广告销售额', '广告销量', '多渠道销量'],
   利润: ['采购成本', '毛利润', '毛利率', 'ROI', '净毛利率', '平均毛利润', '合计成本', '头程成本', '采购均价', '头程均价'],
-  运营: ['广告费率', '广告花费', '退货率', '退款率', '昨日广告花费', '昨日广告订单', '昨日ACOS', '7天ACOS', '30天退货率', '30天退款率', '30天ACOS', '30天TACOS', '退货量', '退款量', '退款金额', '推广费', '平台费', 'FBA发货费'],
+  运营: ['广告费率', '广告花费', '退货率', '退款率', '昨日广告花费', '昨日广告订单', '昨日ACOS', '昨日TACOS', '昨日退货率', '昨日退款率', '7天ACOS', '30天退货率', '30天退款率', '30天ACOS', '30天TACOS', '60天ACOS', '60天TACOS', '60天退货率', '60天退款率', '90天ACOS', '90天TACOS', '90天退货率', '90天退款率', '退货量', '退款量', '退款金额', '推广费', '平台费', 'FBA发货费'],
   库存: ['可售', '入库中', '不可售', '预留', 'FBA总量', '本地仓库', '已下单', '补货用时'],
   补货: ['静态补货', '建议补货', '批次进度'],
 }
@@ -108,9 +109,11 @@ const GROUP_OF_COL = Object.fromEntries(Object.entries(COL_GROUPS).flatMap(([g, 
 
 /** 每日 MCP 列的时间窗口（列名是内部名） */
 const COL_WINDOWS = {
-  昨日: ['昨日销量', '昨日广告花费', '昨日广告订单', '昨日ACOS'],
-  前7天: ['销量', '销售额', '退货率', '退款率', '7天ACOS', '广告费率'],
-  前30天: ['月销量', '月销售额', '月订单数', '日均销量', 'Vine赠品销量', '30天退货率', '30天退款率', '30天ACOS', '30天TACOS'],
+  昨日: ['昨日销量', '昨日销售额', '昨日ROI', '昨日广告花费', '昨日广告订单', '昨日ACOS', '昨日TACOS', '昨日退货率', '昨日退款率'],
+  前7天: ['销量', '销售额', '7天ROI', '退货率', '退款率', '7天ACOS', '广告费率'],
+  前30天: ['月销量', '月销售额', '30天ROI', '月订单数', '日均销量', 'Vine赠品销量', '30天退货率', '30天退款率', '30天ACOS', '30天TACOS'],
+  前60天: ['60天销量', '60天销售额', '60天ROI', '60天ACOS', '60天TACOS', '60天退货率', '60天退款率'],
+  前90天: ['90天销量', '90天销售额', '90天ROI', '90天ACOS', '90天TACOS', '90天退货率', '90天退款率'],
 }
 const WINDOW_OF_COL = Object.fromEntries(Object.entries(COL_WINDOWS).flatMap(([w, cols]) => cols.map((c) => [c, w])))
 
@@ -202,6 +205,11 @@ const EXTRA_COLS = [
   { name: '昨日广告花费', key: 'adSpend1', type: 'display-money' },
   { name: '昨日广告订单', key: 'adOrders1', type: 'display-num' },
   { name: '昨日ACOS', key: 'adAcos1', type: 'display-pct' },
+  { name: '昨日销售额', key: 'factRevenue1', type: 'calc' },
+  { name: '昨日ROI', key: 'factRoi1', type: 'calc' },
+  { name: '昨日TACOS', key: 'factTacos1', type: 'calc' },
+  { name: '昨日退货率', key: 'factReturn1', type: 'calc' },
+  { name: '昨日退款率', key: 'factRefund1', type: 'calc' },
   { name: '7天ACOS', key: 'adAcos7', type: 'display-pct' },
   { name: '30天退货率', key: 'returnRate30', type: 'display-pct' },
   { name: '30天退款率', key: 'refundRate30', type: 'display-pct' },
@@ -209,6 +217,22 @@ const EXTRA_COLS = [
   { name: '30天TACOS', key: 'adAcoas', type: 'display-pct' },
   { name: '月销量', key: 'monthSales', type: 'display-num' },
   { name: '月销售额', key: 'monthRevenue', type: 'display-money' },
+  { name: '7天ROI', key: 'factRoi7', type: 'calc' },
+  { name: '30天ROI', key: 'factRoi30', type: 'calc' },
+  { name: '60天销量', key: 'fact60天销量', type: 'calc' },
+  { name: '60天销售额', key: 'fact60天销售额', type: 'calc' },
+  { name: '60天ROI', key: 'fact60天ROI', type: 'calc' },
+  { name: '90天销量', key: 'fact90天销量', type: 'calc' },
+  { name: '90天销售额', key: 'fact90天销售额', type: 'calc' },
+  { name: '90天ROI', key: 'fact90天ROI', type: 'calc' },
+  { name: '60天ACOS', key: 'fact60天ACOS', type: 'calc' },
+  { name: '60天TACOS', key: 'fact60天TACOS', type: 'calc' },
+  { name: '60天退货率', key: 'fact60天退货率', type: 'calc' },
+  { name: '60天退款率', key: 'fact60天退款率', type: 'calc' },
+  { name: '90天ACOS', key: 'fact90天ACOS', type: 'calc' },
+  { name: '90天TACOS', key: 'fact90天TACOS', type: 'calc' },
+  { name: '90天退货率', key: 'fact90天退货率', type: 'calc' },
+  { name: '90天退款率', key: 'fact90天退款率', type: 'calc' },
   { name: '月订单数', key: 'monthOrders', type: 'display-num' },
   { name: '日均销量', key: 'dailySales', type: 'display-dec' },
   { name: 'Vine赠品销量', key: 'vineGiftSales', type: 'display-num' },
@@ -266,6 +290,8 @@ const DAILY_COL_LABELS = {
   销售额: '前7天销售额',
   月销量: '前30天销量',
   月销售额: '前30天销售额',
+  '7天ROI': '前7天ROI',
+  '30天ROI': '前30天ROI',
   月订单数: '前30天订单数',
   日均销量: '前30天日均销量',
   广告费率: '前7天TACOS',
@@ -276,6 +302,20 @@ const DAILY_COL_LABELS = {
   '30天退款率': '前30天退款率',
   '30天ACOS': '前30天ACOS',
   '30天TACOS': '前30天TACOS',
+  '60天销量': '前60天销量',
+  '60天销售额': '前60天销售额',
+  '60天ROI': '前60天ROI',
+  '60天ACOS': '前60天ACOS',
+  '60天TACOS': '前60天TACOS',
+  '60天退货率': '前60天退货率',
+  '60天退款率': '前60天退款率',
+  '90天销量': '前90天销量',
+  '90天销售额': '前90天销售额',
+  '90天ROI': '前90天ROI',
+  '90天ACOS': '前90天ACOS',
+  '90天TACOS': '前90天TACOS',
+  '90天退货率': '前90天退货率',
+  '90天退款率': '前90天退款率',
 }
 /** 有时间窗口、但存在库存里的每日 MCP 列（表头说明用） */
 const INVENTORY_DAILY_COLS = new Set(['可售', '入库中', '不可售', '预留', 'FBA总量'])
@@ -285,7 +325,25 @@ const ACOS_TEXT = 'ACOS = 广告花费 / 广告销售额'
 const TACOS_TEXT = 'TACOS = 广告花费 / 销售额'
 const RETURN_TEXT = '退货件数 / 销量；退货按退回 FBA 仓的日期算'
 const REFUND_TEXT = '退款件数 / 销量；退款按亚马逊放款给买家的日期算'
+const ROI_TEXT = 'ROI = 毛利润 / 采购成本，毛利润按「区间利润」页的估算口径（逐日 MCP + 成本表）'
 const COL_FORMULAS = {
+  '60天ROI': ROI_TEXT,
+  '60天ACOS': ACOS_TEXT,
+  '60天TACOS': TACOS_TEXT,
+  '60天退货率': RETURN_TEXT,
+  '60天退款率': REFUND_TEXT,
+  '90天ROI': ROI_TEXT,
+  '90天ACOS': ACOS_TEXT,
+  '90天TACOS': TACOS_TEXT,
+  '90天退货率': RETURN_TEXT,
+  '90天退款率': REFUND_TEXT,
+  昨日ROI: ROI_TEXT,
+  昨日TACOS: TACOS_TEXT,
+  昨日退货率: RETURN_TEXT,
+  昨日退款率: REFUND_TEXT,
+  昨日销售额: 'Pending 订单按参考单价估算（同「区间利润」页），每天重拉会换成实际金额',
+  '7天ROI': ROI_TEXT,
+  '30天ROI': ROI_TEXT,
   昨日ACOS: `${ACOS_TEXT}（广告销售额按点击记，当天就准）`,
   '7天ACOS': ACOS_TEXT,
   '30天ACOS': ACOS_TEXT,
@@ -297,7 +355,20 @@ const COL_FORMULAS = {
   '30天退款率': REFUND_TEXT,
 }
 /** 30 天的率沿用 7 天同名指标的告警阈值 */
-const ALERT_NAME_OF_COL = { '30天TACOS': '广告费率', '30天退货率': '退货率', '30天退款率': '退款率' }
+const ALERT_NAME_OF_COL = {
+  '30天TACOS': '广告费率',
+  '30天退货率': '退货率',
+  '30天退款率': '退款率',
+  昨日TACOS: '广告费率',
+  昨日退货率: '退货率',
+  昨日退款率: '退款率',
+  '60天TACOS': '广告费率',
+  '60天退货率': '退货率',
+  '60天退款率': '退款率',
+  '90天TACOS': '广告费率',
+  '90天退货率': '退货率',
+  '90天退款率': '退款率',
+}
 
 function displayColName(name) {
   return DAILY_COL_LABELS[name] || name
@@ -318,6 +389,13 @@ function windowRangeText(win) {
   const m = dailyMeta.value
   if (!m) return ''
   if (win === '昨日') return `PT ${fmtMd(m.windows?.yesterday?.[0])} 一整天`
+  const longN = { 前60天: 60, 前90天: 90 }[win]
+  if (longN) {
+    if (!m.salesThrough) return ''
+    const missing = windowProfit.value[`d${longN}:missing`] || []
+    const base = `${fmtMd(addDays(m.salesThrough, -(longN - 1)))}–${fmtMd(m.salesThrough)}（PT，不含今天）`
+    return missing.length ? `${base}；逐日数据缺 ${missing.length} 天（${fmtMd(missing[0])} 起），补齐前不出数` : base
+  }
   const [from, to] = win === '前7天' ? m.windows?.sales7 || [] : m.windows?.sales30 || []
   return `${fmtMd(from)}–${fmtMd(to)}（PT，不含今天）`
 }
@@ -331,9 +409,8 @@ function headerTitle(name) {
   if (!win) return ''
   const lines = [`每日 MCP ${win}：${windowRangeText(win)}`]
   if (COL_FORMULAS[name]) lines.push(COL_FORMULAS[name])
-  if (GROUP_OF_COL[name] === '销售') lines.push('已扣 Vine')
+  if (GROUP_OF_COL[name] === '销售' && FACT_COLS[name]?.field !== 'roi') lines.push('已扣 Vine')
   if (name === '销售额' || name === '月销售额') lines.push(`${fmtMd(m.unsettledFrom)} 之后几天的金额还没收敛，偏低，每天重拉会补上`)
-  if (win === '昨日') lines.push('昨日销售额大半还是 Pending（记 0），所以不放主表')
   if (DAILY_RATE_KEYS[name]) lines.push('周口径在展开行「周利润」里')
   return lines.join('\n')
 }
@@ -358,12 +435,12 @@ function compactHeaderTitle(col) {
   return lines.join('\n')
 }
 
+function winLineClass(w) {
+  return { 'win-yesterday': w === '昨日', 'win-7d': w === '前7天', 'win-30d': w !== '昨日' && w !== '前7天' }
+}
+
 function windowSlotTitle(col, win) {
   if (col.slots[win]) return headerTitle(col.slots[win])
-  if (win === '昨日') {
-    if (col.id === 'metric-revenue') return '昨日销售额大半还是 Pending（记 0），所以不放主表'
-    if (col.id === 'metric-tacos') return '昨日销售额大半还是 Pending，不算昨日 TACOS'
-  }
   return ''
 }
 
@@ -425,11 +502,18 @@ const DEFAULT_VISIBLE_ORDER = [
   '销售额',
   '月销量',
   '月销售额',
+  '7天ROI',
+  '30天ROI',
   '月订单数',
   '日均销量',
   '昨日广告花费',
   '昨日广告订单',
+  '昨日销售额',
+  '昨日ROI',
   '昨日ACOS',
+  '昨日TACOS',
+  '昨日退货率',
+  '昨日退款率',
   '退货率',
   '退款率',
   '7天ACOS',
@@ -438,6 +522,20 @@ const DEFAULT_VISIBLE_ORDER = [
   '30天退款率',
   '30天ACOS',
   '30天TACOS',
+  '60天销量',
+  '60天销售额',
+  '60天ROI',
+  '90天销量',
+  '90天销售额',
+  '90天ROI',
+  '60天ACOS',
+  '60天TACOS',
+  '60天退货率',
+  '60天退款率',
+  '90天ACOS',
+  '90天TACOS',
+  '90天退货率',
+  '90天退款率',
   '静态补货',
   '建议补货',
   '备注',
@@ -464,6 +562,157 @@ const currentWeekId = ref('') // 始终是最新一周（weeks[0]）
 const currentWeek = ref(null) // { columns, rows: [{ asin, values }] }
 /** 最新一份每日 MCP 快照的元信息：{ pulledOn, salesThrough, windows, unsettledFrom, count } */
 const dailyMeta = ref(null)
+/** 逐日 MCP 数据 + 成本表（/api/daily-facts），主表前 7 / 30 天 ROI 用 */
+const dailyFacts = ref(null)
+/**
+ * 从逐日数据现算的列：列名 → { win: dailyMeta.windows 里的窗口, field: estimateProfit 行字段, fmt }
+ * 昨日销售额里的 Pending 按参考单价补，所以昨日的销售额 / ROI / TACOS 也能看
+ */
+const FACT_COLS = {
+  昨日销售额: { win: 'yesterday', field: 'revenue', fmt: 'money' },
+  昨日ROI: { win: 'yesterday', field: 'roi', fmt: 'roi' },
+  昨日TACOS: { win: 'yesterday', field: 'adRate', fmt: 'pct' },
+  昨日退货率: { win: 'yesterday', field: 'returnRate', fmt: 'pct' },
+  昨日退款率: { win: 'yesterday', field: 'refundRate', fmt: 'pct' },
+  '7天ROI': { win: 'sales7', field: 'roi', fmt: 'roi' },
+  '30天ROI': { win: 'sales30', field: 'roi', fmt: 'roi' },
+  '60天销量': { win: 'd60', field: 'units', fmt: 'int' },
+  '60天销售额': { win: 'd60', field: 'revenue', fmt: 'money' },
+  '60天ROI': { win: 'd60', field: 'roi', fmt: 'roi' },
+  '60天ACOS': { win: 'd60', field: 'acos', fmt: 'pct' },
+  '60天TACOS': { win: 'd60', field: 'adRate', fmt: 'pct' },
+  '60天退货率': { win: 'd60', field: 'returnRate', fmt: 'pct' },
+  '60天退款率': { win: 'd60', field: 'refundRate', fmt: 'pct' },
+  '90天销量': { win: 'd90', field: 'units', fmt: 'int' },
+  '90天销售额': { win: 'd90', field: 'revenue', fmt: 'money' },
+  '90天ROI': { win: 'd90', field: 'roi', fmt: 'roi' },
+  '90天ACOS': { win: 'd90', field: 'acos', fmt: 'pct' },
+  '90天TACOS': { win: 'd90', field: 'adRate', fmt: 'pct' },
+  '90天退货率': { win: 'd90', field: 'returnRate', fmt: 'pct' },
+  '90天退款率': { win: 'd90', field: 'refundRate', fmt: 'pct' },
+}
+/** 逐日数据算的长窗口：截至 salesThrough 往前 N 天 */
+const LONG_WINDOW_DAYS = { d60: 60, d90: 90 }
+/** 各窗口的估算利润（和「区间利润」页同一套 estimateProfit），key = 店铺简码::ASIN */
+const windowProfit = computed(() => {
+  const facts = dailyFacts.value
+  const windows = dailyMeta.value?.windows
+  const out = {}
+  if (!facts?.days?.length || !windows) return out
+  const refs = referencePrices(facts.days)
+  const T = dailyMeta.value?.salesThrough
+  for (const win of new Set(Object.values(FACT_COLS).map((c) => c.win))) {
+    const n = LONG_WINDOW_DAYS[win]
+    const [from, to] = n ? (T ? [addDays(T, -(n - 1)), T] : []) : windows[win] || []
+    if (!from || !to) continue
+    const est = estimateProfit({ days: facts.days, from, to, costs: facts.costs?.items || {}, refPrices: refs })
+    // 长窗口缺天就不出数：残缺的区间加出来的销量 / ROI 会误导
+    out[win] = est.missingDays.length ? null : est.rows
+    if (n) out[`${win}:missing`] = est.missingDays
+  }
+  return out
+})
+function rowFactValue(row, colName) {
+  if (row?._parent) return parentValue(row, colName)
+  const spec = FACT_COLS[colName]
+  const rows = spec && windowProfit.value[spec.win]
+  const asin = String(row?.asin || '').trim()
+  const r = rows?.get(`${shopCodeOf(rowShopName(row))}::${asin}`)
+  if (!r) return NaN
+  if (spec.field === 'acos') return r.adSales > 0 ? Math.round((r.adCost / r.adSales) * 10000) / 100 : NaN
+  const v = r[spec.field]
+  return v == null ? NaN : Number(v)
+}
+function factCellText(row, colName) {
+  return fmtFactValue(rowFactValue(row, colName), FACT_COLS[colName].fmt)
+}
+function fmtFactValue(v, fmt) {
+  if (!Number.isFinite(v)) return ''
+  if (fmt === 'money') return `${v < 0 ? '-' : ''}$${fmtNum(Math.abs(v), 2)}`
+  if (fmt === 'pct') return `${v.toFixed(2)}%`
+  if (fmt === 'int') return String(Math.round(v))
+  if (fmt === 'dec') return v.toFixed(2)
+  return formatRoi(v)
+}
+
+/* ---------- 父体合计行：同父 ASIN 的变体先把分子 / 分母加起来，再用子行同一个公式算率 ---------- */
+const shopCodeById = computed(() => new Map(shops.value.map((s) => [s.id, shopCodeOf(s.name)])))
+/** 父 ASIN → 主数据里的全部变体（不分分类：标「放弃」但还在卖的也算进合计） */
+const familyByParent = computed(() => {
+  const map = new Map()
+  for (const p of products.value) {
+    const key = normalizeAsinKey(p.parentAsin || p.asin)
+    if (!key) continue
+    if (!map.has(key)) map.set(key, [])
+    map.get(key).push({ product: p, factKey: `${shopCodeById.value.get(p.shopId) || ''}::${p.asin}` })
+  }
+  return map
+})
+/**
+ * 父体合计的列：win + field 从逐日估算利润按窗口加总；sum 直接加主数据字段（逐日数据里没有订单数）。
+ * 销售额 / TACOS 用实际金额（amount），和子行的前 7 / 30 天字段一致；FACT_COLS 的列沿用它们自己的口径。
+ */
+const PARENT_COLS = {
+  ...FACT_COLS,
+  昨日销量: { win: 'yesterday', field: 'units', fmt: 'int' },
+  昨日广告花费: { win: 'yesterday', field: 'adCost', fmt: 'money' },
+  昨日广告订单: { sum: 'adOrders1', fmt: 'int' },
+  昨日ACOS: { win: 'yesterday', field: 'acos', fmt: 'pct' },
+  销量: { win: 'sales7', field: 'units', fmt: 'int' },
+  销售额: { win: 'sales7', field: 'amount', fmt: 'money' },
+  '7天ACOS': { win: 'sales7', field: 'acos', fmt: 'pct' },
+  广告费率: { win: 'sales7', field: 'tacos', fmt: 'pct' },
+  退货率: { win: 'sales7', field: 'returnRate', fmt: 'pct' },
+  退款率: { win: 'sales7', field: 'refundRate', fmt: 'pct' },
+  月销量: { win: 'sales30', field: 'units', fmt: 'int' },
+  月销售额: { win: 'sales30', field: 'amount', fmt: 'money' },
+  月订单数: { sum: 'monthOrders', fmt: 'int' },
+  日均销量: { win: 'sales30', field: 'daily', fmt: 'dec' },
+  Vine赠品销量: { win: 'sales30', field: 'vine', fmt: 'int' },
+  '30天ACOS': { win: 'sales30', field: 'acos', fmt: 'pct' },
+  '30天TACOS': { win: 'sales30', field: 'tacos', fmt: 'pct' },
+  '30天退货率': { win: 'sales30', field: 'returnRate', fmt: 'pct' },
+  '30天退款率': { win: 'sales30', field: 'refundRate', fmt: 'pct' },
+}
+const FAMILY_SUM_FIELDS = ['units', 'vine', 'amount', 'revenue', 'adCost', 'adSales', 'returnUnits', 'refundUnits', 'profit', 'purchase']
+function familyWindowSum(row, win) {
+  const rows = windowProfit.value[win]
+  if (!rows) return null
+  const t = Object.fromEntries(FAMILY_SUM_FIELDS.map((f) => [f, 0]))
+  let hit = false
+  for (const m of row._parent.members) {
+    const r = rows.get(m.factKey)
+    if (!r) continue
+    hit = true
+    for (const f of FAMILY_SUM_FIELDS) t[f] += Number(r[f]) || 0
+  }
+  return hit ? t : null
+}
+const ratio2 = (a, b, mul = 1) => (b > 0 ? Math.round((a / b) * mul * 100) / 100 : NaN)
+function familyMetric(t, field) {
+  if (!t) return NaN
+  if (field === 'roi') return ratio2(t.profit, t.purchase)
+  if (field === 'adRate') return ratio2(t.adCost, t.revenue, 100)
+  if (field === 'tacos') return ratio2(t.adCost, t.amount, 100)
+  if (field === 'acos') return ratio2(t.adCost, t.adSales, 100)
+  if (field === 'returnRate') return ratio2(t.returnUnits, t.units, 100)
+  if (field === 'refundRate') return ratio2(t.refundUnits, t.units, 100)
+  if (field === 'daily') return Math.round((t.units / 30) * 100) / 100
+  return Math.round((Number(t[field]) || 0) * 100) / 100
+}
+function parentValue(row, colName) {
+  const spec = PARENT_COLS[colName]
+  if (!spec) return NaN
+  if (spec.sum) return row._parent.members.reduce((a, m) => a + (Number(m.product[spec.sum]) || 0), 0)
+  return familyMetric(familyWindowSum(row, spec.win), spec.field)
+}
+function parentCell(row, colName) {
+  const spec = PARENT_COLS[colName]
+  return spec ? fmtFactValue(parentValue(row, colName), spec.fmt) : ''
+}
+function parentSummaryTitle(row) {
+  return row._parent.variants.map((m) => `${m.product.asin}（${m.product.name || ''}${m.product.category === '放弃' ? '，放弃' : ''}）`).join('\n')
+}
 /** 北京时间 16:00 后能拉前一天；过了这个点今天还没拉，或者更早以前的数据，标黄提醒 */
 const dailyStale = computed(() => {
   const m = dailyMeta.value
@@ -783,6 +1032,7 @@ async function patchWeekNote(asin, note) {
  */
 function getCell(row, colName) {
   if (!row) return ''
+  if (row._parent) return parentCell(row, colName)
   const product = rowProduct(row)
 
   if (colName === 'FNSKU') {
@@ -814,6 +1064,7 @@ function getCell(row, colName) {
     }
     if (extra.type === 'calc') {
       if (extra.key === 'roi') return formatRoi(rowRoi(row))
+      if (FACT_COLS[colName]) return factCellText(row, colName)
       if (extra.key === 'suggestedQty') {
         const v = suggestedView(row)
         return v.qty ? `${v.qty} · ${v.sub}` : v.sub
@@ -1161,6 +1412,7 @@ function isAbandoned(row) {
 function cellAlertClass(row, colName) {
   if (!row) return ''
   if (colName === 'ROI') return isWeekFieldAlert('ROI', rowRoi(row)) ? 'alert-red' : ''
+  if (FACT_COLS[colName]?.field === 'roi') return isWeekFieldAlert('ROI', rowFactValue(row, colName)) ? 'alert-red' : ''
   const alertName = ALERT_NAME_OF_COL[colName] || colName
   if (alertName === '广告费率' || alertName === '退款率' || alertName === '退货率' || alertName === '毛利润') {
     return isWeekFieldAlert(alertName, getCell(row, colName)) ? 'alert-red' : ''
@@ -1296,6 +1548,19 @@ const visibleRows = computed(() => {
 })
 
 const tableRows = computed(() => flattenGroups(groups.value))
+/** 主表实际渲染的行：多变体（按主数据数，含「放弃」）的组前面插一行父体合计 */
+const displayRows = computed(() => {
+  const out = []
+  for (const g of groups.value) {
+    const members = familyByParent.value.get(g.key) || []
+    const variants = members.filter((m) => normalizeAsinKey(m.product.asin) !== g.key)
+    if (variants.length >= 2) {
+      out.push({ row: { asin: `__parent__${g.key}`, values: [], _parent: { key: g.key, members, variants } }, isSummary: true })
+    }
+    out.push(...flattenGroups([g]))
+  }
+  return out
+})
 
 const visibleAsinList = computed(() => {
   const list = []
@@ -1716,6 +1981,16 @@ async function loadDailyMeta() {
   }
 }
 
+/** 逐日数据只给 ROI 列用，拿不到时 ROI 显示 — */
+async function loadDailyFacts() {
+  try {
+    const r = await fetch('/api/daily-facts', { cache: 'no-store' })
+    dailyFacts.value = r.ok ? await r.json() : null
+  } catch {
+    dailyFacts.value = null
+  }
+}
+
 async function loadRestockConfig() {
   const [r, basis] = await Promise.all([
     fetch('/api/restock-config', { cache: 'no-store' }),
@@ -1761,7 +2036,7 @@ function ensurePlanShop() {
 async function bootstrap() {
   try {
     status.value = '正在加载...'
-    await Promise.all([loadShops(), loadProducts(), loadWeeks(), loadRestockConfig(), loadDailyMeta()])
+    await Promise.all([loadShops(), loadProducts(), loadWeeks(), loadRestockConfig(), loadDailyMeta(), loadDailyFacts()])
     await Promise.all([
       loadLatestWeek(),
       loadReplenishment().catch((e) => showToast('补货计划加载失败：' + (e.message || e), 'error')),
@@ -2215,7 +2490,7 @@ async function doImport(weekIds) {
     })
     const data = await r.json()
     importResult.value = data.results
-    await Promise.all([loadShops(), loadProducts(), loadWeeks(), loadRestockConfig(), loadDailyMeta()])
+    await Promise.all([loadShops(), loadProducts(), loadWeeks(), loadRestockConfig(), loadDailyMeta(), loadDailyFacts()])
     resetTrendWeeks()
     await loadLatestWeek()
     // 刷新扫描列表
@@ -2603,8 +2878,52 @@ onBeforeUnmount(() => {
           </tr>
         </thead>
         <tbody>
-          <template v-for="item in tableRows" :key="item.row.asin || item.row._rowIndex">
+          <template v-for="item in displayRows" :key="item.row.asin || item.row._rowIndex">
+            <tr v-if="item.isSummary" class="parent-summary-row">
+              <td class="select-col"></td>
+              <td class="fix-left fix-last cell-name col-product-cell">
+                <div class="parent-summary-label" :title="parentSummaryTitle(item.row)">
+                  <span class="parent-summary-tag">父体合计</span>
+                  <a class="parent-summary-asin" :href="`https://www.amazon.com/dp/${item.row._parent.key}`" target="_blank" rel="noopener">{{ item.row._parent.key }}</a>
+                  <span class="parent-summary-sub">
+                    {{ item.row._parent.variants.length }} 个变体<template v-if="item.row._parent.variants.some((m) => m.product.category === '放弃')">（含放弃 {{ item.row._parent.variants.filter((m) => m.product.category === '放弃').length }} 个）</template>
+                  </span>
+                </div>
+              </td>
+              <td
+                v-for="col in compactCols"
+                :key="col.id + '-sum-' + item.row._parent.key"
+                :class="[
+                  col.colClass,
+                  {
+                    num: isCompactNumeric(col),
+                    'cell-stacked': col.kind === 'window-axis' || col.kind === 'windowed' || col.kind === 'window-extra',
+                    'group-start': groupStartCols.has(col.id),
+                  },
+                ]"
+              >
+                <div v-if="col.kind === 'window-axis'" class="win-stack win-axis" :style="{ '--win-rows': activeWindows.length }">
+                  <div v-for="w in activeWindows" :key="w" class="win-line win-axis-label" :class="winLineClass(w)">{{ w }}</div>
+                </div>
+                <div v-else-if="col.kind === 'windowed'" class="win-stack" :style="{ '--win-rows': activeWindows.length }">
+                  <div v-for="w in activeWindows" :key="w" class="win-line" :class="winLineClass(w)" :title="windowSlotTitle(col, w)">
+                    <span v-if="windowCell(item.row, col.slots[w])" :class="windowCell(item.row, col.slots[w]).cls">{{ windowCell(item.row, col.slots[w]).text }}</span>
+                  </div>
+                </div>
+                <div v-else-if="col.kind === 'window-extra'" class="win-stack win-extra-stack" :style="{ '--win-rows': activeWindows.length }">
+                  <div v-for="w in activeWindows" :key="w" class="win-line win-extra-line" :class="winLineClass(w)">
+                    <span v-if="windowExtraItems(item.row, col, w).length" class="win-extra-val">
+                      <template v-for="(part, idx) in windowExtraItems(item.row, col, w)" :key="part.col">
+                        <span v-if="idx" class="win-extra-sep"> · </span>
+                        <span class="win-extra-k">{{ part.label }}</span>{{ ' ' }}<span class="win-extra-v">{{ part.value }}</span>
+                      </template>
+                    </span>
+                  </div>
+                </div>
+              </td>
+            </tr>
             <tr
+              v-else
               :class="[
                 item.isGroupHead ? 'parent-row' : 'child-row',
                 isInventoryRowExpanded(item.row.asin) ? 'row-inventory-open' : '',
@@ -2721,7 +3040,7 @@ onBeforeUnmount(() => {
                       v-for="w in activeWindows"
                       :key="w"
                       class="win-line win-axis-label"
-                      :class="{ 'win-yesterday': w === '昨日', 'win-7d': w === '前7天', 'win-30d': w === '前30天' }"
+                      :class="winLineClass(w)"
                       :title="windowRangeText(w)"
                     >{{ w }}</div>
                   </div>
@@ -2732,7 +3051,7 @@ onBeforeUnmount(() => {
                       v-for="w in activeWindows"
                       :key="w"
                       class="win-line"
-                      :class="{ 'win-yesterday': w === '昨日', 'win-7d': w === '前7天', 'win-30d': w === '前30天' }"
+                      :class="winLineClass(w)"
                       :title="windowSlotTitle(col, w)"
                     >
                       <span v-if="windowCell(item.row, col.slots[w])" :class="windowCell(item.row, col.slots[w]).cls">{{ windowCell(item.row, col.slots[w]).text }}</span>
@@ -2745,7 +3064,7 @@ onBeforeUnmount(() => {
                       v-for="w in activeWindows"
                       :key="w"
                       class="win-line win-extra-line"
-                      :class="{ 'win-yesterday': w === '昨日', 'win-7d': w === '前7天', 'win-30d': w === '前30天' }"
+                      :class="winLineClass(w)"
                       :title="windowExtraTitle(col, w)"
                     >
                       <span v-if="windowExtraItems(item.row, col, w).length" class="win-extra-val">

@@ -18,6 +18,8 @@ export { addDays }
 export const RATE_CNY = 6.6
 /** 佣金统一按销售额的 15% */
 export const COMMISSION_RATE = 0.15
+/** 国际运费（头程）不进估算利润：ERP 周表的头程成本 / FBA国际物流运费都是 0，跟 ERP 对齐（2026-12-09 定） */
+export const DEDUCT_FIRST_LEG = false
 /** 拉取时 T（PT 昨天）往前满这么多天的日子，金额视为已收敛 */
 export const SETTLE_DAYS = 4
 
@@ -271,9 +273,10 @@ export function referencePrices(days) {
  * 区间估算利润（领星「订单利润」口径，按下单日）：
  *   预估销售额 = 已收敛日用实际金额；未收敛日 = max(已回填金额, 销量 × 参考单价)
  *   毛利润 = 预估销售额 − 佣金(15%) − FBA 配送费 + 退款净额 − 广告花费
- *            − 采购成本 − 头程 − Vine 赠品成本
- *   采购成本 = 采购单价 × (销量 − 可再售退货)；头程 = 头程单价 × 销量
- *   Vine 赠品成本 = Vine 件数 × (采购单价 + 头程单价 + FBA 费)
+ *            − 采购成本 − Vine 赠品成本
+ *   采购成本 = 采购单价 × (销量 − 可再售退货)
+ *   Vine 赠品成本 = Vine 件数 × (采购单价 + FBA 费)
+ *   国际运费（头程）不扣，见 DEDUCT_FIRST_LEG；firstLeg 字段恒为 0
  *   不含：仓储费、促销折扣、推广费、入库配置费（MCP 没有）
  * costs：costs.json 的 items（key → { unitCostCny, firstLegCny, fbaPeak, fbaOffPeak, price }）
  * 返回 Map(key → 行)，行里 flags 列出算不准的原因。
@@ -324,7 +327,7 @@ export function estimateProfit({ days, from, to, costs = {}, refPrices }) {
       }
       const fbaUnit = c ? num(peak ? c.fbaPeak : c.fbaOffPeak) : 0
       const unitCost = c && c.unitCostCny != null ? num(c.unitCostCny) / RATE_CNY : 0
-      const unitFirstLeg = c && c.firstLegCny != null ? num(c.firstLegCny) / RATE_CNY : 0
+      const unitFirstLeg = DEDUCT_FIRST_LEG && c && c.firstLegCny != null ? num(c.firstLegCny) / RATE_CNY : 0
       const vine = num(it.vine)
       const sellable = num(it.sellableReturns)
       if ((units || vine) && !c) r.flags.add('缺成本')

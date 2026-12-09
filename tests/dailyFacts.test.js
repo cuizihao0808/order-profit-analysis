@@ -126,16 +126,16 @@ describe('estimateProfit', () => {
     expect(r.filled).toBe(60)
   })
 
-  it('computes ERP-style gross profit with vine and first leg', () => {
+  it('computes ERP-style gross profit with vine, ignoring first leg', () => {
     const { rows } = estimateProfit({ days, from: '2026-12-01', to: '2026-12-01', costs })
     const r = rows.get('TZH::B1')
-    // 200 − 30 佣金 − 50 FBA − 18 退款 − 30 广告 − 45 采购(9件×5) − 10 头程(10×1) − 11 Vine(1×(5+1+5))
+    // 200 − 30 佣金 − 50 FBA − 18 退款 − 30 广告 − 45 采购(9件×5) − 10 Vine(1×(5+5))；头程不扣
     expect(r.commission).toBe(30)
     expect(r.fba).toBe(50)
     expect(r.purchase).toBe(45)
-    expect(r.firstLeg).toBe(10)
-    expect(r.vineCost).toBe(11)
-    expect(r.profit).toBe(6)
+    expect(r.firstLeg).toBe(0)
+    expect(r.vineCost).toBe(10)
+    expect(r.profit).toBe(17)
     expect(r.flags).toEqual([])
   })
 
@@ -159,8 +159,9 @@ describe('estimateProfit', () => {
     const v = week.rows[0].values
     expect(week.source).toBe('mcp')
     expect(v[col['店铺']]).toBe('TZH-主店二号')
-    expect(v[col['毛利润']]).toBe('6.00')
+    expect(v[col['毛利润']]).toBe('17.00')
     expect(v[col['采购成本']]).toBe('-45.00')
+    expect(v[col['头程成本']]).toBe('0.00')
     expect(v[col['广告费率']]).toBe('15.00%')
   })
 })

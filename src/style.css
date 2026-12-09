@@ -591,6 +591,36 @@ table.main-table tbody tr.child-row td.col-product-cell {
   padding-left: 16px !important;
 }
 
+/* 父体合计行：变体汇总，底色略深、左侧蓝条，和变体行区分 */
+table.main-table tbody tr.parent-summary-row td {
+  background: rgba(59, 130, 246, 0.07);
+  border-bottom-width: 2px !important;
+}
+table.main-table tbody tr.parent-summary-row td.select-col {
+  box-shadow: inset 3px 0 0 #60a5fa;
+}
+.parent-summary-label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding-left: 4px;
+}
+.parent-summary-tag {
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+  color: #93c5fd;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(147, 197, 253, 0.4);
+}
+.parent-summary-sub {
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--text-muted, rgba(255, 255, 255, 0.55));
+}
+
 /* 行状态高亮 */
 table.main-table tbody tr.row-need-restock td.select-col {
   box-shadow: inset 3px 0 0 #f59e0b, inset 0 -1px 0 rgba(255, 255, 255, 0.04);
@@ -625,7 +655,7 @@ table.main-table tbody tr.row-inventory-open.row-need-restock td.select-col {
   display: grid;
   grid-template-rows: repeat(var(--win-rows, 3), 1fr);
   height: 100%;
-  min-height: 95px;
+  min-height: calc(var(--win-rows, 3) * 29px + 8px);
   padding: 4px 0;
 }
 .win-line {
@@ -1657,4 +1687,13 @@ table.main-table tbody tr.inventory-row:hover td {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+.parent-summary-asin {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-strong);
+  text-decoration: none;
+}
+.parent-summary-asin:hover {
+  text-decoration: underline;
 }

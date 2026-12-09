@@ -11,11 +11,14 @@ import { toNum } from './weekSnapshot.js'
  * 主表两组按时间窗口排的列：每组都是 昨日 → 前 7 天 → 前 30 天。
  * 列名是内部名（周表沿用的「销量 / 广告费率 / 退货率」就是前 7 天，「月销量」等是前 30 天）。
  */
-export const SALES_COL_SEQUENCE = ['昨日销量', '销量', '销售额', '月销量', '月销售额', '月订单数', '日均销量', 'Vine赠品销量']
+export const SALES_COL_SEQUENCE = ['昨日销量', '昨日销售额', '昨日ROI', '销量', '销售额', '7天ROI', '月销量', '月销售额', '30天ROI', '月订单数', '日均销量', 'Vine赠品销量', '60天销量', '60天销售额', '60天ROI', '90天销量', '90天销售额', '90天ROI']
 export const OPS_COL_SEQUENCE = [
   '昨日广告花费',
   '昨日广告订单',
   '昨日ACOS',
+  '昨日TACOS',
+  '昨日退货率',
+  '昨日退款率',
   '退货率',
   '退款率',
   '7天ACOS',
@@ -24,6 +27,14 @@ export const OPS_COL_SEQUENCE = [
   '30天退款率',
   '30天ACOS',
   '30天TACOS',
+  '60天ACOS',
+  '60天TACOS',
+  '60天退货率',
+  '60天退款率',
+  '90天ACOS',
+  '90天TACOS',
+  '90天退货率',
+  '90天退款率',
 ]
 
 /** 把 sequence 里出现的列按 sequence 的顺序聚到一起，放在其中最靠前那一列的位置 */
@@ -198,11 +209,11 @@ export function flattenGroups(groups) {
 /* ================= 表头 / 单元格 ================= */
 
 /** 时间窗口在堆叠单元格内自上而下的排列顺序 */
-export const STACKED_WINDOWS = ['昨日', '前7天', '前30天']
+export const STACKED_WINDOWS = ['昨日', '前7天', '前30天', '前60天', '前90天']
 
 /**
  * 主表紧凑列规格：
- * - 6 个核心指标（销量 / 销售额 / ACOS / TACOS / 退货率 / 退款率）连成一片，按 昨日 / 前7天 / 前30天 纵向三行对齐
+ * - 7 个核心指标（销量 / 销售额 / ROI / ACOS / TACOS / 退货率 / 退款率）连成一片，按 昨日 / 前7天 / 前30天 纵向三行对齐
  * - 单窗口补充项（昨日广告花费·订单、前30天订单·日均）收拢到紧邻右侧的同三行「昨广 / 30天」列，不打断横向视线
  * - 产品分类嵌入左侧「产品」列，建议补货与批次进度合并
  */
@@ -214,7 +225,7 @@ export const COMPACT_COL_SPECS = [
     group: '销售',
     numeric: true,
     colClass: 'col-sales',
-    slots: { 昨日: '昨日销量', 前7天: '销量', 前30天: '月销量' },
+    slots: { 昨日: '昨日销量', 前7天: '销量', 前30天: '月销量', 前60天: '60天销量', 前90天: '90天销量' },
   },
   {
     id: 'metric-revenue',
@@ -223,7 +234,16 @@ export const COMPACT_COL_SPECS = [
     group: '销售',
     numeric: true,
     colClass: 'col-revenue',
-    slots: { 前7天: '销售额', 前30天: '月销售额' },
+    slots: { 昨日: '昨日销售额', 前7天: '销售额', 前30天: '月销售额', 前60天: '60天销售额', 前90天: '90天销售额' },
+  },
+  {
+    id: 'metric-roi',
+    kind: 'windowed',
+    label: 'ROI',
+    group: '销售',
+    numeric: true,
+    colClass: 'col-rate',
+    slots: { 昨日: '昨日ROI', 前7天: '7天ROI', 前30天: '30天ROI', 前60天: '60天ROI', 前90天: '90天ROI' },
   },
   {
     id: 'metric-acos',
@@ -232,7 +252,7 @@ export const COMPACT_COL_SPECS = [
     group: '运营',
     numeric: true,
     colClass: 'col-rate',
-    slots: { 昨日: '昨日ACOS', 前7天: '7天ACOS', 前30天: '30天ACOS' },
+    slots: { 昨日: '昨日ACOS', 前7天: '7天ACOS', 前30天: '30天ACOS', 前60天: '60天ACOS', 前90天: '90天ACOS' },
   },
   {
     id: 'metric-tacos',
@@ -241,7 +261,7 @@ export const COMPACT_COL_SPECS = [
     group: '运营',
     numeric: true,
     colClass: 'col-rate',
-    slots: { 前7天: '广告费率', 前30天: '30天TACOS' },
+    slots: { 昨日: '昨日TACOS', 前7天: '广告费率', 前30天: '30天TACOS', 前60天: '60天TACOS', 前90天: '90天TACOS' },
   },
   {
     id: 'metric-return',
@@ -250,7 +270,7 @@ export const COMPACT_COL_SPECS = [
     group: '运营',
     numeric: true,
     colClass: 'col-rate',
-    slots: { 前7天: '退货率', 前30天: '30天退货率' },
+    slots: { 昨日: '昨日退货率', 前7天: '退货率', 前30天: '30天退货率', 前60天: '60天退货率', 前90天: '90天退货率' },
   },
   {
     id: 'metric-refund',
@@ -259,7 +279,7 @@ export const COMPACT_COL_SPECS = [
     group: '运营',
     numeric: true,
     colClass: 'col-rate',
-    slots: { 前7天: '退款率', 前30天: '30天退款率' },
+    slots: { 昨日: '昨日退款率', 前7天: '退款率', 前30天: '30天退款率', 前60天: '60天退款率', 前90天: '90天退款率' },
   },
   {
     id: 'window-extra',

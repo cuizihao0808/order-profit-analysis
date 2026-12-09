@@ -130,7 +130,7 @@ const kpis = computed(() => {
     { label: '销量', value: fmtNum(t.units, 0), sub: t.vine ? `另有 Vine ${t.vine} 件` : '' },
     { label: '预估销售额', value: money(t.revenue), sub: t.filled ? `其中 Pending 补价 ${money(t.filled)}` : '' },
     { label: '广告花费', value: money(t.adCost), sub: `广告费率 ${pct(t.adRate)}` },
-    { label: '采购 + 头程', value: money(t.purchase + t.firstLeg), sub: t.vineCost ? `Vine 成本 ${money(t.vineCost)}` : '' },
+    { label: '采购成本', value: money(t.purchase), sub: t.vineCost ? `Vine 成本 ${money(t.vineCost)}` : '' },
     { label: '估算毛利润', value: money(t.profit), sub: `毛利率 ${pct(t.margin)}`, tone: t.profit < 0 ? 'bad' : 'good' },
     { label: 'ROI', value: t.roi == null ? '—' : t.roi.toFixed(2), sub: '毛利润 / 采购成本' },
   ]
@@ -164,7 +164,6 @@ const columns = [
   numCol('广告花费', 'adCost', negMoney, { width: 92 }),
   numCol('广告费率', 'adRate', pct, { width: 76 }),
   numCol('采购成本', 'purchase', negMoney, { width: 96 }),
-  numCol('头程', 'firstLeg', negMoney, { width: 80 }),
   numCol('Vine成本', 'vineCost', negMoney, { width: 82 }),
   numCol('毛利润', 'profit', money, {
     width: 96,
@@ -196,7 +195,6 @@ const summary = () => {
     adCost: cell(negMoney(t.adCost)),
     adRate: cell(pct(t.adRate)),
     purchase: cell(negMoney(t.purchase)),
-    firstLeg: cell(negMoney(t.firstLeg)),
     vineCost: cell(negMoney(t.vineCost)),
     profit: cell(money(t.profit)),
     margin: cell(pct(t.margin)),
@@ -260,8 +258,8 @@ const fmtMd = (d) => (d ? d.slice(5).replace('-', '/') : '')
         class="rp-table"
       />
       <p class="rp-note">
-        估算口径（对齐领星「订单利润」，按下单日，不是结算利润）：毛利润 = 预估销售额 − 佣金 15% − FBA 配送费 + 退款净额 − 广告花费 − 采购成本 − 头程 − Vine 赠品成本。
-        采购和头程取利润表人民币成本 ÷ 6.6；采购按（销量 − 可再售退货）计；Vine 件扣采购 + 头程 + FBA 费；FBA 费按订单日期分旺季 / 平季。
+        估算口径（对齐领星「订单利润」，按下单日，不是结算利润）：毛利润 = 预估销售额 − 佣金 15% − FBA 配送费 + 退款净额 − 广告花费 − 采购成本 − Vine 赠品成本；国际运费（头程）不扣，跟 ERP 一致。
+        采购取利润表人民币成本 ÷ 6.6，按（销量 − 可再售退货）计；Vine 件扣采购 + FBA 费；FBA 费按订单日期分旺季 / 平季。
         <strong>不含</strong>仓储费、促销折扣、推广费、入库配置费（MCP 没有这些数据）。
         <template v-if="pendingDays.length">
           {{ pendingDays.map(fmtMd).join('、') }} 的金额还没收敛，Pending 订单按该 ASIN 已收敛日的均价补（没有就用 listing 售价），见「Pending补价」列。

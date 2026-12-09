@@ -310,6 +310,7 @@ describe('more menu', () => {
       '周期',
       '销量',
       '销售额',
+      'ROI',
       'ACOS',
       'TACOS',
       '退货率',
@@ -321,6 +322,7 @@ describe('more menu', () => {
     ])
     expect(sourceCols()).toContain('前7天销量')
     expect(sourceCols()).toContain('前7天销售额')
+    expect(sourceCols()).toContain('前30天ROI')
     expect(sourceCols()).not.toContain('毛利润') // 利润列只在展开行「周利润」里
     expect(sourceCols()).not.toContain('批次进度') // 批次进度默认隐藏
 

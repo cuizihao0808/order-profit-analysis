@@ -26,6 +26,9 @@ describe('ASIN 工作台', () => {
     // 父组按近 7 天销售额排序（组头 B0A1 200 在 B0C1 300 之后、B0B1 50 之前）；放弃的 B0D1 不显示
     expect(asins(wrapper)).toEqual(['B0C1', 'B0A1', 'B0A2', 'B0B1'])
     expect(wrapper.find('.result-count').text()).toBe('3 个父组 · 4 个 ASIN')
+    // 两个变体的父组 B0P1 上方有一行父体合计；单变体的组没有
+    expect(wrapper.findAll('tr.parent-summary-row .parent-summary-asin').map((a) => a.text())).toEqual(['B0P1'])
+    expect(wrapper.find('tr.parent-summary-row').text()).toContain('2 个变体')
     // 只请求了最新一周，趋势还没打开
     expect(api.requests.map((r) => r.path)).not.toContain('/api/weeks/1周')
     wrapper.unmount()
@@ -46,7 +49,7 @@ describe('ASIN 工作台', () => {
     expect(a1.findAll('.v-bad').map((c) => c.text())).toEqual(['20.00%'])
     expect(rowOf(wrapper, 'B0A2').findAll('.v-bad').map((c) => c.text())).toEqual(['12.50%'])
     // 昨日指标纵向叠在「昨日」行，补充明细（昨广 / 30天订单日均）同三行对齐，空值留白
-    expect(a1.findAll('.win-axis-label').map((c) => c.text())).toEqual(['昨日', '前7天', '前30天'])
+    expect(a1.findAll('.win-axis-label').map((c) => c.text())).toEqual(['昨日', '前7天', '前30天', '前60天', '前90天'])
     expect(a1.findAll('.win-line.win-yesterday').map((c) => c.text())).toContain('55.00%')
     expect(a1.findAll('.win-line.win-yesterday').map((c) => c.text())).toContain('3')
     expect(a1.findAll('.win-line.win-7d').map((c) => c.text())).toContain('$200.00')
