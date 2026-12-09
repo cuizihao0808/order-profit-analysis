@@ -82,27 +82,50 @@ describe('ASIN 工作台', () => {
     wrapper.unmount()
   })
 
-  it('switches between all, focus and plan views', async () => {
+  it('switches between the four category tabs', async () => {
     const wrapper = await mountApp()
     const switchTo = async (value) => {
       await wrapper.findAll('.view-switch input[type="radio"]').find((r) => r.element.value === value).setValue(true)
       await settle()
     }
 
-    await switchTo('focus')
-    expect(asins(wrapper)).toEqual(['B0B1', 'B0A1'])
-    expect(wrapper.find('.focus-bar').text()).toContain('周销量合计')
-    expect(localStorage.getItem('opa:view:v1')).toBe('focus')
-    await wrapper.findAll('.focus-bar button').find((b) => b.text() === '一键导出ASIN').trigger('click')
-    await settle()
-    expect(browser.writeText).toHaveBeenLastCalledWith('B0B1\nB0A1')
+    // 只有四个分类 Tab，重点关注 / 有补货计划 / 区间利润已去掉
+    expect(wrapper.findAll('.view-switch input[type="radio"]').map((r) => r.element.value)).toEqual([
+      'cat-normal',
+      'cat-new',
+      'cat-watch',
+      'cat-abandoned',
+    ])
+    await switchTo('cat-normal')
+    expect(asins(wrapper)).toHaveLength(4)
+    // 分类 Tab：放弃的只在「放弃」Tab 显示，分类筛选胶囊隐藏
+    await switchTo('cat-abandoned')
+    expect(asins(wrapper)).toEqual(['B0D1'])
+    expect(wrapper.findAll('.filter-chip').map((c) => c.find('.filter-chip-label').text())).not.toContain('分类')
+    expect(localStorage.getItem('opa:view:v1')).toBe('cat-abandoned')
+    await switchTo('cat-new')
+    expect(asins(wrapper)).toEqual([])
+    wrapper.unmount()
+  })
 
-    await switchTo('plan')
-    expect(asins(wrapper)).toEqual(['B0A1', 'B0A2', 'B0B1']) // B0A2 与 B0A1 同父组，跟着置顶
-    expect(wrapper.find('.po').text()).toContain('TZH-主店二号')
-    expect(wrapper.findAll('.filter-chip').map((c) => c.find('.filter-chip-label').text())).not.toContain('店铺')
+  it('shows variants of one parent together and folds them', async () => {
+    const wrapper = await mountApp()
+    const toggle = () => wrapper.find('tbody .group-toggle')
+    expect(toggle().text()).toContain('2')
+    await toggle().trigger('click')
+    expect(asins(wrapper)).toEqual(['B0C1', 'B0A1', 'B0B1'])
+    // 折叠只影响显示，计数仍算全部 ASIN；按浏览器记住
+    expect(wrapper.find('.result-count').text()).toBe('3 个父组 · 4 个 ASIN')
+    expect(JSON.parse(localStorage.getItem('opa:collapsed-groups:v1'))).toEqual(['B0P1'])
+    await toggle().trigger('click')
+    expect(asins(wrapper)).toEqual(['B0C1', 'B0A1', 'B0A2', 'B0B1'])
 
-    await switchTo('all')
+    const allBtn = () => wrapper.find('.toggle-all-groups')
+    expect(allBtn().text()).toBe('折叠全部变体')
+    await allBtn().trigger('click')
+    expect(asins(wrapper)).toEqual(['B0C1', 'B0A1', 'B0B1'])
+    expect(allBtn().text()).toBe('展开全部变体')
+    await allBtn().trigger('click')
     expect(asins(wrapper)).toHaveLength(4)
     wrapper.unmount()
   })

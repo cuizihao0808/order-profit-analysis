@@ -190,7 +190,7 @@ export function flattenGroups(groups) {
       const withoutParent = members.filter((r) => normalizeAsinKey(r.asin) !== g.key)
       if (withoutParent.length) members = withoutParent
     }
-    members.forEach((row, idx) => rows.push({ row, isGroupHead: idx === 0, groupSize: members.length }))
+    members.forEach((row, idx) => rows.push({ row, groupKey: g.key, isGroupHead: idx === 0, groupSize: members.length }))
   }
   return rows
 }

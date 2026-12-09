@@ -2,7 +2,6 @@ import { DOMWrapper } from '@vue/test-utils'
 import { NDropdown, NRadioGroup, NSelect, NSwitch } from 'naive-ui'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import FilterChip from '../src/components/FilterChip.vue'
-import PlanOverview from '../src/components/PlanOverview.vue'
 import { TZH, asins, createApi, mountApp, rowOf, settle, stubBrowser } from './helpers/appHarness.js'
 
 vi.mock('../src/data/focusProducts.json', () => ({ default: { 'shop-2': ['B0B1', 'B0A1'] } }))
@@ -64,7 +63,10 @@ describe('inline edits', () => {
       { productTitle: 'Treadmill Blocks v2', shopId: 'shop-2' },
       { category: '观望', shopId: 'shop-2' },
     ])
+    // 同父体的 B0A2 还是正常，整组留在「正常」Tab；「观望」Tab 也整组显示
     expect(a1().find('.cell-cat-select').classes()).toContain('cat-观望')
+    await switchView(wrapper, 'cat-watch')
+    expect(asins(wrapper)).toEqual(['B0A1', 'B0A2'])
     wrapper.unmount()
   })
 
@@ -142,17 +144,19 @@ describe('selection and batch actions', () => {
 
     batchMenu().vm.$emit('select', '正常')
     await settle()
-    // 已经是「正常」的不再请求，只改 B0A1（新品）
-    expect(api.requests.filter((r) => r.method === 'PUT').map((r) => r.path)).toEqual(['/api/products/B0A1'])
-    expect(toastText(wrapper)).toContain('已批量修改 1 个 ASIN 的分类')
-    expect(wrapper.find('.selbar').exists()).toBe(false)
-
-    await wrapper.find('thead .select-col input').setValue(true)
-    batchMenu().vm.$emit('select', '正常')
-    await settle()
+    // 都已经是「正常」，不发请求
+    expect(api.requests.some((r) => r.method === 'PUT')).toBe(false)
     expect(toastText(wrapper)).toContain('无需修改')
-    await wrapper.find('thead .select-col input').setValue(false)
+
+    batchMenu().vm.$emit('select', '观望')
+    await settle()
+    expect(api.requests.filter((r) => r.method === 'PUT').map((r) => r.path)).toHaveLength(4)
+    expect(toastText(wrapper)).toContain('已批量修改 4 个 ASIN 的分类')
     expect(wrapper.find('.selbar').exists()).toBe(false)
+    // 改完离开「正常」Tab，全部出现在「观望」Tab
+    expect(asins(wrapper)).toEqual([])
+    await switchView(wrapper, 'cat-watch')
+    expect(asins(wrapper)).toHaveLength(4)
     wrapper.unmount()
   })
 
@@ -579,52 +583,4 @@ describe('images and plan batches', () => {
     wrapper.unmount()
   })
 
-  it('marks, undoes and copies a whole batch from the plan view', async () => {
-    const wrapper = await mountApp()
-    await switchView(wrapper, 'plan')
-    const overview = wrapper.findComponent(PlanOverview)
-    const batch = overview.props('summary').batches.find((b) => b.key === '10/24')
-
-    browser.confirm.mockReturnValueOnce(false)
-    overview.vm.$emit('mark', batch, true)
-    await settle()
-    expect(api.calls('PUT', '/api/replenishment/shipped')).toEqual([])
-
-    overview.vm.$emit('mark', batch, true)
-    await settle()
-    expect(api.calls('PUT', '/api/replenishment/shipped')[0]).toEqual({
-      shop: 'TZH',
-      entries: [
-        { asin: 'B0A1', date: '2026-10-24' },
-        { asin: 'B0B1', date: '2026-10-24' },
-      ],
-      shipped: true,
-    })
-    expect(toastText(wrapper)).toContain('10/24 批次 2 个 SKU 已标记发货')
-    // 已经全部发货时再点不会发请求
-    overview.vm.$emit('mark', batch, true)
-    await settle()
-    expect(api.calls('PUT', '/api/replenishment/shipped')).toHaveLength(1)
-    overview.vm.$emit('mark', batch, false)
-    await settle()
-    expect(api.calls('PUT', '/api/replenishment/shipped')[1].shipped).toBe(false)
-
-    overview.vm.$emit('copy', { ...batch, plannedQty: 28 })
-    await settle()
-    expect(browser.writeText).toHaveBeenLastCalledWith('SKU\t品名\tASIN\t件数\nTR-A1\t黑垫高块\tB0A1\t20\nTR-B1\t收纳包\tB0B1\t8\n合计\t\t\t28')
-
-    // 行筛选：只看所选批次
-    overview.vm.$emit('update:batch', '10/17')
-    overview.vm.$emit('update:rowFilter', 'batch')
-    await settle()
-    expect(asins(wrapper)).toEqual(['B0A1'])
-    overview.vm.$emit('update:rowFilter', 'pending')
-    await settle()
-    expect(asins(wrapper)).toEqual(['B0A1', 'B0B1'])
-    overview.vm.$emit('update:rowFilter', 'done')
-    await settle()
-    expect(asins(wrapper)).toEqual([])
-    expect(wrapper.find('.empty').text()).toBe('当前筛选条件下没有数据')
-    wrapper.unmount()
-  })
 })
