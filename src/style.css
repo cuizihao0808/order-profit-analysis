@@ -1817,3 +1817,23 @@ table.main-table tbody tr.variant-row td.col-product-cell::after {
 .toggle-all-icon.open svg {
   transform: rotate(90deg);
 }
+
+/* 折叠后合计行里的变体小图淡入 */
+.parent-summary-thumbs {
+  animation: summary-thumbs-in 0.22s ease both;
+}
+@keyframes summary-thumbs-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .parent-summary-thumbs {
+    animation: none;
+  }
+}

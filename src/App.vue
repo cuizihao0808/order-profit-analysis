@@ -1,5 +1,5 @@
 <script setup>
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
   NAlert,
   NButton,
@@ -1519,24 +1519,143 @@ function setCollapsed(next) {
   collapsedGroups.value = next
   writeStored(COLLAPSE_KEY, JSON.stringify([...next]))
 }
+/**
+ * 折叠动画（Web Animations API，按行量高度）：
+ * - 收起：子体行的每个单元格从原高度压到 0 并淡出，播完才把行从表里移除
+ * - 展开：先插回子体行，量出自然高度，再从 0 长到原高度并淡入，逐行错开 30ms
+ * 表格单元格的 padding / 边框在样式表里是 !important，动画期间用行内 !important 清零，高度里已含这部分，
+ * 播完去掉行内样式，行高不跳。系统开了「减少动态效果」、浏览器不支持或测试环境（jsdom）时直接切换。
+ */
+const GROUP_LEAVE_MS = 220
+const GROUP_ENTER_MS = 260
+const GROUP_STAGGER_MS = 30
+const groupMotion = ref(new Map()) // 父 ASIN → 'leave'（正在收起，行还留在表里）
+const groupMotionTimers = new Map()
+function motionEnabled() {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false
+  if (typeof Element === 'undefined' || typeof Element.prototype.animate !== 'function') return false
+  return !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+function setGroupMotion(keys, state) {
+  const next = new Map(groupMotion.value)
+  for (const k of keys) state ? next.set(k, state) : next.delete(k)
+  groupMotion.value = next
+}
+/** 看起来是不是折叠的（箭头、文案用）：已折叠，或正在收起 */
 function isGroupCollapsed(key) {
-  return collapsedGroups.value.has(key)
+  return collapsedGroups.value.has(key) || groupMotion.value.get(key) === 'leave'
+}
+const MOTION_PROPS = ['padding-top', 'padding-bottom', 'border-top-width', 'border-bottom-width', 'min-height', 'overflow']
+function variantRowEls(keys) {
+  const set = new Set(keys)
+  return [...document.querySelectorAll('tbody tr[data-variant-of]')].filter((tr) => set.has(tr.dataset.variantOf))
+}
+function clearRowMotion(tr) {
+  for (const td of tr.cells) {
+    td.getAnimations().forEach((a) => a.cancel())
+    for (const p of MOTION_PROPS) td.style.removeProperty(p)
+    for (const el of td.children) {
+      el.getAnimations().forEach((a) => a.cancel())
+      el.style.removeProperty('min-height')
+      el.style.removeProperty('overflow')
+    }
+  }
+}
+/** 给一行的单元格和格内内容做同一段高度动画；返回所有动画 */
+function animateRowHeight(tr, fromH, toH, { duration, delay = 0, easing, fadeIn }) {
+  const anims = []
+  for (const td of tr.cells) {
+    for (const p of ['padding-top', 'padding-bottom', 'border-top-width', 'border-bottom-width']) td.style.setProperty(p, '0', 'important')
+    td.style.setProperty('overflow', 'hidden', 'important')
+    const opacity = fadeIn ? [0, 1] : [1, 0]
+    anims.push(
+      td.animate(
+        [
+          { height: `${fromH}px`, maxHeight: `${fromH}px`, opacity: opacity[0] },
+          { height: `${toH}px`, maxHeight: `${toH}px`, opacity: opacity[1] },
+        ],
+        { duration, delay, easing, fill: 'both' },
+      ),
+    )
+    for (const el of td.children) {
+      el.style.setProperty('min-height', '0', 'important')
+      el.style.setProperty('overflow', 'hidden', 'important')
+      anims.push(el.animate([{ maxHeight: `${fromH}px` }, { maxHeight: `${toH}px` }], { duration, delay, easing, fill: 'both' }))
+    }
+  }
+  return anims
+}
+function finishAfter(anims, ms, done) {
+  let called = false
+  const once = () => {
+    if (called) return
+    called = true
+    done()
+  }
+  Promise.all(anims.map((a) => a.finished)).then(once, () => {})
+  // 后台标签页不出帧时 finished 不会来，到点强制收尾
+  return setTimeout(once, ms + 80)
+}
+function animateGroups(keys, collapse) {
+  if (!keys.length) return
+  for (const k of keys) {
+    clearTimeout(groupMotionTimers.get(k))
+    groupMotionTimers.delete(k)
+  }
+  const apply = () => {
+    const next = new Set(collapsedGroups.value)
+    for (const k of keys) collapse ? next.add(k) : next.delete(k)
+    setGroupMotion(keys, null)
+    setCollapsed(next)
+  }
+  if (!motionEnabled()) {
+    apply()
+    return
+  }
+  if (collapse) {
+    const rows = variantRowEls(keys)
+    setGroupMotion(keys, 'leave')
+    const anims = rows.flatMap((tr) =>
+      animateRowHeight(tr, tr.getBoundingClientRect().height, 0, { duration: GROUP_LEAVE_MS, easing: 'cubic-bezier(0.4, 0, 1, 1)' }),
+    )
+    const timer = finishAfter(anims, GROUP_LEAVE_MS, apply)
+    for (const k of keys) groupMotionTimers.set(k, timer)
+  } else {
+    // 正在收起又点展开：取消收起动画，行还在表里
+    variantRowEls(keys).forEach(clearRowMotion)
+    apply()
+    nextTick(() => {
+      const rows = variantRowEls(keys)
+      const index = new Map()
+      const anims = rows.flatMap((tr) => {
+        const i = index.get(tr.dataset.variantOf) || 0
+        index.set(tr.dataset.variantOf, i + 1)
+        const h = tr.getBoundingClientRect().height
+        return animateRowHeight(tr, 0, h, {
+          duration: GROUP_ENTER_MS,
+          delay: Math.min(i, 6) * GROUP_STAGGER_MS,
+          easing: 'cubic-bezier(0.2, 0, 0, 1)',
+          fadeIn: true,
+        })
+      })
+      const timer = finishAfter(anims, GROUP_ENTER_MS + 6 * GROUP_STAGGER_MS, () => rows.forEach(clearRowMotion))
+      for (const k of keys) groupMotionTimers.set(k, timer)
+    })
+  }
 }
 function toggleGroup(key) {
-  const next = new Set(collapsedGroups.value)
-  if (next.has(key)) next.delete(key)
-  else next.add(key)
-  setCollapsed(next)
+  animateGroups([key], !isGroupCollapsed(key))
 }
 const multiGroupKeys = computed(() => groups.value.filter((g) => groupHasSummary(g) || g.children.length > 0).map((g) => g.key))
 const allGroupsCollapsed = computed(
-  () => multiGroupKeys.value.length > 0 && multiGroupKeys.value.every((k) => collapsedGroups.value.has(k)),
+  () => multiGroupKeys.value.length > 0 && multiGroupKeys.value.every((k) => isGroupCollapsed(k)),
 )
 function toggleAllGroups() {
-  const next = new Set(collapsedGroups.value)
   const collapse = !allGroupsCollapsed.value
-  for (const k of multiGroupKeys.value) collapse ? next.add(k) : next.delete(k)
-  setCollapsed(next)
+  animateGroups(
+    multiGroupKeys.value.filter((k) => isGroupCollapsed(k) !== collapse),
+    collapse,
+  )
 }
 
 const visibleRows = computed(() => {
@@ -1563,7 +1682,8 @@ const displayRows = computed(() => {
   const out = []
   for (const g of groups.value) {
     const items = flattenGroups([g])
-    const collapsed = isGroupCollapsed(g.key)
+    // 正在收起的组子体行还留在表里播动画，播完才移除
+    const collapsed = collapsedGroups.value.has(g.key)
     if (groupHasSummary(g)) {
       const members = familyByParent.value.get(g.key) || []
       const variants = members.filter((m) => normalizeAsinKey(m.product.asin) !== g.key)
@@ -1578,7 +1698,7 @@ const displayRows = computed(() => {
         out.push(...items.map((it, i) => ({ ...it, underSummary: true, isLastVariant: i === items.length - 1 })))
       }
     } else {
-      out.push(...(collapsed ? items.filter((it) => it.isGroupHead) : items))
+      out.push(...(collapsed ? items.filter((it) => it.isGroupHead) : items.map((it) => (it.isGroupHead ? it : { ...it, foldable: true }))))
     }
   }
   return out
@@ -2897,6 +3017,7 @@ onBeforeUnmount(() => {
                 hasRestockNeed(item.row) ? 'row-need-restock' : '',
                 isAsinSelected(item.row.asin) ? 'row-selected' : '',
               ]"
+              :data-variant-of="item.underSummary || item.foldable ? item.groupKey : null"
               @click="onRowClick(item.row.asin, $event)"
             >
               <td class="select-col">

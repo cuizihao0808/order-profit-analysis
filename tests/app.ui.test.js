@@ -140,6 +140,37 @@ describe('ASIN 工作台', () => {
     wrapper.unmount()
   })
 
+  it('animates folding: variant rows stay while collapsing, then are removed', async () => {
+    const wrapper = await mountApp()
+    const original = window.matchMedia
+    const originalAnimate = Element.prototype.animate
+    window.matchMedia = () => ({ matches: false })
+    // jsdom 没有 Web Animations：给一个立刻结束的假动画
+    const animate = vi.fn(() => ({ finished: Promise.resolve(), cancel() {} }))
+    Element.prototype.animate = animate
+    Element.prototype.getAnimations ??= () => []
+    try {
+      const toggle = () => wrapper.find('tbody .parent-summary-row .group-chevron')
+      expect(wrapper.findAll('tbody tr[data-variant-of="B0P1"]')).toHaveLength(2)
+      await toggle().trigger('click')
+      // 收起：箭头立刻转过去，子体行播完动画才移除
+      expect(toggle().attributes('aria-expanded')).toBe('false')
+      expect(animate).toHaveBeenCalled()
+      await settle()
+      expect(asins(wrapper)).toEqual(['B0C1', 'B0B1'])
+
+      animate.mockClear()
+      await toggle().trigger('click')
+      await settle()
+      expect(animate).toHaveBeenCalled()
+      expect(asins(wrapper)).toHaveLength(4)
+    } finally {
+      window.matchMedia = original
+      Element.prototype.animate = originalAnimate
+      wrapper.unmount()
+    }
+  })
+
   it('filters by search text across ASIN and product name', async () => {
     const wrapper = await mountApp()
     await wrapper.find('.top-search input').setValue('垫高')
