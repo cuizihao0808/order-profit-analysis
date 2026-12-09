@@ -2,16 +2,16 @@
   "date": "2026-12-05",
   "sales": {
     "pulledOn": "2026-12-08",
-    "salesThrough": "2026-12-06",
+    "salesThrough": "2026-12-07",
     "settled": false,
     "stores": {
       "TZH": {
         "units": 192,
-        "amount": 2522.36
+        "amount": 2572.33
       },
       "LPH": {
         "units": 147,
-        "amount": 1728.89
+        "amount": 1744.88
       },
       "CZH": {
         "units": 13,
@@ -404,13 +404,13 @@
       "refundUnits": 0,
       "refundAmount": 0,
       "refundNet": 0,
-      "replacementUnits": 0,
+      "replacementUnits": 1,
       "name": "12PcsPremier过滤海绵片",
       "sku": "DF-PPFFR"
     },
     "LPH::B0GYFDQ2CG": {
       "units": 26,
-      "amount": 175.89,
+      "amount": 191.88,
       "orders": 25,
       "vine": 0,
       "adImpressions": 1210,
@@ -519,7 +519,7 @@
       "adSales": 0,
       "adPurchases": 0,
       "adUnits": 0,
-      "returnUnits": 0,
+      "returnUnits": 1,
       "sellableReturns": 0,
       "refundUnits": 1,
       "refundAmount": 25.99,
@@ -550,7 +550,7 @@
     },
     "TZH::B0GZW586ZF": {
       "units": 16,
-      "amount": 239.88,
+      "amount": 279.86,
       "orders": 14,
       "vine": 0,
       "adImpressions": 8297,
@@ -877,7 +877,7 @@
       "adSales": 155.88,
       "adPurchases": 12,
       "adUnits": 12,
-      "returnUnits": 2,
+      "returnUnits": 3,
       "sellableReturns": 1,
       "refundUnits": 1,
       "refundAmount": 12.99,
@@ -925,6 +925,24 @@
       "replacementUnits": 0,
       "name": "2Pcs米白HDJ瓶盖",
       "sku": "TR-HydrojugLid-Cream"
+    },
+    "TZH::B0H6TTFPPQ": {
+      "units": 0,
+      "amount": 0,
+      "orders": 0,
+      "vine": 0,
+      "adImpressions": 0,
+      "adClicks": 0,
+      "adCost": 0,
+      "adSales": 0,
+      "adPurchases": 0,
+      "adUnits": 0,
+      "returnUnits": 1,
+      "sellableReturns": 0,
+      "refundUnits": 0,
+      "refundAmount": 0,
+      "refundNet": 0,
+      "replacementUnits": 0
     },
     "TZH::B0H6V2TXYM": {
       "units": 5,
@@ -977,7 +995,7 @@
       "adSales": 0,
       "adPurchases": 0,
       "adUnits": 0,
-      "returnUnits": 0,
+      "returnUnits": 3,
       "sellableReturns": 0,
       "refundUnits": 5,
       "refundAmount": 119.95,
@@ -988,7 +1006,7 @@
     },
     "TZH::B0H7SJHR4W": {
       "units": 20,
-      "amount": 129.87,
+      "amount": 139.86,
       "orders": 18,
       "vine": 0,
       "adImpressions": 0,
@@ -1057,7 +1075,7 @@
       "adSales": 0,
       "adPurchases": 0,
       "adUnits": 0,
-      "returnUnits": 1,
+      "returnUnits": 2,
       "sellableReturns": 1,
       "refundUnits": 1,
       "refundAmount": 23.99,

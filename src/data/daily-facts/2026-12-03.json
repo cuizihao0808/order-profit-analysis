@@ -2,20 +2,20 @@
   "date": "2026-12-03",
   "sales": {
     "pulledOn": "2026-12-08",
-    "salesThrough": "2026-12-06",
-    "settled": false,
+    "salesThrough": "2026-12-07",
+    "settled": true,
     "stores": {
       "TZH": {
         "units": 179,
-        "amount": 2529.35
+        "amount": 2539.34
       },
       "LPH": {
         "units": 103,
         "amount": 1327.05
       },
       "CZH": {
-        "units": 11,
-        "amount": 142.91
+        "units": 10,
+        "amount": 162.9
       }
     }
   },
@@ -76,7 +76,7 @@
     },
     "CZH::B0FMY8F3ST": {
       "units": 1,
-      "amount": 0,
+      "amount": 19.99,
       "orders": 1,
       "vine": 0,
       "adImpressions": 0,
@@ -175,10 +175,10 @@
       "sku": "SC-NJF-105CPM"
     },
     "CZH::B0HKJ3HN7B": {
-      "units": 2,
+      "units": 1,
       "amount": 19.99,
-      "orders": 2,
-      "vine": 0,
+      "orders": 1,
+      "vine": 1,
       "adImpressions": 0,
       "adClicks": 0,
       "adCost": 0,
@@ -1090,7 +1090,7 @@
     },
     "TZH::B0H7SJHR4W": {
       "units": 16,
-      "amount": 79.92,
+      "amount": 89.91,
       "orders": 14,
       "vine": 0,
       "adImpressions": 0,
