@@ -3,6 +3,8 @@
 订单利润分析本地工具，基于 Vite + Vue 3 + Naive UI：销量、销售额、广告、退货退款、库存每天从自研 MCP 拉一次，按天存下来；任选日期区间看领星「订单利润」口径的估算利润；沉淀 ASIN 主数据、在浏览器中直接维护产品状态与补货信息，并导出本地仓库 PDF 清单。
 
 > 2026-12-08 起两张 ERP 表都不再需要：「Listing销售库存」12-04 停用，「订单利润-ASIN」从 49 周（11-29~12-05）起由逐日 MCP 数据生成，见下方「每日 MCP 数据」和「区间利润」。48 周及以前的周快照仍是当时导入的 ERP 表，原样保留。
+>
+> 2026-12-09 起去掉了「扫描并导入」：`public/data/` 原始 ERP 表已删除（git 历史里还在），31~48 周的周快照和补货要用的 Listing 摘要都已存进 `src/data/`。
 
 ## 30 秒上手
 
@@ -20,8 +22,7 @@
 ## 你能用它做什么
 
 - 每天从 MCP 拉近 7 天 / 30 天销量销售额、FBA 库存和 30 天广告（脚本校验后写入）
-- 扫描 `public/data/周次目录/`，按周次导入订单利润表（Listing销售库存表改为可选）
-- 将每周表格永久保存为 JSON 快照，避免历史数据丢失
+- 周快照存在 `src/data/weeks/`：31~48 周是当时导入的 ERP 订单利润表，49 周起由每日 MCP 数据生成
 - 按店铺维护 ASIN 主数据，每个店铺一个 JSON 文件
 - 支持店铺、产品分类、补货状态、库存健康四个筛选，外加 ASIN / FNSKU / 品名搜索
 - 支持父子 ASIN 折叠、固定列、列显隐和列排序
@@ -32,7 +33,7 @@
 - 支持产品分类联动：父体标记为“放弃”时，子体自动放弃并隐藏
 - 自动计算 ROI、静态补货、库存健康度、重量类型；并列展示补货批次计划给出的建议补货
 - 支持导出本地仓库 PDF 清单（含产品图片）
-- 支持导入反馈、toast 提示、异常值高亮、需补货行首标记、商品图片预览
+- 支持 toast 提示、异常值高亮、需补货行首标记、商品图片预览
 - 顶栏只有四个分类 Tab；重点 ASIN 在主表里带 ★，补货批次在展开行「补货批次」Tab 里逐个标记
 
 所有功能都在同一个页面（ASIN 工作台）里，**只看最新一周**；历史周的数据在行内“8 周趋势”里看。右上角切换三个视图。
@@ -48,43 +49,7 @@ npm run dev
 
 默认地址：`http://127.0.0.1:8000`
 
-### 2. 放入周报文件
-
-把每周数据放到独立目录（示例）：
-
-```text
-public/data/36周(08-30~09-05)/
-  订单利润-ASIN-2026-08-30~2026-09-05-955119418385620992.xlsx
-  Listing销售库存_2026-08-07_2026-09-05.csv   ← 可选，现在不用放
-```
-
-订单利润表需为文件名包含“订单利润”的 `.xlsx` 文件；Listing 文件需以 `Listing销售库存` 开头，支持 `.xlsx` 和 `.csv`。周次目录名称通常含“`数字周`”，例如 `36周(08-30~09-05)`；系统会将其识别为 `36周`。周起止日期从订单利润文件名里的 `YYYY-MM-DD~YYYY-MM-DD` 提取。
-
-同一目录里出现多个候选文件时，系统会自动挑选文件名最“干净”的那个，带“副本”或 `(1)` 的会被降权；以 `~$` 开头的 Excel 临时文件直接忽略。
-
-为保护本地导入过程，单个导入文件不能超过 10 MB，首个工作表最多 50,000 行和 200 列；订单利润表及 Listing销售库存表都必须包含 `ASIN` 列。
-
-### 3. 进入页面导入
-
-- 点击顶部“扫描并导入”
-- 先扫描 `public/data/` 目录
-- 再手动点击“导入”或“全部导入”
-
-注意：启动项目时不会自动导入表格。
-
-已导入周的源文件若发生变化（订单文件换了、Listing 文件有增减、源文件修改时间晚于上次导入），扫描接口会标记为“建议重新导入”，但不会再次显示在“待导入”列表。若确实需要重导，请先在“已导入”列表删除该周快照，再重新扫描。
-
 ## 常见操作
-
-### 导入新一周数据
-
-1. 把新一周目录放到 `public/data/`
-2. 启动项目
-3. 点击“扫描并导入”
-4. 点击“导入”或“全部导入”
-5. 导入完成后，页面自动显示新导入的最新一周
-
-如果某些 ASIN 只出现在 Listing 表、订单利润表里没有，导入结束后会弹出“归属确认”面板，需要你为这些 ASIN 逐个选择店铺，确认后才会写入对应的 `products/shop-x.json`。
 
 ### 每日 MCP 数据
 
@@ -150,7 +115,7 @@ ASIN 列的「去下单」按钮会新开标签页，跳到后台该 listing 的
 https://web.shuidongtech.com/main/amazon/listing/{listingUuid}?tab=specs
 ```
 
-`listingUuid` 是后台 listing 的 UUID，存在 `products/shop-x.json` 里每个产品的 `listingUuid` 字段。**导入周报不会带这个字段，MCP 工具也查不到它**，所以新品上架后需要手工补：
+`listingUuid` 是后台 listing 的 UUID，存在 `products/shop-x.json` 里每个产品的 `listingUuid` 字段。**MCP 工具查不到它**，所以新品上架后需要手工补：
 
 1. 在后台打开新品的 listing 页，从地址栏复制 `/listing/` 后面那段 UUID
 2. 把「ASIN + UUID」贴给 AI，让它写进对应店铺的 `products/shop-x.json`
@@ -301,7 +266,6 @@ https://web.shuidongtech.com/main/amazon/listing/{listingUuid}?tab=specs
 - Vite 6
 - Vue 3（`<script setup>` 单文件组件）
 - Naive UI（暗黑主题）
-- SheetJS (`xlsx`) 解析 xlsx / csv
 - PDFKit 生成本地仓库 PDF
 - 本地 JSON 文件存储
 - 自定义 Vite 中间件 API
@@ -321,11 +285,11 @@ npm run test:coverage
 npm run cleanup:dup-asin
 ```
 
-`npm run preview` 仅预览前端构建产物，不包含本项目的本地文件 API；需要导入、编辑或导出数据时，请使用 `npm run dev`。
+`npm run preview` 仅预览前端构建产物，不包含本项目的本地文件 API；需要编辑或导出数据时，请使用 `npm run dev`。
 
 `npm run cleanup:dup-asin` 用于合并跨店铺重复的 ASIN 记录，脚本在 `scripts/cleanup-duplicate-asins.mjs`。
 
-每次导入周数据或删除周快照前，应用会自动将 `src/data/` 备份到 `.opa-backups/`，并仅保留最近 10 份。恢复时请先停止开发服务器，再用对应备份目录中的 `data/` 替换 `src/data/`。备份与测试覆盖率报告均不会提交到 Git。
+每日导入脚本写入前会把 `src/data/` 备份到 `.opa-backups/`。恢复时请先停止开发服务器，再用对应备份目录中的 `data/` 替换 `src/data/`。备份与测试覆盖率报告均不会提交到 Git。
 
 开发模式下每次重启 dev server 都会生成新的会话 ID，前端发现 ID 变化时会清空所有 `opa:` 开头的 localStorage，避免旧列配置和旧筛选残留。
 
@@ -341,7 +305,7 @@ npm run test:coverage
 # 仅运行本地 API 集成测试
 npm run test:api
 
-# 仅运行界面测试（*.ui.test.js：页面冒烟、组件、导入弹窗）
+# 仅运行界面测试（*.ui.test.js：页面冒烟、组件）
 npm run test:ui
 
 # 构建前端生产产物
@@ -352,11 +316,11 @@ npm run build
 
 | 层 | 文件 | 内容 |
 |----|------|------|
-| 业务规则 | `tests/{dataPipeline,restockRules,productUpdates,importScan,weekSnapshot,trendMetrics,replenishmentPlan,tableView}.test.js` | `src/lib/` 的纯函数 |
+| 业务规则 | `tests/{dataPipeline,restockRules,productUpdates,weekSnapshot,trendMetrics,replenishmentPlan,tableView}.test.js` | `src/lib/` 的纯函数 |
 | composables | `tests/composables.test.js` | 补货计划加载 / 已发货标记、8 周快照按需加载，fetch 用模拟数据 |
-| 组件 | `tests/components.ui.test.js`、`tests/importDialog.ui.test.js` | 用真实 Element Plus 挂载单个组件 |
-| 页面 | `tests/app.ui.test.js`、`tests/app.actions.ui.test.js` | 挂载整页，接口用 `tests/helpers/appHarness.js` 里有状态的模拟 API（写操作会改内存数据并记录请求）。覆盖视图切换、搜索、展开行四个 Tab、内联编辑与失败回滚、批量改分类、复制包装表格、更多菜单（导出 PDF、列设置）、店铺 / ASIN 增删改、导入与归属确认、删除周次、图片预览、整批标记发货 |
-| 本地 API | `tests/importApi.integration.test.js` | 起一个真实 Vite 中间件，在临时目录里读写 JSON / CSV；包括 PDF 导出（只抓公网 https 图片、超 5MB 拒绝、失败占位、多页）和删除 / 导入前的自动备份（只留最新 10 份） |
+| 组件 | `tests/components.ui.test.js` | 用真实 Element Plus 挂载单个组件 |
+| 页面 | `tests/app.ui.test.js`、`tests/app.actions.ui.test.js` | 挂载整页，接口用 `tests/helpers/appHarness.js` 里有状态的模拟 API（写操作会改内存数据并记录请求）。覆盖视图切换、搜索、展开行四个 Tab、内联编辑与失败回滚、批量改分类、复制包装表格、更多菜单（导出 PDF、列设置）、店铺 / ASIN 增删改、图片预览、整批标记发货 |
+| 本地 API | `tests/api.integration.test.js` | 起一个真实 Vite 中间件，在临时目录里读写 JSON / CSV；包括店铺 / ASIN 增删改、周备注、补货计划与已发货标记、静态补货依据、PDF 导出（只抓公网 https 图片、超 5MB 拒绝、失败占位、多页） |
 
 覆盖率统计整个 `src/`（不含 `main.js` 和 `src/data/`），按目录设门槛，低于门槛会失败：
 
@@ -412,7 +376,7 @@ src/data/
 
 ### weeks.json
 
-周快照索引，按周记录来源文件和导入时间：
+周快照索引。31~48 周 `filename` / `listingFiles` 记的是当时导入的 ERP 原表名（原表已删除，只作记录）；49 周起 `source: "mcp"`，由每日数据生成：
 
 ```json
 [
@@ -428,11 +392,15 @@ src/data/
 ]
 ```
 
+### week-listings/{周}.json
+
+31~48 周当时导入的「Listing销售库存」表摘要，每个 ASIN 一条 `{ asin, shopName, monthSales, vineGiftSales, sellable }`。静态补货算月销时用它扣 Vine 占比、标断货周（2026-12-09 从原表抽出，之后不再变）。49 周起没有这份文件，改用每日 MCP 快照。
+
 ### products/shop-x.json
 
 每个店铺一个文件，保存该店铺下的 ASIN 主数据。字段按来源分三类。
 
-**手工维护，导入时不会被覆盖：**
+**手工维护，每日导入不会覆盖：**
 
 | 字段 | 说明 |
 |------|------|
@@ -455,7 +423,7 @@ src/data/
 | `adImpressions` … `adAcoas` | 近 30 天广告，百分比字段存百分数 |
 | `dailyAsOf` | 数据截至的太平洋日期 |
 
-**导入 Listing 表时刷新**（可选，现在一般不放 Listing 表；包装、外箱、重量、图片保留最后一次导入的值）：
+**历史上由 Listing 表导入**（导入功能 2026-12-09 已去掉；包装、外箱、重量、图片保留最后一次导入的值，之后靠手工或按 MCP listing 详情补）：
 
 | 字段 | 说明 |
 |------|------|
@@ -475,9 +443,7 @@ src/data/
 | `asin` `parentAsin` | ASIN 与父 ASIN |
 | `firstSeenWeek` `lastSeenWeek` | 首次和最近出现的周次 |
 
-Listing 表的表头有新旧两版：外箱两列旧版叫「外箱尺寸1(长×宽×高cm)」和「外箱最大装箱数1」，新版去掉了数字后缀。包装尺寸和包装类型同理。导入时两种都能识别，优先取无后缀的那一版。
-
-`packageSize1` `packageSize2` `packageType1` `packageType2` `stock` 是历史遗留字段，读取时作为 `packageSize` `packageType` `fbaTotal` 的兜底来源，新导入不再写入。
+`packageSize1` `packageSize2` `packageType1` `packageType2` `stock` 是历史遗留字段，读取时作为 `packageSize` `packageType` `fbaTotal` 的兜底来源，不再写入。
 
 示例：
 
@@ -563,24 +529,6 @@ CSV 自己解析，不经过 SheetJS，因为 SheetJS 会把 `10/10` 这类表�
 撤销后对应的键会被删除。旧版按“SKU → MM/DD”保存的标记不再生效，页面会提示重新标记。
 
 批次的年份由 CSV 表头的“MM/DD”加文件修改时间推断（见 `inferBatchDates`）。复制或 checkout 会改变文件修改时间，跨年时可能推错年份，此时已有标记对不上日期、会显示为未发货。
-
-## 导入规则
-
-导入时系统会自动：
-
-- 备份 `src/data/` 到 `.opa-backups/`
-- 写入 `src/data/weeks/{weekId}.json`
-- 更新 `src/data/weeks.json`
-- 发现新店铺时自动追加到 `shops.json`
-- 发现新 ASIN 时，按店铺写入对应的 `products/shop-x.json`
-- 目录里如果还有 Listing 表，照旧用它刷新库存、包装、图片等字段（可选，现在一般不放；放了会用旧数据覆盖每日快照，导入后记得重拉一次每日数据）
-
-已存在的 ASIN：
-
-- 不覆盖已维护的品名、分类、补货用时、本地仓库、已下单、装箱方式
-- 更新 `lastSeenWeek` 和 Listing 来源字段
-
-只在 Listing 表里出现、订单利润表里没有的 ASIN，无法自动判断店铺归属，会进入导入后的归属确认面板，由你选择店铺后再写入。不放 Listing 表时，新 ASIN 由每日 MCP 拉取按店铺自动加入。
 
 ## 页面规则
 
@@ -750,33 +698,6 @@ IF(FBA总量 < 周销量 * (restockMonths + 补货用时), 周销量 * restockMu
 
 ## 问题排查
 
-### 为什么没看到待导入文件
-
-常见原因：
-
-- 文件不在 `public/data/周次目录/` 下
-- 订单利润文件名不含“订单利润”，或后缀不是 `.xlsx`
-- Listing 文件名不以 `Listing销售库存` 开头
-- 文件名以 `~$` 开头（Excel 临时文件会被自动忽略）
-- 该文件已经导入过（会显示在“已导入”，不会出现在“待导入”）
-
-建议按下面顺序检查：
-
-1. 确认文件路径是 `public/data/xxx周xxx/订单利润xxx.xlsx`
-2. 回到页面点击“扫描并导入”重新扫描
-3. 在导入抽屉里看“已导入”列表里是否已存在同名周次
-4. 如果想重导，先删除该周快照，再重新扫描导入
-
-### 为什么启动后没自动导入
-
-这是当前设计，不是故障：
-
-- 启动时只加载已有 JSON（店铺、产品、周索引）
-- 不会自动扫描并导入表格
-- 必须手动点击“扫描并导入”再执行导入
-
-这样可以避免每次启动都改动本地数据文件。
-
 ### 为什么放弃产品看不到了
 
 这是当前规则：
@@ -794,7 +715,7 @@ IF(FBA总量 < 周销量 * (restockMonths + 补货用时), 周销量 * restockMu
 
 ### 为什么「去下单」按钮是灰的
 
-该产品在 `products/shop-x.json` 里没有 `listingUuid`。新品导入后不会自动带上，需要从后台 listing 页地址栏复制 UUID，连同 ASIN 一起贴给 AI 补上，见“新品补后台 listingUuid”。
+该产品在 `products/shop-x.json` 里没有 `listingUuid`。新品不会自动带上，需要从后台 listing 页地址栏复制 UUID，连同 ASIN 一起贴给 AI 补上，见“新品补后台 listingUuid”。
 
 ### 为什么导出 PDF 按钮点不动
 
@@ -837,16 +758,11 @@ PDF 生成依赖系统中文字体，按以下顺序查找，用第一个存在�
 | `DELETE /api/products/:asin` | 删除 ASIN |
 | `GET /api/weeks` | 周快照索引 |
 | `GET /api/weeks/:id` | 单周快照 |
-| `DELETE /api/weeks/:id` | 删除单周快照 |
 | `PUT /api/weeks/:weekId/notes/:asin` | 保存该周某个 ASIN 的备注 |
 | `GET /api/restock-config` | 补货计算参数 |
 | `GET /api/daily-meta` | 最新一份每日 MCP 快照的元信息（拉取日、截止日、统计窗口、未收敛起始日） |
 | `GET /api/replenishment` | 各店铺补货批次计划、已发货标记、文件告警 |
 | `PUT /api/replenishment/shipped` | 标记或撤销已发货，body 为 `{ shop, entries: [{ asin, date }], shipped }`，`date` 为批次完整日期 `YYYY-MM-DD` |
-| `GET /api/scan` | 扫描待导入和已导入周次 |
-| `GET /api/scan-signature` | 数据目录指纹，用于判断是否需要重扫 |
-| `POST /api/import` | 导入一个或多个周次 |
-| `POST /api/import/resolve-listing-only` | 为仅 Listing 表出现的 ASIN 指定店铺归属 |
 | `POST /api/export/local-warehouse-pdf` | 生成本地仓库 PDF |
 
 ## 开发说明
@@ -857,14 +773,12 @@ PDF 生成依赖系统中文字体，按以下顺序查找，用第一个存在�
 - 第二行的筛选胶囊是 `src/components/FilterChip.vue`
 - 样式在 `src/style.css`，末尾“方案 A”一节是当前的视觉规范（黑白极简，颜色只用于红 / 琥珀 / 绿三种状态），覆盖前面的旧规则
 - 补货计划加载 / 已发货标记、最近 8 周快照的按需加载与缓存分别在 `src/composables/useReplenishment.js`、`src/composables/useTrendWeeks.js`
-- 导入弹窗在 `src/components/ImportDialog.vue`
 - 剪贴板写入在 `src/utils/clipboard.js`
-- 导入、JSON 读写、PDF 生成、API 中间件都在 `vite.config.js`
+- JSON 读写、PDF 生成、API 中间件都在 `vite.config.js`
 - 可测试的业务规则抽在 `src/lib/` 下：
   - `restockRules.js` 静态补货公式
   - `productUpdates.js` 分类联动与整箱优先排序
-  - `dataPipeline.js` 表格解析、字段归一化、文件名识别
-  - `importScan.js` 扫描结果过滤
+  - `dataPipeline.js` 产品字段归一化
   - `weekSnapshot.js` 周快照读数、ROI、告警规则、库存健康、重量类型
   - `trendMetrics.js` 趋势指标、环比、趋势图坐标
   - `replenishmentPlan.js` 补货清单 CSV 解析、批次日期推断、发货进度汇总、已发货标记、按店铺 + ASIN 关联、建议补货
@@ -876,7 +790,7 @@ PDF 生成依赖系统中文字体，按以下顺序查找，用第一个存在�
 
 这是一个本地使用工具，数据直接写入仓库内的 JSON 文件。
 
-本地 API 仅监听 `127.0.0.1`。店铺 ID、周次 ID、导入文件尺寸与工作表规模都会在服务端校验；PDF 导出仅下载受限制的 HTTPS 图片资源。
+本地 API 仅监听 `127.0.0.1`。店铺 ID、周次 ID 都会在服务端校验；PDF 导出仅下载受限制的 HTTPS 图片资源。
 
 如果要迁移到多人协作或线上部署，需要额外补：
 

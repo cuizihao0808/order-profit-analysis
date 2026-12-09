@@ -10,15 +10,14 @@
     "cleanup:dup-asin": "node scripts/cleanup-duplicate-asins.mjs",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "test:api": "vitest run tests/importApi.integration.test.js --coverage.enabled=false",
+    "test:api": "vitest run tests/api.integration.test.js --coverage.enabled=false",
     "test:ui": "vitest run ui.test --coverage.enabled=false",
     "test:watch": "vitest"
   },
   "dependencies": {
     "naive-ui": "^2.45.3",
     "pdfkit": "^0.19.1",
-    "vue": "^3.5.13",
-    "xlsx": "^0.18.5"
+    "vue": "^3.5.13"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.2.1",

@@ -113,7 +113,6 @@ function fixtures() {
       count: 4,
     },
     restockBasisOverride: {}, // 'shopId::ASIN' → basis，测试里直接塞特殊情况（停滞等）
-    scan: { unimported: [{ weekId: '3周', importMode: 'new', folderName: '3周', listingFiles: ['listing.csv'] }], imported: [] },
   }
 }
 
@@ -161,7 +160,6 @@ export function createApi() {
     if (path === '/api/products' && method === 'GET') return respond(db.products)
     if (path === '/api/shops' && method === 'GET') return respond(db.shops)
     if (path === '/api/replenishment') return respond({ plans: [db.plan], warnings: [], shipped: db.shipped })
-    if (path === '/api/scan') return respond(db.scan)
 
     const note = path.match(/^\/api\/weeks\/([^/]+)\/notes\/([^/]+)$/)
     if (note && method === 'PUT') {
@@ -216,25 +214,6 @@ export function createApi() {
       return respond({ shop: body.shop, shipped: next })
     }
 
-    if (path === '/api/import' && method === 'POST') {
-      db.weeks = [{ id: '3周', startDate: '2026-10-11', endDate: '2026-10-17', rowCount: 1 }, ...db.weeks]
-      db.snapshots['3周'] = { ...db.snapshots['2周'], notes: {} }
-      db.scan = { unimported: [], imported: db.weeks }
-      return respond({
-        results: [
-          {
-            weekId: '3周',
-            listingOnlyUnresolvedTotal: 1,
-            listingOnlyUnresolvedByFile: [{ listingFile: 'listing.csv', asins: ['B0NEW'] }],
-            listingOnlyAddedByShop: [],
-          },
-          { weekId: '4周', error: '缺少 Listing销售库存 文件' },
-        ],
-      })
-    }
-    if (path === '/api/import/resolve-listing-only' && method === 'POST') {
-      return respond({ addedCount: 1, addedByShop: [{ shopName: TZH, count: 1, asins: ['B0NEW'] }] })
-    }
     if (path === '/api/export/local-warehouse-pdf' && method === 'POST') return respond('%PDF')
 
     throw new Error(`unexpected request ${key}`)

@@ -474,96 +474,6 @@ describe('shop and ASIN master data', () => {
   })
 })
 
-describe('import flow', () => {
-  async function openImportDialog(wrapper) {
-    await button(wrapper.find('.topbar'), '扫描并导入').trigger('click')
-    await settle()
-    return wrapper.findComponent({ name: 'ImportDialog' })
-  }
-
-  it('scans, imports, switches to the new latest week and assigns listing-only ASINs', async () => {
-    const wrapper = await mountApp()
-    const importDialog = await openImportDialog(wrapper)
-    expect(importDialog.props('importMessage')).toBe('扫描完成，发现 1 个待导入文件')
-    // 扫描结果没有已导入列表时，用 weeks.json 补上
-    expect(importDialog.props('importScan').imported.map((w) => w.id)).toEqual(['2周', '1周'])
-
-    importDialog.vm.$emit('import-weeks', ['3周', '4周'])
-    await settle()
-    expect(api.calls('POST', '/api/import')).toEqual([{ weekIds: ['3周', '4周'] }])
-    expect(api.requests.map((r) => r.path)).toContain('/api/weeks/3周')
-    expect(importDialog.props('importMessage')).toBe('导入完成：成功 1，失败 1')
-    expect(toastText(wrapper)).toContain('导入完成：成功 1，失败 1')
-
-    // 仅 Listing 表里出现的 ASIN：选好店铺后写入
-    const panel = importDialog.props('resolvePanel')
-    expect(panel.show).toBe(true)
-    expect(panel.items).toEqual([{ asin: 'B0NEW', listingFile: 'listing.csv', shopId: '' }])
-    expect(importDialog.props('resolveReady')).toBe(false)
-    panel.items[0].shopId = 'shop-2'
-    await settle()
-    expect(importDialog.props('resolveReady')).toBe(true)
-    importDialog.vm.$emit('submit-resolve')
-    await settle()
-    expect(api.calls('POST', '/api/import/resolve-listing-only')).toEqual([
-      { weekId: '3周', assignments: [{ asin: 'B0NEW', shopId: 'shop-2' }] },
-    ])
-    expect(importDialog.props('resolvePanel').show).toBe(false)
-    expect(importDialog.props('importResult')[0]).toMatchObject({ listingOnlyUnresolvedTotal: 0, listingOnlyAddedTotal: 1 })
-    expect(toastText(wrapper)).toContain('已写入 1 个 ASIN')
-
-    // 重新打开面板、关闭面板、关闭弹窗
-    importDialog.vm.$emit('open-resolve', { row: { ...importDialog.props('importResult')[0], listingOnlyUnresolvedByFile: [{ listingFile: 'b.csv', asins: ['B0X'] }] }, index: 0 })
-    await settle()
-    expect(importDialog.props('resolvePanel').show).toBe(true)
-    importDialog.vm.$emit('close-resolve')
-    importDialog.vm.$emit('close')
-    await settle()
-    expect(importDialog.props('showImportPanel')).toBe(false)
-    wrapper.unmount()
-  })
-
-  it('reports failures while scanning, importing and resolving', async () => {
-    const wrapper = await mountApp()
-    api.fail.add('GET /api/scan')
-    const importDialog = await openImportDialog(wrapper)
-    expect(importDialog.props('importScan').unimported).toEqual([])
-    api.fail.delete('GET /api/scan')
-    importDialog.vm.$emit('scan')
-    await settle()
-    expect(importDialog.props('importMessage')).toContain('发现 1 个待导入文件')
-
-    api.fail.add('POST /api/import/resolve')
-    importDialog.vm.$emit('import-weeks', ['3周'])
-    await settle()
-    importDialog.props('resolvePanel').items[0].shopId = 'shop-2'
-    importDialog.vm.$emit('submit-resolve')
-    await settle()
-    expect(importDialog.props('resolvePanel')).toMatchObject({ show: true, busy: false, message: '服务器出错了' })
-    expect(toastText(wrapper)).toContain('服务器出错了')
-    wrapper.unmount()
-  })
-
-  it('deletes a week snapshot after confirming and reloads the latest week', async () => {
-    const wrapper = await mountApp()
-    const importDialog = await openImportDialog(wrapper)
-    browser.confirm.mockReturnValueOnce(false)
-    importDialog.vm.$emit('delete-week', { id: '2周', filename: '2周/订单利润.xlsx' })
-    await settle()
-    expect(api.calls('DELETE', '/api/weeks/2周')).toEqual([])
-
-    importDialog.vm.$emit('delete-week', { id: '2周', filename: '2周/订单利润.xlsx' })
-    await settle()
-    expect(api.calls('DELETE', '/api/weeks/2周')).toHaveLength(1)
-    expect(api.requests.map((r) => r.path)).toContain('/api/weeks/1周')
-    expect(asins(wrapper)).toEqual(['B0A1'])
-    // 月销量按剩下的周重算：只剩 1 周卖 5 件
-    expect(api.requests.filter((r) => r.path === '/api/restock-basis')).toHaveLength(2)
-    expect(rowOf(wrapper, 'B0A1').find('.restock-cell small').text()).toBe('月销 21 · 覆盖 1.9 月')
-    wrapper.unmount()
-  })
-})
-
 describe('images and plan batches', () => {
   it('previews product images and listing detail images', async () => {
     const wrapper = await mountApp()
@@ -584,5 +494,4 @@ describe('images and plan batches', () => {
     expect(preview().find('.image-preview-large').attributes('src')).toBe('https://img.test/a1-detail.jpg')
     wrapper.unmount()
   })
-
 })

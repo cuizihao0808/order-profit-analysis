@@ -66,7 +66,7 @@ export function vineShareOf(monthSales, vineGiftSales) {
 /**
  * 把各周快照 + 各周 Listing 拼成每个「店铺 + ASIN」的周序列。
  * weeks：周元信息（任意顺序，按 startDate 升序处理）；snapshots：weekId → 周快照；
- * listings：weekId → Listing 记录数组（buildListingRowRecord 的结果，带 asin）；
+ * listings：weekId → Listing 记录数组（src/data/week-listings/{周}.json：asin / shopName / monthSales / vineGiftSales / sellable）；
  * shopIdOf(店铺名) → shopId。
  * 返回 { 'shopId::ASIN': [{ week, sales, vineShare, sellable }] }，sales 为 null 表示该周报表里没有这个 ASIN。
  * 缺「销量」或「店铺」列的周整周不用，免得所有 ASIN 这周都按 0 销量算。

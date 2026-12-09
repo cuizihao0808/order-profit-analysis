@@ -1,5 +1,5 @@
 <script setup>
-import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
   NAlert,
   NButton,
@@ -22,7 +22,6 @@ import {
 import focusConfig from './data/focusProducts.json'
 import { decideRestock } from './lib/restockRules.js'
 import { addDays, estimateProfit, referencePrices } from './lib/dailyFacts.js'
-import { prepareImportScan } from './lib/importScan.js'
 import { buildProductPatchTargets } from './lib/productUpdates.js'
 import {
   buildClipboardTableHtml,
@@ -65,7 +64,6 @@ import TrendPanel from './components/TrendPanel.vue'
 import WeeklyProfitPanel from './components/WeeklyProfitPanel.vue'
 import AdPerformanceBoard from './components/AdPerformanceBoard.vue'
 
-const ImportDialog = defineAsyncComponent(() => import('./components/ImportDialog.vue'))
 
 /* ================= 常量 ================= */
 const FIXED_COLS = ['品名', 'ASIN'] // 品名列里带主图
@@ -739,21 +737,7 @@ const status = ref('正在加载...')
 const showFieldPanel = ref(false)
 const showShopPanel = ref(false)
 const showProductPanel = ref(false)
-const showImportPanel = ref(false)
-const importScan = ref({ unimported: [], imported: [] })
-const importResult = ref(null) // 导入完成后的汇总
-const importLoading = ref(false)
-const importBusy = ref(false)
 const exportPdfBusy = ref(false)
-const importMessage = ref('')
-const resolvePanel = ref({
-  show: false,
-  weekId: '',
-  resultIndex: -1,
-  items: [],
-  busy: false,
-  message: '',
-})
 const imagePreview = ref({ show: false, urls: [], index: 0, title: '' })
 const toast = ref({ show: false, text: '', type: 'success' })
 const copiedAsinMap = ref({})
@@ -2139,7 +2123,7 @@ async function bootstrap() {
 
 function updateStatus() {
   if (!weeks.value.length) {
-    status.value = '尚未导入任何周数据，请点击「扫描并导入」'
+    status.value = '还没有周数据（每日 MCP 拉取后自动生成）'
   } else {
     const supplyFilterText = {
       '__all__': '全部',
@@ -2533,217 +2517,6 @@ async function markLocalShipped(row) {
   }, { shopId: rowShopId(row) })
 }
 
-/* ================= 导入 ================= */
-async function openImport() {
-  showImportPanel.value = true
-  importResult.value = null
-  importMessage.value = '正在扫描周目录...'
-  importLoading.value = true
-  try {
-    const r = await fetch('/api/scan', { cache: 'no-store' })
-    const scanData = r.ok ? await r.json() : { unimported: [], imported: [] }
-    importScan.value = prepareImportScan(scanData)
-    if (!Array.isArray(importScan.value.imported) || !importScan.value.imported.length) {
-      const wk = await fetch('/api/weeks', { cache: 'no-store' })
-      const weekList = wk.ok ? await wk.json() : []
-      importScan.value = {
-        ...importScan.value,
-        imported: Array.isArray(weekList) ? weekList : [],
-      }
-    }
-    importMessage.value = importScan.value.unimported.length
-      ? `扫描完成，发现 ${importScan.value.unimported.length} 个待导入文件`
-      : '扫描完成，没有待导入文件'
-  } catch (e) {
-    importScan.value = { unimported: [], imported: [] }
-    importMessage.value = e.message || '扫描失败'
-  } finally {
-    importLoading.value = false
-  }
-}
-
-function closeImportPanel() {
-  showImportPanel.value = false
-}
-
-async function doImport(weekIds) {
-  importBusy.value = true
-  importMessage.value = `正在导入 ${weekIds.length} 个周次...`
-  try {
-    const r = await fetch('/api/import', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ weekIds }),
-    })
-    const data = await r.json()
-    importResult.value = data.results
-    await Promise.all([loadShops(), loadProducts(), loadWeeks(), loadRestockConfig(), loadDailyMeta(), loadDailyFacts()])
-    resetTrendWeeks()
-    await loadLatestWeek()
-    // 刷新扫描列表
-    const r2 = await fetch('/api/scan', { cache: 'no-store' })
-    const scanData = r2.ok ? await r2.json() : { unimported: [], imported: [] }
-    importScan.value = prepareImportScan(scanData)
-    if (!Array.isArray(importScan.value.imported) || !importScan.value.imported.length) {
-      const wk = await fetch('/api/weeks', { cache: 'no-store' })
-      const weekList = wk.ok ? await wk.json() : []
-      importScan.value = {
-        ...importScan.value,
-        imported: Array.isArray(weekList) ? weekList : [],
-      }
-    }
-    const okCount = (data.results || []).filter((x) => !x.error).length
-    const failCount = (data.results || []).filter((x) => x.error).length
-    importMessage.value = failCount
-      ? `导入完成：成功 ${okCount}，失败 ${failCount}`
-      : `导入完成：成功 ${okCount}`
-    if (okCount) {
-      showToast(
-        failCount
-          ? `导入完成：成功 ${okCount}，失败 ${failCount}`
-          : `已成功导入 ${okCount} 个文件`,
-        failCount ? 'warn' : 'success',
-      )
-    }
-    const firstNeedResolveIndex = (importResult.value || []).findIndex(
-      (x) => !x?.error && x?.listingOnlyUnresolvedTotal > 0,
-    )
-    if (firstNeedResolveIndex >= 0) {
-      openResolvePanel(importResult.value[firstNeedResolveIndex], firstNeedResolveIndex)
-    }
-    updateStatus()
-  } catch (e) {
-    importMessage.value = e.message || '导入失败'
-    showToast(importMessage.value, 'error')
-  } finally {
-    importBusy.value = false
-  }
-}
-
-function openResolvePanel(result, resultIndex) {
-  if (!result || result.error) return
-  const groups = Array.isArray(result.listingOnlyUnresolvedByFile)
-    ? result.listingOnlyUnresolvedByFile
-    : []
-  const items = []
-  for (const g of groups) {
-    const listingFile = String(g?.listingFile || '')
-    const asins = Array.isArray(g?.asins) ? g.asins : []
-    for (const asin of asins) {
-      items.push({ asin: String(asin), listingFile, shopId: '' })
-    }
-  }
-  if (!items.length) return
-  resolvePanel.value = {
-    show: true,
-    weekId: String(result.weekId || ''),
-    resultIndex,
-    items,
-    busy: false,
-    message: `请为 ${items.length} 个 ASIN 选择店铺，然后写入主数据。`,
-  }
-}
-
-function closeResolvePanel() {
-  resolvePanel.value = {
-    show: false,
-    weekId: '',
-    resultIndex: -1,
-    items: [],
-    busy: false,
-    message: '',
-  }
-}
-
-const resolveReady = computed(() =>
-  resolvePanel.value.items.length > 0 &&
-  resolvePanel.value.items.every((x) => String(x.shopId || '').trim()),
-)
-
-async function submitResolvePanel() {
-  if (!resolveReady.value || resolvePanel.value.busy) return
-  resolvePanel.value = {
-    ...resolvePanel.value,
-    busy: true,
-    message: `正在写入 ${resolvePanel.value.items.length} 个 ASIN...`,
-  }
-  try {
-    const payload = {
-      weekId: resolvePanel.value.weekId,
-      assignments: resolvePanel.value.items.map((x) => ({
-        asin: x.asin,
-        shopId: x.shopId,
-      })),
-    }
-    const r = await fetch('/api/import/resolve-listing-only', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    })
-    const data = await r.json().catch(() => ({}))
-    if (!r.ok) throw new Error(data.error || '写入失败')
-
-    await loadProducts()
-
-    const idx = resolvePanel.value.resultIndex
-    if (idx >= 0 && Array.isArray(importResult.value) && importResult.value[idx]) {
-      const target = { ...importResult.value[idx] }
-      target.listingOnlyUnresolvedByFile = []
-      target.listingOnlyUnresolvedTotal = 0
-      const existing = Array.isArray(target.listingOnlyAddedByShop) ? target.listingOnlyAddedByShop : []
-      const mergedByShop = new Map(existing.map((x) => [x.shopName, { ...x, asins: [...(x.asins || [])] }]))
-      for (const x of data.addedByShop || []) {
-        const curr = mergedByShop.get(x.shopName)
-        if (!curr) {
-          mergedByShop.set(x.shopName, {
-            shopName: x.shopName,
-            count: x.count,
-            asins: [...(x.asins || [])],
-          })
-        } else {
-          const nextSet = new Set([...(curr.asins || []), ...(x.asins || [])])
-          curr.asins = Array.from(nextSet).sort((a, b) => a.localeCompare(b))
-          curr.count = curr.asins.length
-          mergedByShop.set(x.shopName, curr)
-        }
-      }
-      target.listingOnlyAddedByShop = Array.from(mergedByShop.values()).sort(
-        (a, b) => b.count - a.count || a.shopName.localeCompare(b.shopName),
-      )
-      target.listingOnlyAddedTotal = (target.listingOnlyAddedByShop || []).reduce(
-        (sum, x) => sum + Number(x.count || 0),
-        0,
-      )
-      importResult.value.splice(idx, 1, target)
-    }
-
-    showToast(`已写入 ${data.addedCount || 0} 个 ASIN`, 'success')
-    closeResolvePanel()
-  } catch (e) {
-    resolvePanel.value = {
-      ...resolvePanel.value,
-      busy: false,
-      message: e.message || '写入失败',
-    }
-    showToast(resolvePanel.value.message, 'error')
-  }
-}
-
-async function deleteWeek(week) {
-  if (!confirm(`确定删除周次「${week.filename}」的快照？（public/data 周目录文件不受影响，可再次导入）`)) return
-  const r = await fetch(`/api/weeks/${encodeURIComponent(week.id)}`, { method: 'DELETE' })
-  if (r.ok) {
-    // 月销量按全部已导入周算，删了周要重新拉
-    await Promise.all([loadWeeks(), loadRestockConfig()])
-    resetTrendWeeks()
-    await loadLatestWeek()
-    const r2 = await fetch('/api/scan', { cache: 'no-store' })
-    const scanData = r2.ok ? await r2.json() : { unimported: [], imported: [] }
-    importScan.value = prepareImportScan(scanData)
-    updateStatus()
-  }
-}
-
 /* ================= 副作用 ================= */
 watch(customCols, saveCustomCols, { deep: true })
 watch(shopFilter, (v) => {
@@ -2834,9 +2607,6 @@ onBeforeUnmount(() => {
       <NDropdown trigger="click" :options="moreMenuOptions" @select="onMoreCommand">
         <NButton secondary>⋯ 更多</NButton>
       </NDropdown>
-      <NButton type="primary" :loading="importLoading || importBusy" :disabled="importLoading || importBusy" @click="openImport">
-        {{ importLoading ? '扫描中...' : importBusy ? '导入中...' : '扫描并导入' }}
-      </NButton>
     </header>
 
     <div class="filter-row">
@@ -2861,7 +2631,7 @@ onBeforeUnmount(() => {
           status === '正在加载...'
             ? '正在加载…'
             : !weeks.length
-              ? '尚未导入任何周数据，点击右上「扫描并导入」开始'
+              ? '还没有周数据（每日 MCP 拉取后自动生成）'
               : '当前筛选条件下没有数据'
         }}
       </div>
@@ -3676,24 +3446,6 @@ onBeforeUnmount(() => {
       </div>
     </NModal>
 
-    <ImportDialog
-      :show-import-panel="showImportPanel"
-      :import-loading="importLoading"
-      :import-busy="importBusy"
-      :import-message="importMessage"
-      :import-scan="importScan"
-      :import-result="importResult"
-      :resolve-panel="resolvePanel"
-      :resolve-ready="resolveReady"
-      :shops="shops"
-      @close="closeImportPanel"
-      @scan="openImport"
-      @import-weeks="doImport"
-      @open-resolve="({ row, index }) => openResolvePanel(row, index)"
-      @submit-resolve="submitResolvePanel"
-      @close-resolve="closeResolvePanel"
-      @delete-week="deleteWeek"
-    />
   </div>
   </NConfigProvider>
 </template>

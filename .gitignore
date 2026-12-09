@@ -5,5 +5,4 @@ coverage
 .DS_Store
 *.log
 .vscode/
-public/data/manifest.json
 .daily-raw/
