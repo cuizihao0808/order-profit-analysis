@@ -1,7 +1,7 @@
 {
   "rateCny": 6.6,
   "commissionRate": 0.15,
-  "updatedAt": "2026-12-08",
+  "updatedAt": "2026-12-09",
   "source": "get_listing_detail 利润表 + calculate_fba_fee（旺季按 2026-12-01、平季按 2026-09-01 算）",
   "items": {
     "CZH::B0CYCGY6NM": {
@@ -49,7 +49,7 @@
       "note": ""
     },
     "CZH::B0H71CDG4D": {
-      "name": null,
+      "name": "梅森罐种菜配件",
       "price": 19.99,
       "unitCostCny": null,
       "firstLegCny": null,
@@ -258,7 +258,7 @@
       "note": "没有利润表"
     },
     "CZH::B0HPFVVHZW": {
-      "name": null,
+      "name": "黑色硅胶听筒保护套",
       "price": 17.99,
       "unitCostCny": 29.33,
       "firstLegCny": 0.8,
@@ -302,7 +302,7 @@
       "note": "没有利润表"
     },
     "CZH::B0HSVLL1ZJ": {
-      "name": null,
+      "name": "硅胶手柄腕带",
       "price": 26.99,
       "unitCostCny": 26,
       "firstLegCny": 0.45,
@@ -313,7 +313,7 @@
       "note": ""
     },
     "CZH::B0HSVNK28F": {
-      "name": null,
+      "name": "织物收纳盒套装",
       "price": 26.99,
       "unitCostCny": 83,
       "firstLegCny": 11.7,
@@ -324,7 +324,7 @@
       "note": ""
     },
     "CZH::B0HSVQ3PLF": {
-      "name": null,
+      "name": "塑料杯",
       "price": 15.99,
       "unitCostCny": 10.5,
       "firstLegCny": 0,
@@ -335,7 +335,7 @@
       "note": ""
     },
     "CZH::B0HSVR5CD5": {
-      "name": null,
+      "name": "织物收纳盒",
       "price": 26.99,
       "unitCostCny": 33,
       "firstLegCny": 11.7,
@@ -357,7 +357,7 @@
       "note": "没有利润表"
     },
     "CZH::B0HSW8WCZM": {
-      "name": null,
+      "name": "织物头带",
       "price": 26.99,
       "unitCostCny": 31,
       "firstLegCny": 0.63,
@@ -368,7 +368,7 @@
       "note": ""
     },
     "CZH::B0HSXS64T5": {
-      "name": null,
+      "name": "不锈钢锅盖架套装",
       "price": 14.99,
       "unitCostCny": 15.84,
       "firstLegCny": 1.44,
@@ -379,7 +379,7 @@
       "note": ""
     },
     "CZH::B0HSXVYMYX": {
-      "name": null,
+      "name": "毛毡内胆",
       "price": 19.99,
       "unitCostCny": 16,
       "firstLegCny": 5.22,
@@ -390,7 +390,7 @@
       "note": ""
     },
     "CZH::B0HSXWLLKN": {
-      "name": null,
+      "name": "毛毡内胆",
       "price": 19.99,
       "unitCostCny": 16,
       "firstLegCny": 5.22,
@@ -401,7 +401,7 @@
       "note": ""
     },
     "CZH::B0HSXYRP6X": {
-      "name": null,
+      "name": "毛毡内胆",
       "price": 19.99,
       "unitCostCny": 16,
       "firstLegCny": 5.22,
@@ -412,7 +412,7 @@
       "note": ""
     },
     "CZH::B0HSY2V7FV": {
-      "name": null,
+      "name": "不锈钢分水网套装",
       "price": 19.99,
       "unitCostCny": 34.89,
       "firstLegCny": 0.99,
@@ -423,7 +423,7 @@
       "note": ""
     },
     "CZH::B0HSYCQKQL": {
-      "name": null,
+      "name": "硅胶锅盖固定带套装",
       "price": 12.99,
       "unitCostCny": 10,
       "firstLegCny": 3.6,
@@ -434,7 +434,7 @@
       "note": ""
     },
     "CZH::B0HSYHCLSM": {
-      "name": null,
+      "name": "硅胶锅盖固定带锅垫套装",
       "price": 17.99,
       "unitCostCny": 16.25,
       "firstLegCny": 5,
@@ -445,7 +445,7 @@
       "note": ""
     },
     "CZH::B0HSYKK76G": {
-      "name": null,
+      "name": "不锈钢饭盒",
       "price": 24.99,
       "unitCostCny": 18,
       "firstLegCny": 3.195,
@@ -456,7 +456,7 @@
       "note": ""
     },
     "CZH::B0HSYKVCTK": {
-      "name": null,
+      "name": "玻璃分装瓶",
       "price": 14.99,
       "unitCostCny": 9,
       "firstLegCny": 1.25,
@@ -467,7 +467,7 @@
       "note": ""
     },
     "CZH::B0HSYNNXPQ": {
-      "name": null,
+      "name": "塑料分装瓶",
       "price": 14.99,
       "unitCostCny": 17,
       "firstLegCny": 0.792,
@@ -478,7 +478,7 @@
       "note": ""
     },
     "CZH::B0HSYNQPT5": {
-      "name": null,
+      "name": "塑料分装瓶",
       "price": 15.99,
       "unitCostCny": 22.25,
       "firstLegCny": 5.4,
@@ -489,7 +489,7 @@
       "note": ""
     },
     "CZH::B0HSYPX1Y7": {
-      "name": null,
+      "name": "不锈钢饭盒",
       "price": 29.99,
       "unitCostCny": 17.4,
       "firstLegCny": 3.3,
@@ -500,7 +500,7 @@
       "note": ""
     },
     "CZH::B0HSYZ7HZ6": {
-      "name": null,
+      "name": "塑料梳子",
       "price": 7.99,
       "unitCostCny": 10.2,
       "firstLegCny": 1.2,
@@ -511,7 +511,7 @@
       "note": ""
     },
     "CZH::B0HTBWS2VC": {
-      "name": null,
+      "name": "塑料收纳册",
       "price": 19.99,
       "unitCostCny": 22.98,
       "firstLegCny": 4.5,
@@ -522,7 +522,7 @@
       "note": ""
     },
     "CZH::B0HTBY54TZ": {
-      "name": null,
+      "name": "塑料收纳盒",
       "price": 17.99,
       "unitCostCny": 18.12,
       "firstLegCny": 2.7,
@@ -533,7 +533,7 @@
       "note": ""
     },
     "CZH::B0HTC2QN3B": {
-      "name": null,
+      "name": "塑料收纳册",
       "price": 16.99,
       "unitCostCny": 15.49,
       "firstLegCny": 3.6,

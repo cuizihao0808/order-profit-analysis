@@ -95,8 +95,8 @@ describe('ASIN 工作台', () => {
     // 只有四个分类 Tab，重点关注 / 有补货计划 / 区间利润已去掉
     expect(wrapper.findAll('.view-switch input[type="radio"]').map((r) => r.element.value)).toEqual([
       'cat-normal',
-      'cat-new',
       'cat-watch',
+      'cat-new',
       'cat-abandoned',
     ])
     await switchTo('cat-normal')

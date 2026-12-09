@@ -246,11 +246,11 @@ const EXTRA_COLS = [
   { name: '批次进度', key: 'batchProgress', type: 'calc' },
 ]
 
-/** 顶部视图：按产品分类的四个 Tab（正常 / 新品 / 观望 / 放弃）。重点关注 / 有补货计划 / 区间利润三个视图 2026-12-09 去掉 */
+/** 顶部视图：按产品分类的四个 Tab（正常 / 观望 / 新品 / 放弃）。重点关注 / 有补货计划 / 区间利润三个视图 2026-12-09 去掉 */
 const CATEGORY_VIEWS = [
   { id: 'cat-normal', label: '正常', category: '正常' },
-  { id: 'cat-new', label: '新品', category: '新品' },
   { id: 'cat-watch', label: '观望', category: '观望' },
+  { id: 'cat-new', label: '新品', category: '新品' },
   { id: 'cat-abandoned', label: '放弃', category: '放弃' },
 ]
 const VIEWS = CATEGORY_VIEWS
