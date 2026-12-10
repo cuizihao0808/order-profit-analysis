@@ -213,7 +213,7 @@ export function groupByParent(rows, get) {
       members.slice().sort((a, b) => sortValue(b) - sortValue(a)),
       get.packingMode,
     )
-    const header = sorted.find((r) => normalizeAsinKey(r.asin) === key) || sorted[0]
+    const header = sorted.find((r) => normalizeAsinKey(r.asin) === normalizeAsinKey(key)) || sorted[0]
     result.push({ key, header, children: sorted.filter((r) => r !== header) })
   }
   return sortFullCartonFirst(
@@ -224,7 +224,7 @@ export function groupByParent(rows, get) {
 
 /** 稳定排序：按组内成员 key 的最小值升序，key 相同保持原顺序 */
 export function sortGroupsBy(list, keyOf) {
-  const minKey = (g) => [g.header, ...g.children].map(keyOf).sort()[0]
+  const minKey = (g) => [g.header, ...g.children].map(keyOf).reduce((m, k) => (m === undefined || k < m ? k : m), undefined)
   return list
     .map((g, index) => ({ g, index, key: minKey(g) }))
     .sort((a, b) => (a.key === b.key ? a.index - b.index : a.key < b.key ? -1 : 1))
@@ -586,7 +586,9 @@ export function suggestedView(suggested, hasPlan, today = '') {
 const RESTOCK_REVIEW_FLAGS = ['下滑', '爆量', '停滞']
 
 function fmtQty(n) {
-  return Math.round(n).toLocaleString('en-US')
+  const v = Number(n)
+  if (!Number.isFinite(v)) return '—'
+  return Math.round(v).toLocaleString('en-US')
 }
 
 /**
@@ -649,8 +651,13 @@ export function progressView(summary) {
 
 /* ================= 剪贴板表格 ================= */
 
+/** 单元格转文本：null/undefined 为空，换行和制表符换成空格，免得粘贴后错行 */
+function cellText(v) {
+  return v == null ? '' : String(v).replace(/[\r\n\t]+/g, ' ')
+}
+
 function escapeHtml(text) {
-  return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+  return cellText(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
 /** 带边框的 HTML 表格：粘贴进 Word / Excel 保留表格 */
@@ -660,7 +667,7 @@ export function buildClipboardTableHtml(header, rows) {
     .map((h) => `<th style="${cellStyle}background:#f0f0f0;font-weight:bold;">${escapeHtml(h)}</th>`)
     .join('')
   const bodyHtml = rows
-    .map((row) => `<tr>${row.map((v) => `<td style="${cellStyle}">${escapeHtml(v)}</td>`).join('')}</tr>`)
+    .map((row) => `<tr>${header.map((_, i) => row[i]).map((v) => `<td style="${cellStyle}">${escapeHtml(v)}</td>`).join('')}</tr>`)
     .join('')
   return `<table style="border-collapse:collapse;"><thead><tr>${headHtml}</tr></thead><tbody>${bodyHtml}</tbody></table>`
 }
@@ -676,7 +683,7 @@ export function toFullWidth(text) {
 
 /** 纯文本表格：所有字符全角，每列用全角空格补齐到同一长度 */
 export function buildClipboardTableText(header, rows) {
-  const cells = [header, ...rows].map((row) => row.map(toFullWidth))
+  const cells = [header, ...rows].map((row) => header.map((_, i) => toFullWidth(cellText(row[i]))))
   const widths = header.map((_, i) => Math.max(...cells.map((row) => [...row[i]].length)))
   const pad = (v, i) => v + '　'.repeat(widths[i] - [...v].length)
   const line = (row) => row.map(pad).join('｜')

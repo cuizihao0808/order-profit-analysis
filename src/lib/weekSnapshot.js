@@ -8,6 +8,7 @@
 export function toNum(v) {
   if (v == null || v === '') return NaN
   const s = String(v).replace(/[$,\s]/g, '').replace(/%$/, '')
+  if (s === '') return NaN
   const n = Number(s)
   return Number.isFinite(n) ? n : NaN
 }

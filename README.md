@@ -577,7 +577,7 @@ CSV 自己解析，不经过 SheetJS，因为 SheetJS 会把 `10/10` 这类表�
 | 品名 | `products/shop-x.json` | 是 | 直接在表格中修改，实时写回 JSON |
 | ASIN | 快照 + products 主键 | 否 | 点击可复制，也可跳转亚马逊商品页 |
 | 产品分类 | `products/shop-x.json` | 是 | 可选：正常 / 新品 / 观望 / 放弃 |
-| 前7天销量 / 前7天销售额 | `products/shop-x.json` 的 `sales7` / `revenue7` | 否 | 每日 MCP，截至太平洋时间昨天；最近 3 天金额未收敛 |
+| 前7天销量 / 前7天销售额 | `products/shop-x.json` 的 `sales7` / `revenue7` | 否 | 每日 MCP，截至太平洋时间昨天；最近 4 天金额未收敛 |
 | 月销量 / 月销售额 / 月订单数 / 日均销量 / Vine赠品销量 | `products/shop-x.json` | 否 | 每日 MCP 近 30 天，已扣 Vine；日均 = 30 天销量 / 30 |
 | 采购成本 / 毛利润 / ROI 等利润列 | 周快照 | 否 | 不在主表，只在展开行「周利润」里按周看 |
 | 前7天TACOS（原广告费率） | `products/shop-x.json` 的 `adRate7` | 否 | 每日 MCP 前 7 天，广告花费 / 销售额；大于 15 标红 |

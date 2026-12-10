@@ -107,8 +107,12 @@ describe('simulateRestock', () => {
     const zero = baselineDaily({ daysByDate: new Map(), key, salesThrough: '2026-12-08' })
     const s = simulateRestock({ today: '2026-12-09', product, base: zero })
     expect(s.state).toBe('no-sales')
-    expect(dynamicSuggestedView(s)).toEqual({ head: '没销量', qty: '', lines: ['前 21 天没卖'], sub: '前 21 天没卖', tone: 'dim' })
+    // 21 天一天逐日数据都没有：是缺数据，不是没卖
+    expect(dynamicSuggestedView(s)).toEqual({ head: '缺数据', qty: '', lines: ['前 21 天缺逐日数据'], sub: '前 21 天缺逐日数据', tone: 'dim' })
     expect(dynamicSuggestedTitle(s)).toContain('日均基线 0.0')
+    // 有数据但 0 销量：没销量
+    const sold0 = simulateRestock({ today: '2026-12-09', product, base: { ...zero, days: 21, missing: [] } })
+    expect(dynamicSuggestedView(sold0)).toEqual({ head: '没销量', qty: '', lines: ['前 21 天没卖'], sub: '前 21 天没卖', tone: 'dim' })
   })
 
   it('orders up to the next landing + 15 days and reports supply', () => {

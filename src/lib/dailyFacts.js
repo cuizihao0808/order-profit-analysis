@@ -10,7 +10,7 @@
  *
  * 估算利润（estimateProfit）对齐领星「订单利润」：按下单日，费用是估算，不是结算。
  */
-import { addDays, unwrapToolData } from './dailySnapshot.js'
+import { addDays, unwrapToolData, UNSETTLED_DAYS } from './dailySnapshot.js'
 
 export { addDays }
 
@@ -21,7 +21,7 @@ export const COMMISSION_RATE = 0.15
 /** 国际运费（头程）不进估算利润：ERP 周表的头程成本 / FBA国际物流运费都是 0，跟 ERP 对齐（2026-12-09 定） */
 export const DEDUCT_FIRST_LEG = false
 /** 拉取时 T（PT 昨天）往前满这么多天的日子，金额视为已收敛 */
-export const SETTLE_DAYS = 4
+export const SETTLE_DAYS = UNSETTLED_DAYS
 
 const num = (v) => {
   const n = Number(v)
@@ -409,6 +409,8 @@ export function weekStartOf(date) {
 
 const pctText = (v) => (v == null ? '' : `${v.toFixed(2)}%`)
 const neg = (v) => (num(v) ? (-Math.abs(num(v))).toFixed(2) : '0.00')
+/** 成本列：支出记负、冲回（可售退货多于销量时采购成本为负）记正，跟毛利润对得上 */
+const costCell = (v) => (num(v) ? (-num(v)).toFixed(2) : '0.00')
 
 /**
  * 用估算利润拼一份与 ERP 周表同列的周快照，周利润 tab、8 周趋势、静态补货都直接能读。
@@ -418,7 +420,7 @@ export function buildWeekSnapshot({ weekId, columns, estimate, shopNameOf, count
   const col = Object.fromEntries(columns.map((c, i) => [c, i]))
   const rows = []
   for (const r of estimate.rows.values()) {
-    if (!r.units && !r.vine && !r.adCost && !r.refundNet) continue
+    if (!r.units && !r.vine && !r.adCost && !r.refundNet && !r.sellableReturns && !r.purchase && !r.profit) continue
     const [code, asin] = r.key.split('::')
     const p = products.get(r.key) || {}
     const values = Array(columns.length).fill('')
@@ -459,12 +461,12 @@ export function buildWeekSnapshot({ weekId, columns, estimate, shopNameOf, count
     set('FBA发货费占比', pctText(r.revenue ? -(r.fba / r.revenue) * 100 : null))
     set('广告花费', neg(r.adCost))
     set('广告费率', pctText(r.adRate))
-    set('采购成本', neg(cost))
+    set('采购成本', costCell(cost))
     set('采购均价', units - r.sellableReturns > 0 ? (cost / (units - r.sellableReturns)).toFixed(2) : '0.00')
     set('头程成本', neg(r.firstLeg))
     set('头程均价', units ? (r.firstLeg / units).toFixed(2) : '0.00')
     set('其他成本', neg(r.vineCost))
-    set('合计成本', neg(cost + r.firstLeg + r.vineCost))
+    set('合计成本', costCell(cost + r.firstLeg + r.vineCost))
     for (const name of ['买家运费', '促销折扣', '其它收入', 'FBA库存赔偿', '其他订单费用', '总仓储费', '推广费', '调整费', '平台其他费', '入库配置费(原合仓费)', '站外推广费']) {
       set(name, '0.00')
     }

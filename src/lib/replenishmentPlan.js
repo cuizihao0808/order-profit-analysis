@@ -125,6 +125,9 @@ export function parseReplenishmentPlan(rows, { refDate = new Date() } = {}) {
     if (parsed) batchCols.push({ ...parsed, label: h, idx })
   })
   if (!batchCols.length) throw new Error('补货清单没有 MM/DD 形式的批次列')
+  // 同一天两列（如 10/10 和 10/10(仅现货)）按日期合并会丢数、重复计数，直接报错
+  const dup = batchCols.find((b, i) => batchCols.findIndex((x) => x.key === b.key) !== i)
+  if (dup) throw new Error(`补货清单有两列都是 ${dup.key} 批次，请合并成一列`)
   const dates = inferBatchDates(batchCols, refDate)
   const batches = batchCols.map((b, i) => ({ key: b.key, label: b.label, note: b.note, date: dates[i] }))
 

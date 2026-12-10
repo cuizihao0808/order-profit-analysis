@@ -35,7 +35,7 @@ for (const [season, weeks] of [
     const ix = Object.fromEntries(week.columns.map((c, i) => [c, i]))
     for (const row of week.rows) {
       const v = row.values
-      const key = `${String(v[ix['店铺']]).slice(0, 3)}::${v[ix['ASIN']]}`
+      const key = `${String(v[ix['店铺']]).split('-')[0].trim()}::${String(v[ix['ASIN']] ?? '').trim()}`
       const a = acc.get(key) || { off: { units: 0, fba: 0 }, peak: { units: 0, fba: 0 }, sales: 0, commission: 0 }
       a[season].units += num(v[ix['销量']])
       a[season].fba += -num(v[ix['FBA发货费']])
@@ -53,8 +53,9 @@ const commissionOdd = []
 for (const [key, c] of Object.entries(costs.items)) {
   const a = acc.get(key)
   if (!a) continue
-  const off = a.off.units >= MIN_UNITS ? a.off.fba / a.off.units : null
-  const peak = a.peak.units >= MIN_UNITS ? a.peak.fba / a.peak.units : null
+  // ERP 那几周 FBA 费空着 / 被退款冲成 0 或负：不算实扣，免得 0 盖掉表里的费用、利润虚高
+  const off = a.off.units >= MIN_UNITS && a.off.fba > 0 ? a.off.fba / a.off.units : null
+  const peak = a.peak.units >= MIN_UNITS && a.peak.fba > 0 ? a.peak.fba / a.peak.units : null
   const ratio = c.fbaPeak > 0 && c.fbaOffPeak > 0 ? c.fbaPeak / c.fbaOffPeak : null
   const offActual = off ?? (peak != null && ratio ? peak / ratio : null)
   const peakActual = peak ?? (off != null && ratio ? off * ratio : null)

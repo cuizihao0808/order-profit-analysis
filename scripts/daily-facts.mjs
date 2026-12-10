@@ -15,6 +15,7 @@
  */
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { buildDailySnapshot, indexListings, listingParentFix, OBSOLETE_RATE_KEYS, pickDailyScope } from '../src/lib/dailySnapshot.js'
 import {
   addDays,
@@ -33,7 +34,8 @@ import {
 } from '../src/lib/dailyFacts.js'
 import { WEEK_COLUMNS, MCP_WEEK_START } from '../src/lib/weekColumns.js'
 
-const ROOT = resolve(dirname(new URL(import.meta.url).pathname), '..')
+// fileURLToPath：仓库路径带空格 / 中文时 URL.pathname 还是百分号编码
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const DATA = join(ROOT, 'src/data')
 const FACTS_DIR = join(DATA, 'daily-facts')
 const args = process.argv.slice(2)
@@ -97,8 +99,8 @@ for (const [k, pages] of adPages) {
 }
 if (!salesByDate.size && !adsByDate.size && !returnsByDate.size) fail(['目录里没有 sales- / ads- / returns- 文件'])
 if (!salesThrough) {
-  // 只补广告 / 退货时，用已有逐日数据里最新的 salesThrough
-  for (const f of existsSync(FACTS_DIR) ? readdirSync(FACTS_DIR) : []) {
+  // 只补广告 / 退货时，用已有逐日数据里最新的 salesThrough（只读 YYYY-MM-DD.json，.DS_Store 之类跳过）
+  for (const f of existsSync(FACTS_DIR) ? readdirSync(FACTS_DIR).filter((x) => /^\d{4}-\d{2}-\d{2}\.json$/.test(x)) : []) {
     const d = readJson(join(FACTS_DIR, f), null)
     if (d?.sales?.salesThrough > salesThrough) salesThrough = d.sales.salesThrough
   }
@@ -238,7 +240,7 @@ if (listingPages.length && latestSalesDate) {
     }
     if (!it.hasInventory) warnings.push(`${it.shopCode}::${it.asin}：list_listings 里没找到，库存沿用旧值`)
     const list = productsByShop.get(shop.id)
-    let product = list.find((p) => p.asin === it.asin)
+    let product = list.find((p) => String(p.asin || '').trim() === String(it.asin || '').trim())
     if (!product) {
       product = {
         asin: it.asin,
@@ -255,6 +257,8 @@ if (listingPages.length && latestSalesDate) {
       }
       list.push(product)
       productByKey.set(factKey(it.shopCode, it.asin), product)
+      // 新 ASIN 也要进缺成本清单和周快照补空行
+      allProducts.push({ ...product, shopCode: it.shopCode })
       added.push(`${it.shopCode} ${it.asin}（${it.name || '无品名'}）`)
     }
     for (const k of OBSOLETE_RATE_KEYS) delete product[k]

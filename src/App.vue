@@ -22,7 +22,7 @@ import {
 import focusConfig from './data/focusProducts.json'
 import { decideRestock } from './lib/restockRules.js'
 import { addDays, estimateProfit, referencePrices } from './lib/dailyFacts.js'
-import { buildRoiTierTip, countRoiTiers, decideRoiTier, restockConflictTone, roiTierSummary } from './lib/roiTier.js'
+import { ROI_TIER_STATES, buildRoiTierTip, countRoiTiers, decideRoiTier, restockConflictTone, roiTierSummary } from './lib/roiTier.js'
 import { buildProductPatchTargets } from './lib/productUpdates.js'
 import {
   buildClipboardTableHtml,
@@ -790,6 +790,9 @@ const restockBasis = ref({}) // 'shopId::ASIN' → 月销量和提示（中间�
 
 const customCols = ref([]) // [{ name, visible }]
 const shopFilter = ref('__all__')
+/** 首次加载中 / 加载失败的原因（空表时显示，不要误显示成「没有数据」） */
+const loading = ref(false)
+const loadError = ref('')
 const supplyFilter = ref('__all__')
 /** 补货档位筛选：'__all__' 或 roiTier 的档位 id（按父组筛） */
 const tierFilter = ref('__all__')
@@ -1066,7 +1069,13 @@ async function patchWeekNote(asin, note) {
       throw new Error(err.error || '保存失败')
     }
   } catch (e) {
-    currentWeek.value = { ...currentWeek.value, notes: beforeNotes }
+    // 只回滚这一条：期间别的 ASIN 保存成功的备注不能一起抹掉；这一条又被改过也不动
+    const notes = { ...(currentWeek.value?.notes || {}) }
+    if ((notes[asin] || '') === text) {
+      if (beforeNotes[asin]) notes[asin] = beforeNotes[asin]
+      else delete notes[asin]
+      currentWeek.value = { ...currentWeek.value, notes }
+    }
     showToast('备注保存失败：' + (e.message || e), 'error')
   }
 }
@@ -1669,6 +1678,16 @@ function suggestedConflictTone(row) {
 }
 /** 当前分类 Tab 里各档位的父组数（不受档位筛选本身影响） */
 const tierCounts = computed(() => countRoiTiers(categoryGroups.value.map((g) => tierByGroup.value.get(g.key)?.id)))
+/** 档位按钮：选中的档位被搜索 / 补货筛选筛到 0 个时也留着（显示 0），免得筛选还在生效却看不到、点不掉 */
+const tierButtons = computed(() => {
+  const list = tierCounts.value
+  const on = tierFilter.value
+  if (on === '__all__' || list.some((t) => t.id === on)) return list
+  const state = ROI_TIER_STATES.find((s) => s.id === on)
+  if (!state) return list
+  const order = ROI_TIER_STATES.map((s) => s.id)
+  return [...list, { id: state.id, label: state.label, count: 0 }].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
+})
 const groups = computed(() => {
   const tier = tierFilter.value
   if (tier === '__all__') return categoryGroups.value
@@ -1711,9 +1730,9 @@ function showAttention(viewId) {
   asinSearch.value = ''
   supplyFilter.value = ATTENTION_FILTER
 }
-// 换分类 Tab 后原来选的档位可能一个都没有，退回全部
-watch(tierCounts, (list) => {
-  if (tierFilter.value !== '__all__' && !list.some((t) => t.id === tierFilter.value)) tierFilter.value = '__all__'
+// 换分类 Tab / 店铺后原来选的档位可能一个都没有，退回全部（搜索、补货筛选临时筛到 0 个不退）
+watch([viewMode, shopFilter], () => {
+  if (tierFilter.value !== '__all__' && !tierCounts.value.some((t) => t.id === tierFilter.value)) tierFilter.value = '__all__'
 })
 
 /* 父组折叠：记住折叠了哪些父 ASIN（按浏览器保存） */
@@ -1916,7 +1935,6 @@ const displayRows = computed(() => {
   }
   return out
 })
-const tableRows = computed(() => displayRows.value.filter((i) => !i.isSummary))
 
 const visibleAsinList = computed(() => {
   const list = []
@@ -2257,6 +2275,10 @@ function rowDetailTab(row) {
 async function loadShops() {
   const r = await fetch('/api/shops', { cache: 'no-store' })
   shops.value = r.ok ? await r.json() : []
+  // 记住的店铺已被删除 / 改名：退回全部，不然表是空的、胶囊还显示「全部」
+  if (r.ok && shopFilter.value !== '__all__' && !shops.value.some((s) => s.name === shopFilter.value)) {
+    shopFilter.value = '__all__'
+  }
 }
 
 async function loadProducts() {
@@ -2326,18 +2348,24 @@ async function loadLatestWeek() {
 }
 
 async function bootstrap() {
+  loading.value = true
+  loadError.value = ''
   try {
     status.value = '正在加载...'
     await Promise.all([loadShops(), loadProducts(), loadWeeks(), loadRestockConfig(), loadDailyMeta(), loadDailyFacts()])
     await loadLatestWeek()
-
+    loading.value = false
     updateStatus()
   } catch (e) {
-    status.value = e.message || '加载失败'
+    loading.value = false
+    loadError.value = e.message || '加载失败'
+    status.value = loadError.value
   }
 }
 
 function updateStatus() {
+  // 加载中别被筛选变化的 watcher 改成「还没有周数据」；加载失败保留错误
+  if (loading.value || loadError.value) return
   if (!weeks.value.length) {
     status.value = '还没有周数据（每日 MCP 拉取后自动生成）'
   } else {
@@ -2472,6 +2500,7 @@ async function saveShop() {
     country: shopForm.value.country.trim(),
     note: shopForm.value.note.trim(),
   }
+  const oldName = shopEditingId.value ? shops.value.find((s) => s.id === shopEditingId.value)?.name : ''
   try {
     const url = shopEditingId.value
       ? `/api/shops/${encodeURIComponent(shopEditingId.value)}`
@@ -2485,6 +2514,8 @@ async function saveShop() {
       const err = await r.json().catch(() => ({}))
       throw new Error(err.error || '保存失败')
     }
+    // 改的是正在筛选的店铺：筛选跟着改名
+    if (oldName && oldName !== name && shopFilter.value === oldName) shopFilter.value = name
     await loadShops()
     resetShopForm()
     shopMessage.value = '已保存'
@@ -2590,16 +2621,18 @@ async function patchProduct(asin, patch, options = {}) {
   const targets = buildProductPatchTargets(products.value, asin, patch, preferredShopId)
 
   // 乐观更新：先改本地
+  const findIdx = (t, shopId) =>
+    products.value.findIndex((p) => p.asin === t.asin && (!shopId || String(p.shopId || '').trim() === shopId))
   const backups = []
   for (const t of targets) {
-    const idx = products.value.findIndex(
-      (p) => p.asin === t.asin && (!t.shopId || String(p.shopId || '').trim() === t.shopId),
-    )
+    const idx = findIdx(t, t.shopId)
     if (idx < 0) continue
-    backups.push({ idx, before: { ...products.value[idx] } })
-    products.value[idx] = { ...products.value[idx], ...t.patch }
+    const p = products.value[idx]
+    const before = Object.fromEntries(Object.keys(t.patch).map((k) => [k, p[k]]))
+    backups.push({ t, shopId: String(p.shopId || '').trim(), before })
+    products.value[idx] = { ...p, ...t.patch }
   }
-  if (!backups.length) return
+  if (!backups.length) return false
 
   try {
     await Promise.all(
@@ -2613,10 +2646,18 @@ async function patchProduct(asin, patch, options = {}) {
         }),
       ),
     )
+    return true
   } catch (e) {
-    // 回滚
-    for (const b of backups) products.value[b.idx] = b.before
-    alert('保存失败：' + (e.message || e))
+    // 回滚：重新按店铺 + ASIN 找（期间可能重新加载过列表），只还原这次改的字段，且只还原还是这次值的字段
+    for (const b of backups) {
+      const idx = findIdx(b.t, b.shopId)
+      if (idx < 0) continue
+      const cur = products.value[idx]
+      const restore = Object.fromEntries(Object.entries(b.before).filter(([k]) => cur[k] === b.t.patch[k]))
+      products.value[idx] = { ...cur, ...restore }
+    }
+    if (!options.quiet) alert('保存失败：' + (e.message || e))
+    return false
   }
 }
 
@@ -2673,11 +2714,18 @@ async function applyBatchCategoryChange() {
 
   batchCategoryBusy.value = true
   try {
+    const failed = []
     for (const asin of targets) {
-      await patchProduct(asin, { category: targetCategory })
+      if (!(await patchProduct(asin, { category: targetCategory }, { quiet: true }))) failed.push(asin)
     }
-    showToast(`已批量修改 ${targets.length} 个 ASIN 的分类`, 'success')
-    selectedAsins.value = new Set()
+    if (failed.length) {
+      // 失败的留着勾选，方便重试
+      showToast(`成功 ${targets.length - failed.length} 个，失败 ${failed.length} 个：${failed.join('、')}`, 'error')
+      selectedAsins.value = new Set(failed)
+    } else {
+      showToast(`已批量修改 ${targets.length} 个 ASIN 的分类`, 'success')
+      selectedAsins.value = new Set()
+    }
   } finally {
     batchCategoryBusy.value = false
   }
@@ -2818,7 +2866,7 @@ onBeforeUnmount(() => {
         :class="{ stale: dailyStale }"
         :title="dailyMeta ? `${dailyMeta.pulledOn} 从 MCP 拉取，${dailyMeta.count} 个 ASIN；规则见 README「每日 MCP 数据」` : '还没有每日 MCP 数据，见 README「每日 MCP 数据」'"
       >
-        {{ dailyMeta ? `销量/库存截至 ${fmtMd(dailyMeta.salesThrough)}` : '没有每日数据' }}
+        {{ dailyMeta ? `销量/库存截止至 ${fmtMd(addDays(dailyMeta.salesThrough, 1))} 00:00` : '没有每日数据' }}
       </NTag>
       <NRadioGroup v-model:value="viewMode" class="view-switch" size="medium">
         <NRadioButton v-for="v in VIEWS" :key="v.id" :value="v.id">{{ v.label }}</NRadioButton>
@@ -2839,9 +2887,9 @@ onBeforeUnmount(() => {
         </span>
         {{ allGroupsCollapsed ? '展开全部变体' : '折叠全部变体' }}
       </NButton>
-      <div v-if="tierCounts.length" class="tier-filter" role="group" aria-label="按补货档位筛选">
+      <div v-if="tierButtons.length" class="tier-filter" role="group" aria-label="按补货档位筛选">
         <button
-          v-for="t in tierCounts"
+          v-for="t in tierButtons"
           :key="t.id"
           type="button"
           class="tier-filter-btn"
@@ -2877,13 +2925,17 @@ onBeforeUnmount(() => {
     </div>
 
     <div class="table-wrap">
-      <div v-if="!currentWeek || !tableRows.length" class="empty">
+      <div v-if="!currentWeek || !allTableRows.length" class="empty">
         {{
-          status === '正在加载...'
+          loading
             ? '正在加载…'
-            : !weeks.length
-              ? '还没有周数据（每日 MCP 拉取后自动生成）'
-              : '当前筛选条件下没有数据'
+            : loadError
+              ? `加载失败：${loadError}，请刷新重试`
+              : !weeks.length
+                ? '还没有周数据（每日 MCP 拉取后自动生成）'
+                : !currentWeek
+                  ? '最新一周数据读取失败，请刷新重试'
+                  : '当前筛选条件下没有数据'
         }}
       </div>
       <NTable v-else :bordered="false" :single-line="false" class="main-table" :class="{ 'fit-table': !hasExtraCols, 'has-extra-cols': hasExtraCols }">

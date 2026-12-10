@@ -1,6 +1,6 @@
 import { createServer } from 'vite'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { createServer as createHttpServer } from 'node:http'
+import { createServer as createHttpServer, request as httpRequest } from 'node:http'
 import { mkdir, mkdtemp, readFile, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -379,6 +379,131 @@ describe('local api integration', () => {
       const pages = pdf.match(/\/Type \/Page\b(?!s)/g) || []
       expect(pages.length).toBeGreaterThan(1)
       expect(imageRequests).toEqual(['https://172.15.0.1/ok.png', 'https://172.32.0.1/ok.png'])
+    })
+  })
+
+  /* ---------- 2026-12-10 排查修掉的问题 ---------- */
+  describe('request safety and validation', () => {
+    /** 用 node:http 发，才能自己设 Host / Origin 头（fetch 不让改 Host） */
+    const raw = (method, urlPath, { headers = {}, body } = {}) =>
+      new Promise((resolve, reject) => {
+        const { port } = new URL(baseUrl)
+        const req = httpRequest({ host: '127.0.0.1', port, method, path: urlPath, headers }, (res) => {
+          const chunks = []
+          res.on('data', (c) => chunks.push(c))
+          res.on('end', () => resolve({ status: res.statusCode, text: Buffer.concat(chunks).toString('utf8') }))
+        })
+        req.on('error', reject)
+        if (body != null) req.write(body)
+        req.end()
+      })
+    const json = (method, urlPath, data) =>
+      fetch(`${baseUrl}${urlPath}`, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+
+    it('只放行本机 Host 和本机 Origin（防 DNS rebinding / 跨站请求）', async () => {
+      expect((await raw('GET', '/api/shops', { headers: { Host: 'attacker.example:8000' } })).status).toBe(403)
+      expect((await raw('GET', '/api/shops', { headers: { Host: 'localhost:8000' } })).status).toBe(200)
+      expect((await raw('GET', '/api/shops', { headers: { Origin: 'https://evil.example' } })).status).toBe(403)
+      expect((await raw('GET', '/api/shops', { headers: { Origin: 'null' } })).status).toBe(403)
+      expect((await raw('GET', '/api/shops', { headers: { Origin: 'not a url' } })).status).toBe(403)
+      expect((await raw('GET', '/api/shops', { headers: { Origin: 'http://127.0.0.1:8000' } })).status).toBe(200)
+    })
+
+    it('写操作的请求体必须是 application/json（text/plain 表单能跨站直接发）', async () => {
+      const res = await raw('POST', '/api/shops', { headers: { 'Content-Type': 'text/plain' }, body: '{"name":"evil"}' })
+      expect(res.status).toBe(415)
+      const shops = await (await fetch(`${baseUrl}/api/shops`)).json()
+      expect(shops.some((s) => s.name === 'evil')).toBe(false)
+    })
+
+    it('坏 JSON / 坏路径编码回 400，超大请求体回 413，不是 500', async () => {
+      const bad = await fetch(`${baseUrl}/api/shops`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{bad' })
+      expect(bad.status).toBe(400)
+      expect((await bad.json()).error).toBe('请求体不是合法 JSON')
+      expect((await fetch(`${baseUrl}/api/products/%E0%A4%A`, { method: 'DELETE' })).status).toBe(400)
+      expect((await fetch(`${baseUrl}/api/weeks/%E0%A4%A`)).status).toBe(400)
+      const big = await raw('POST', '/api/shops', {
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: 'x'.repeat(6 * 1024 * 1024) }),
+      })
+      expect(big.status).toBe(413)
+    })
+
+    it('请求体必须是对象；店铺 PUT 只认 name / country / note，改名也查重', async () => {
+      expect((await json('PUT', '/api/shops/shop-3', [1, 2])).status).toBe(400)
+      expect((await json('PUT', '/api/shops/shop-3', { name: 'CZH-主店一号' })).status).toBe(409)
+      expect((await json('PUT', '/api/shops/shop-3', { name: '  ' })).status).toBe(400)
+      const ok = await json('PUT', '/api/shops/shop-3', { country: '加拿大', id: 'shop-9', evil: 1 })
+      expect(ok.status).toBe(200)
+      expect(await ok.json()).toEqual({ id: 'shop-3', name: 'LPH-主店三号', country: '加拿大', note: '' })
+      expect((await json('PUT', '/api/shops/shop-3', { country: '美国' })).status).toBe(200)
+    })
+
+    it('不支持的方法回 405', async () => {
+      expect((await fetch(`${baseUrl}/api/shops/shop-1`)).status).toBe(405)
+      expect((await fetch(`${baseUrl}/api/products/B0HBKJFMMR`)).status).toBe(405)
+    })
+
+    it('新建店铺 ID 重复回 409；删掉的店铺编号不复用（产品文件还在）', async () => {
+      expect((await json('POST', '/api/shops', { name: '重复ID', id: 'shop-1' })).status).toBe(409)
+      const a = await (await json('POST', '/api/shops', { name: '临时店A' })).json()
+      expect((await json('POST', '/api/products', { asin: 'B0TEMPA', shopId: a.id })).status).toBe(201)
+      expect((await fetch(`${baseUrl}/api/shops/${a.id}`, { method: 'DELETE' })).status).toBe(200)
+      const b = await (await json('POST', '/api/shops', { name: '临时店B' })).json()
+      expect(b.id).not.toBe(a.id)
+      const products = await (await fetch(`${baseUrl}/api/products`)).json()
+      expect(products.some((p) => p.asin === 'B0TEMPA' && p.shopId === b.id)).toBe(false)
+      await fetch(`${baseUrl}/api/shops/${b.id}`, { method: 'DELETE' })
+    })
+
+    it('ASIN 去空格转大写后查重 / 查找', async () => {
+      expect((await json('POST', '/api/products', { asin: ' b0hbkjfmmr ', shopId: 'shop-1' })).status).toBe(409)
+      const created = await json('POST', '/api/products', { asin: ' b0lower1 ', shopId: 'shop-1' })
+      expect(created.status).toBe(201)
+      expect((await created.json()).asin).toBe('B0LOWER1')
+      const put = await json('PUT', '/api/products/b0lower1', { name: '小写也找得到' })
+      expect(put.status).toBe(200)
+      expect(await put.json()).toMatchObject({ asin: 'B0LOWER1', name: '小写也找得到', shopId: 'shop-1' })
+      expect((await fetch(`${baseUrl}/api/products/%20b0lower1`, { method: 'DELETE' })).status).toBe(200)
+    })
+
+    it('PDF 商品图：本机 / 私网 / IPv6 / .localhost 都不拉，拉图不跟重定向', async () => {
+      const realFetch = globalThis.fetch
+      const seen = []
+      vi.stubGlobal('fetch', (url, init) => {
+        const href = String(url)
+        if (href.startsWith(baseUrl)) return realFetch(url, init)
+        seen.push({ href, redirect: init?.redirect })
+        return Promise.resolve(new Response('moved', { status: 302, headers: { location: 'http://127.0.0.1/' } }))
+      })
+      try {
+        const blocked = [
+          'https://[::1]/a.png',
+          'https://[::ffff:127.0.0.1]/a.png',
+          'https://[fd00::1]/a.png',
+          'https://0.0.0.0/a.png',
+          'https://localhost./a.png',
+          'https://foo.localhost/a.png',
+          'https://100.64.0.1/a.png',
+          'https://2130706433/a.png',
+          'https://224.0.0.1/a.png',
+          'https://198.18.0.1/a.png',
+          'https://printer.internal/a.png',
+        ]
+        const res = await fetch(`${baseUrl}/api/export/local-warehouse-pdf`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            weekId: '周次',
+            shopName: '店铺',
+            rows: [{ asin: 'B0X', name: 'x', localWarehouse: 1, images: [...blocked, 'https://img.test/redirect.png'] }],
+          }),
+        })
+        expect(res.status).toBe(200)
+        expect(seen).toEqual([{ href: 'https://img.test/redirect.png', redirect: 'manual' }])
+      } finally {
+        vi.unstubAllGlobals()
+      }
     })
   })
 })

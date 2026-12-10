@@ -55,7 +55,8 @@ export function decideRoiTier({ members, category, windowReady = true }) {
 }
 const pick = (s) => ({ id: s.id, label: s.label })
 
-const pct = (roi) => `${Math.round(roi * 100)}%`
+/** 截断不四舍五入：59.96% 显示 59%，不会和「40%~60%」档位对不上 */
+const pct = (roi) => `${Math.trunc(roi * 100) || 0}%`
 
 /** 档位的一句话说明，气泡第一行：「ROI ≥ 60%：放心补，可加量」 */
 export function roiTierSummary(id) {

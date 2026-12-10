@@ -31,9 +31,14 @@ export function useTrendWeeks(weeks) {
     pending = (async () => {
       const missing = trendMeta.value.filter((w) => !cache.value[w.id])
       const loaded = await Promise.all(
+        // 某一周网络失败就当没加载到（下次打开再拉），不让整个 Promise 抛出未处理的错误
         missing.map(async (w) => {
-          const r = await fetch(`/api/weeks/${encodeURIComponent(w.id)}`, { cache: 'no-store' })
-          return r.ok ? [w.id, await r.json()] : null
+          try {
+            const r = await fetch(`/api/weeks/${encodeURIComponent(w.id)}`, { cache: 'no-store' })
+            return r.ok ? [w.id, await r.json()] : null
+          } catch {
+            return null
+          }
         }),
       )
       const next = { ...cache.value }

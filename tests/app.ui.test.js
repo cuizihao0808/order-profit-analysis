@@ -23,7 +23,7 @@ describe('ASIN 工作台', () => {
   it('shows only the latest week, grouped by parent, without abandoned ASINs', async () => {
     const wrapper = await mountApp()
     expect(api.requests.map((r) => r.path)).toContain('/api/weeks/2周')
-    expect(wrapper.find('.daily-tag').text()).toBe('销量/库存截至 10/11')
+    expect(wrapper.find('.daily-tag').text()).toBe('销量/库存截止至 10/12 00:00')
     // 父组按近 7 天销售额排序（组头 B0A1 200 在 B0C1 300 之后、B0B1 50 之前）；放弃的 B0D1 不显示
     expect(asins(wrapper)).toEqual(['B0C1', 'B0A1', 'B0A2', 'B0B1'])
     expect(wrapper.find('.result-count').text()).toBe('3 个父组 · 4 个 ASIN')
@@ -147,6 +147,19 @@ describe('ASIN 工作台', () => {
     expect(asins(wrapper)).toEqual(['B0C1', 'B0B1'])
     await wrapper.find('tbody .parent-summary-row .select-col input').setValue(true)
     expect(wrapper.find('.selbar').text()).toContain('已选 2 个 ASIN')
+    wrapper.unmount()
+  })
+
+  it('keeps the table when every shown group is a folded parent summary', async () => {
+    const wrapper = await mountApp()
+    // 筛到只剩一个多变体父体，再全部折叠：表头和合计行都要还在，不能变成「没有数据」
+    await wrapper.find('.top-search input').setValue('垫高')
+    await wrapper.find('.toggle-all-groups').trigger('click')
+    await settle()
+    expect(asins(wrapper)).toEqual([])
+    expect(wrapper.find('.empty').exists()).toBe(false)
+    expect(wrapper.find('.main-table thead').exists()).toBe(true)
+    expect(wrapper.findAll('tbody .parent-summary-row')).toHaveLength(1)
     wrapper.unmount()
   })
 

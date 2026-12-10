@@ -129,8 +129,25 @@ async function readJson(filePath, fallback) {
   }
 }
 
+/** 产品文件读不出来（损坏）直接报错退出：当成空数组会在写回时把整店产品清空 */
+async function readProductsFile(filePath) {
+  let text
+  try {
+    text = await fs.readFile(filePath, 'utf8')
+  } catch (e) {
+    if (e.code === 'ENOENT') return []
+    throw e
+  }
+  const list = JSON.parse(text)
+  if (!Array.isArray(list)) throw new Error(`${filePath} 不是数组`)
+  return list
+}
+
+/** 先写临时文件再改名，写到一半中断也不会留下半个文件 */
 async function writeJson(filePath, data) {
-  await fs.writeFile(filePath, JSON.stringify(data, null, 2) + '\n', 'utf8')
+  const tmp = `${filePath}.tmp-${process.pid}`
+  await fs.writeFile(tmp, JSON.stringify(data, null, 2) + '\n', 'utf8')
+  await fs.rename(tmp, filePath)
 }
 
 async function loadWeekShopCounts(shopIdByName) {
@@ -177,8 +194,7 @@ async function main() {
   const productsByShop = new Map()
   for (const shop of shops) {
     const file = path.join(productsDir, `${shop.id}.json`)
-    const list = await readJson(file, [])
-    productsByShop.set(shop.id, Array.isArray(list) ? list : [])
+    productsByShop.set(shop.id, await readProductsFile(file))
   }
 
   const weekShopCounts = await loadWeekShopCounts(shopIdByName)
@@ -201,6 +217,9 @@ async function main() {
 
   const removeByShop = new Map()
   const upsertByShopAsin = new Map()
+  /** 按对象认要删的记录：同店铺重复时只删多余那条，保留的那条要写成合并结果 */
+  const removedRecords = new Set()
+  const keepRecords = new Map() // product 对象 → 合并结果
   const report = []
 
   for (const [asin, items] of duplicates) {
@@ -227,11 +246,13 @@ async function main() {
       merged = mergeProducts(merged, loser.product)
       if (!removeByShop.has(loser.shopId)) removeByShop.set(loser.shopId, new Set())
       removeByShop.get(loser.shopId).add(asin)
+      removedRecords.add(loser.product)
       removedFrom.push(loser.shopId)
     }
 
     const key = `${keep.shopId}::${asin}`
     upsertByShopAsin.set(key, merged)
+    keepRecords.set(keep.product, merged)
     report.push({
       asin,
       keepShopId: keep.shopId,
@@ -241,29 +262,25 @@ async function main() {
     })
   }
 
+  // 只写有变化的店铺
+  const changedShops = new Set([...removeByShop.keys(), ...[...upsertByShopAsin.keys()].map((k) => k.split('::')[0])])
   for (const shop of shops) {
+    if (!changedShops.has(shop.id)) continue
     const list = productsByShop.get(shop.id) || []
-    const toRemove = removeByShop.get(shop.id) || new Set()
 
     const next = []
     for (const product of list) {
       const asin = String(product?.asin || '').trim()
       if (!asin) continue
-      if (toRemove.has(asin)) continue
-
-      const key = `${shop.id}::${asin}`
-      if (upsertByShopAsin.has(key)) {
-        next.push(upsertByShopAsin.get(key))
-      } else {
-        next.push(product)
-      }
+      if (removedRecords.has(product)) continue
+      next.push(keepRecords.get(product) || product)
     }
 
     next.sort((a, b) => String(a.asin || '').localeCompare(String(b.asin || '')))
     await writeJson(path.join(productsDir, `${shop.id}.json`), next)
   }
 
-  const removedTotal = Array.from(removeByShop.values()).reduce((sum, s) => sum + s.size, 0)
+  const removedTotal = removedRecords.size
   const summary = {
     duplicateAsinCount: duplicates.length,
     removedRecords: removedTotal,

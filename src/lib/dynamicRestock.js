@@ -93,6 +93,13 @@ function monthIdx(season, date) {
   return v > 0 ? v : 1
 }
 
+/** 主体热度实际乘进去的值：夹在 momentumMin~momentumMax 之间，没填按 1 */
+export function clampedMomentum(season, config) {
+  const cfg = resolveDynamicConfig(config)
+  const raw = num(season?.hostMomentum)
+  return Number.isFinite(raw) ? Math.min(cfg.momentumMax, Math.max(cfg.momentumMin, raw)) : 1
+}
+
 /** 季节系数函数：t → 系数（基线窗口的月指数均值做分母，动量只乘未来） */
 export function seasonFactor(season, base, config) {
   const cfg = resolveDynamicConfig(config)
@@ -104,8 +111,7 @@ export function seasonFactor(season, base, config) {
     n += 1
   }
   const baseIdx = n ? sum / n : 1
-  const rawMomentum = num(season.hostMomentum)
-  const momentum = Number.isFinite(rawMomentum) ? Math.min(cfg.momentumMax, Math.max(cfg.momentumMin, rawMomentum)) : 1
+  const momentum = clampedMomentum(season, cfg)
   return (date) => (monthIdx(season, date) / baseIdx) * momentum
 }
 
@@ -188,10 +194,12 @@ export function simulateRestock({ today, product, base, season, config }) {
     return null
   }
 
-  const dates = deliveryDates(today, cfg.horizonBatches + 1, cfg)
+  // 至少模拟一班；交货日不够（停发期太长）时只算到有下一班的那班
+  const horizon = Math.max(1, Math.floor(cfg.horizonBatches) || 1)
+  const dates = deliveryDates(today, horizon + 1, cfg)
   const batches = []
   let planned = 0
-  for (let i = 0; i < cfg.horizonBatches; i++) {
+  for (let i = 0; i < Math.min(horizon, dates.length - 1); i++) {
     const date = dates[i]
     const landing = addDays(date, cfg.landingDays)
     const coverTo = addDays(addDays(dates[i + 1], cfg.landingDays), cfg.safetyDays)
@@ -246,7 +254,11 @@ export function seasonAge(updatedAt, today) {
 export function dynamicSuggestedView(sim) {
   const s = sim || { state: 'none' }
   if (s.state === 'none') return null
-  if (s.state === 'no-sales') return { head: '没销量', qty: '', lines: ['前 21 天没卖'], sub: '前 21 天没卖', tone: 'dim' }
+  if (s.state === 'no-sales') {
+    // 基线窗口一天逐日数据都没有：是缺数据，不是没卖
+    const text = s.base && !s.base.manual && !s.base.days ? '前 21 天缺逐日数据' : '前 21 天没卖'
+    return { head: s.base && !s.base.manual && !s.base.days ? '缺数据' : '没销量', qty: '', lines: [text], sub: text, tone: 'dim' }
+  }
   const sub = []
   let tone = s.state === 'ship' ? 'ship' : 'dim'
   if (s.gapFrom) {
@@ -285,7 +297,7 @@ export function dynamicSuggestedTitle(sim, { season, seasonUpdatedAt, today, con
   if (b.missing?.length) lines.push(`缺 ${b.missing.length} 天逐日数据，按有数据的天算`)
   if (s.state === 'no-sales') return lines.join('\n')
   if (season?.monthIndex) {
-    lines.push(`季节系数：现在 ×${fmt(s.factorNow, 2)}，落地时 ×${fmt(s.factorAtLanding, 2)}${season.hostMomentum && season.hostMomentum !== 1 ? `（含主体热度 ×${fmt(season.hostMomentum, 2)}）` : ''}`)
+    lines.push(`季节系数：现在 ×${fmt(s.factorNow, 2)}，落地时 ×${fmt(s.factorAtLanding, 2)}${clampedMomentum(season, cfg) !== 1 ? `（含主体热度 ×${fmt(clampedMomentum(season, cfg), 2)}）` : ''}`)
     if (season.note) lines.push(`依据：${season.note}`)
   } else lines.push('没有季节系数，按 ×1')
   const age = seasonAge(seasonUpdatedAt, today)

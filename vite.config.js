@@ -174,7 +174,7 @@ function readAllProducts(shops) {
 function findShopIdByAsin(shops, asin) {
   for (const s of shops) {
     const list = readProductsByShop(s.id)
-    if (list.some((p) => p.asin === asin)) return s.id
+    if (list.some((p) => normalizeAsin(p.asin) === normalizeAsin(asin))) return s.id
   }
   return ''
 }
@@ -186,21 +186,93 @@ function sendJson(res, code, body) {
   res.end(JSON.stringify(body))
 }
 
+/** 客户端请求有问题：带状态码，统一在 catch 里回 4xx，不当成 500 */
+class HttpError extends Error {
+  constructor(status, message) {
+    super(message)
+    this.status = status
+  }
+}
+
+/** 请求体上限：本地仓 PDF 的行数据最大，几百行也远小于这个 */
+const MAX_BODY_BYTES = 5 * 1024 * 1024
+
 function readBody(req) {
   return new Promise((resolveP, rejectP) => {
     const chunks = []
-    req.on('data', (c) => chunks.push(c))
+    let size = 0
+    let tooLarge = false
+    req.on('data', (c) => {
+      if (tooLarge) return
+      size += c.length
+      if (size > MAX_BODY_BYTES) {
+        tooLarge = true
+        chunks.length = 0
+        return
+      }
+      chunks.push(c)
+    })
     req.on('end', () => {
+      if (tooLarge) return rejectP(new HttpError(413, '请求体过大'))
       const raw = Buffer.concat(chunks).toString('utf-8')
       if (!raw) return resolveP(null)
       try {
         resolveP(JSON.parse(raw))
-      } catch (e) {
-        rejectP(e)
+      } catch {
+        rejectP(new HttpError(400, '请求体不是合法 JSON'))
       }
     })
     req.on('error', rejectP)
   })
+}
+
+/** 读 JSON 对象请求体：数组、数字等一律 400 */
+async function readObjectBody(req) {
+  const body = await readBody(req)
+  if (body == null) return {}
+  if (typeof body !== 'object' || Array.isArray(body)) throw new HttpError(400, '请求体必须是 JSON 对象')
+  return body
+}
+
+/** 路径参数解码：%E0%A4%A 这种坏编码回 400 */
+function decodePathParam(value) {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    throw new HttpError(400, '路径编码无效')
+  }
+}
+
+const normalizeAsin = (v) => String(v ?? '').trim().toUpperCase()
+
+const LOCAL_HOST_RE = /^(localhost|127\.0\.0\.1|\[::1\]|[a-z0-9-]+\.localhost)(:\d+)?$/i
+
+/**
+ * /api 挂在 Vite 自带的 host 检查、CORS 中间件前面，得自己挡：
+ * - Host 不是本机（DNS rebinding）→ 403
+ * - 带了非本机的 Origin（别的网站发起的跨站请求）→ 403
+ * - 写操作带请求体却不是 application/json（text/plain 表单可以不经预检直接跨站发）→ 415
+ * 返回 [status, message]，放行返回 null。
+ */
+function rejectUnsafeRequest(req) {
+  const host = String(req.headers.host || '')
+  if (!LOCAL_HOST_RE.test(host)) return [403, '只允许本机访问']
+  const origin = req.headers.origin
+  if (origin && origin !== 'null') {
+    try {
+      if (!LOCAL_HOST_RE.test(new URL(origin).host)) return [403, '不允许跨站请求']
+    } catch {
+      return [403, '不允许跨站请求']
+    }
+  } else if (origin === 'null') {
+    return [403, '不允许跨站请求']
+  }
+  const hasBody = Number(req.headers['content-length'] || 0) > 0 || req.headers['transfer-encoding']
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) && hasBody) {
+    const type = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase()
+    if (type !== 'application/json') return [415, '请求体必须是 application/json']
+  }
+  return null
 }
 
 function sanitizeFilename(name, fallback = 'export') {
@@ -210,15 +282,36 @@ function sanitizeFilename(name, fallback = 'export') {
   return cleaned || fallback
 }
 
-function isAllowedPdfImageUrl(value) {
+/** 私网 / 本机 / 保留 IPv4 */
+function isPrivateIpv4(host) {
+  const m = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/)
+  if (!m) return false
+  const [a, b] = [Number(m[1]), Number(m[2])]
+  return (
+    a === 0 || a === 10 || a === 127 || a >= 224 ||
+    (a === 100 && b >= 64 && b <= 127) ||
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 198 && (b === 18 || b === 19))
+  )
+}
+
+/**
+ * PDF 里的商品图只从公网 https 拉：挡掉本机、私网、IPv6 字面量、.localhost / .local、带账号密码的 URL。
+ * 重定向在 readRemoteImageBuffer 里不跟（redirect: 'manual'），免得公网地址跳到内网。
+ */
+export function isAllowedPdfImageUrl(value) {
   try {
     const url = new URL(String(value || '').trim())
     if (url.protocol !== 'https:' || !url.hostname || url.username || url.password) return false
-    const host = url.hostname.toLowerCase()
-    if (host === 'localhost' || host === '::1' || host.endsWith('.local')) return false
-    if (/^(127\.|10\.|169\.254\.|192\.168\.)/.test(host)) return false
-    const private172 = host.match(/^172\.(\d+)\./)
-    return !private172 || Number(private172[1]) < 16 || Number(private172[1]) > 31
+    const host = url.hostname.toLowerCase().replace(/\.$/, '')
+    // IPv6 字面量（hostname 带方括号）一律不拉：商品图都是域名
+    if (host.startsWith('[') || host.includes(':')) return false
+    if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.endsWith('.internal')) return false
+    // 纯数字 / 十六进制写法的 IP（如 2130706433、0x7f000001）URL 会规整成点分，这里再兜底
+    if (/^[\d.]+$/.test(host) && !/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) return false
+    return !isPrivateIpv4(host)
   } catch {
     return false
   }
@@ -227,7 +320,7 @@ function isAllowedPdfImageUrl(value) {
 async function readRemoteImageBuffer(url) {
   if (!isAllowedPdfImageUrl(url)) return null
   try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(PDF_IMAGE_TIMEOUT_MS) })
+    const response = await fetch(url, { signal: AbortSignal.timeout(PDF_IMAGE_TIMEOUT_MS), redirect: 'manual' })
     if (!response.ok || !response.body) return null
     const length = Number(response.headers.get('content-length'))
     if (Number.isFinite(length) && length > MAX_PDF_IMAGE_BYTES) return null
@@ -570,8 +663,16 @@ async function generateLocalWarehousePdfBuffer(payload) {
 }
 
 function genShopId(existing) {
-  const nums = existing
-    .map((x) => x.id)
+  // 删掉的店铺产品文件还在：编号不复用，免得新店铺接手旧店铺的产品
+  let fileIds = []
+  try {
+    fileIds = readdirSync(fp(DATA_DIR, 'products'))
+      .filter((f) => /^shop-\d+\.json$/.test(f))
+      .map((f) => f.replace(/\.json$/, ''))
+  } catch {
+    /* 没有 products 目录 */
+  }
+  const nums = [...existing.map((x) => x.id), ...fileIds]
     .filter((v) => typeof v === 'string' && v.startsWith('shop-'))
     .map((v) => Number(v.slice(5)))
     .filter((n) => Number.isFinite(n))
@@ -714,6 +815,8 @@ function apiPlugin() {
     configureServer(server) {
       server.middlewares.use('/api', async (req, res, next) => {
         const url = (req.url || '').split('?')[0]
+        const rejected = rejectUnsafeRequest(req)
+        if (rejected) return sendJson(res, rejected[0], { error: rejected[1] })
         try {
           if (url === '/dev-session' && req.method === 'GET') {
             return sendJson(res, 200, { sessionId: DEV_SESSION_ID })
@@ -724,14 +827,18 @@ function apiPlugin() {
             return sendJson(res, 200, readJson(`${DATA_DIR}/shops.json`, []))
           }
           if (url === '/shops' && req.method === 'POST') {
-            const body = (await readBody(req)) || {}
-            if (!body.name) return sendJson(res, 400, { error: 'name required' })
+            const body = await readObjectBody(req)
+            if (typeof body.name !== 'string' || !body.name.trim()) return sendJson(res, 400, { error: 'name required' })
+            body.name = body.name.trim()
             if (body.id != null && body.id !== '' && !isSafeShopId(body.id)) {
               return sendJson(res, 400, { error: '店铺 ID 格式无效' })
             }
             const shops = readJson(`${DATA_DIR}/shops.json`, [])
             if (shops.some((s) => s.name === body.name)) {
               return sendJson(res, 409, { error: '店铺名已存在' })
+            }
+            if (body.id && shops.some((s) => s.id === body.id)) {
+              return sendJson(res, 409, { error: '店铺 ID 已存在' })
             }
             const shop = {
               id: body.id || genShopId(shops),
@@ -744,14 +851,23 @@ function apiPlugin() {
             return sendJson(res, 201, shop)
           }
           if (url.startsWith('/shops/')) {
-            const id = decodeURIComponent(url.slice('/shops/'.length))
+            const id = decodePathParam(url.slice('/shops/'.length))
             if (!isSafeShopId(id)) return sendJson(res, 400, { error: '店铺 ID 格式无效' })
             const shops = readJson(`${DATA_DIR}/shops.json`, [])
             const idx = shops.findIndex((s) => s.id === id)
             if (idx < 0) return sendJson(res, 404, { error: 'not found' })
             if (req.method === 'PUT') {
-              const body = (await readBody(req)) || {}
-              shops[idx] = { ...shops[idx], ...body, id }
+              const body = await readObjectBody(req)
+              // 只认这三个字段；改名也要查重
+              const patch = {}
+              for (const k of ['name', 'country', 'note']) {
+                if (body[k] != null) patch[k] = String(body[k]).trim()
+              }
+              if ('name' in patch && !patch.name) return sendJson(res, 400, { error: 'name required' })
+              if (patch.name && shops.some((s, i) => i !== idx && s.name === patch.name)) {
+                return sendJson(res, 409, { error: '店铺名已存在' })
+              }
+              shops[idx] = { ...shops[idx], ...patch, id }
               writeJson(`${DATA_DIR}/shops.json`, shops)
               return sendJson(res, 200, shops[idx])
             }
@@ -760,6 +876,7 @@ function apiPlugin() {
               writeJson(`${DATA_DIR}/shops.json`, shops)
               return sendJson(res, 200, removed)
             }
+            return sendJson(res, 405, { error: 'method not allowed' })
           }
 
           /* ---------- products (主键 ASIN；按店铺分文件) ---------- */
@@ -768,7 +885,8 @@ function apiPlugin() {
             return sendJson(res, 200, readAllProducts(shops))
           }
           if (url === '/products' && req.method === 'POST') {
-            const body = (await readBody(req)) || {}
+            const body = await readObjectBody(req)
+            body.asin = normalizeAsin(body.asin)
             if (!body.asin) return sendJson(res, 400, { error: 'asin required' })
             if (!body.shopId) return sendJson(res, 400, { error: 'shopId required' })
             if (!isSafeShopId(body.shopId)) return sendJson(res, 400, { error: '店铺 ID 格式无效' })
@@ -833,10 +951,10 @@ function apiPlugin() {
             return sendJson(res, 201, { ...product, shopId: body.shopId })
           }
           if (url.startsWith('/products/')) {
-            const asin = decodeURIComponent(url.slice('/products/'.length))
+            const asin = normalizeAsin(decodePathParam(url.slice('/products/'.length)))
             const shops = readJson(`${DATA_DIR}/shops.json`, [])
             if (req.method === 'PUT') {
-              const body = (await readBody(req)) || {}
+              const body = await readObjectBody(req)
               const explicitShopId = String(body.shopId || '').trim()
               if (explicitShopId && !isSafeShopId(explicitShopId)) {
                 return sendJson(res, 400, { error: '店铺 ID 格式无效' })
@@ -848,7 +966,7 @@ function apiPlugin() {
               let shopId = ''
               if (explicitShopId) {
                 const explicitList = readProductsByShop(explicitShopId)
-                if (explicitList.some((p) => p.asin === asin)) {
+                if (explicitList.some((p) => normalizeAsin(p.asin) === asin)) {
                   shopId = explicitShopId
                 }
               }
@@ -858,7 +976,7 @@ function apiPlugin() {
               if (!shopId) return sendJson(res, 404, { error: 'not found' })
 
               const list = readProductsByShop(shopId)
-              const idx = list.findIndex((p) => p.asin === asin)
+              const idx = list.findIndex((p) => normalizeAsin(p.asin) === asin)
               if (idx < 0) return sendJson(res, 404, { error: 'not found' })
 
               // 支持迁移到另一个店铺
@@ -869,13 +987,13 @@ function apiPlugin() {
                 const removed = list.splice(idx, 1)[0]
                 writeProductsByShop(shopId, list)
                 const targetList = readProductsByShop(body.shopId)
-                const merged = { ...removed, ...body, asin }
+                const merged = { ...removed, ...body, asin: removed.asin }
                 delete merged.shopId
                 targetList.push(merged)
                 writeProductsByShop(body.shopId, targetList)
                 return sendJson(res, 200, { ...merged, shopId: body.shopId })
               }
-              const merged = { ...list[idx], ...body, asin }
+              const merged = { ...list[idx], ...body, asin: list[idx].asin }
               delete merged.shopId
               list[idx] = merged
               writeProductsByShop(shopId, list)
@@ -885,12 +1003,13 @@ function apiPlugin() {
               const shopId = findShopIdByAsin(shops, asin)
               if (!shopId) return sendJson(res, 404, { error: 'not found' })
               const list = readProductsByShop(shopId)
-              const idx = list.findIndex((p) => p.asin === asin)
+              const idx = list.findIndex((p) => normalizeAsin(p.asin) === asin)
               if (idx < 0) return sendJson(res, 404, { error: 'not found' })
               const removed = list.splice(idx, 1)[0]
               writeProductsByShop(shopId, list)
               return sendJson(res, 200, { ...removed, shopId })
             }
+            return sendJson(res, 405, { error: 'method not allowed' })
           }
 
           /* ---------- weeks ---------- */
@@ -900,10 +1019,10 @@ function apiPlugin() {
           if (url.startsWith('/weeks/') && url.includes('/notes/') && req.method === 'PUT') {
             const m = url.match(/^\/weeks\/([^/]+)\/notes\/([^/]+)$/)
             if (!m) return sendJson(res, 400, { error: 'bad request' })
-            const id = decodeURIComponent(m[1])
-            const asin = decodeURIComponent(m[2])
+            const id = decodePathParam(m[1])
+            const asin = decodePathParam(m[2])
             if (!isSafePathSegment(id)) return sendJson(res, 400, { error: '周次 ID 格式无效' })
-            const body = (await readBody(req)) || {}
+            const body = await readObjectBody(req)
             const note = typeof body.note === 'string' ? body.note : ''
 
             const data = readJson(`${WEEKS_DIR}/${id}.json`, null)
@@ -917,7 +1036,7 @@ function apiPlugin() {
             return sendJson(res, 200, { ok: true, id, asin, note: notes[asin] || '' })
           }
           if (url.startsWith('/weeks/')) {
-            const id = decodeURIComponent(url.slice('/weeks/'.length))
+            const id = decodePathParam(url.slice('/weeks/'.length))
             if (!isSafePathSegment(id)) return sendJson(res, 400, { error: '周次 ID 格式无效' })
             if (req.method === 'GET') {
               const data = readJson(`${WEEKS_DIR}/${id}.json`, null)
@@ -938,7 +1057,7 @@ function apiPlugin() {
             return sendJson(res, 200, { plans, warnings, shipped })
           }
           if (url === '/replenishment/shipped' && req.method === 'PUT') {
-            const body = (await readBody(req)) || {}
+            const body = await readObjectBody(req)
             const shop = String(body.shop || '').trim()
             const entries = Array.isArray(body.entries)
               ? body.entries.map((e) => ({ asin: String(e?.asin ?? '').trim(), date: String(e?.date ?? '').trim() }))
@@ -984,7 +1103,7 @@ function apiPlugin() {
           }
 
           if (url === '/export/local-warehouse-pdf' && req.method === 'POST') {
-            const body = (await readBody(req)) || {}
+            const body = await readObjectBody(req)
             const rows = Array.isArray(body.rows) ? body.rows : []
             if (!rows.length) return sendJson(res, 400, { error: 'rows required' })
 
@@ -1007,6 +1126,7 @@ function apiPlugin() {
             return res.end(pdfBuffer)
           }
         } catch (e) {
+          if (e instanceof HttpError) return sendJson(res, e.status, { error: e.message })
           return sendJson(res, 500, { error: String(e?.message || e) })
         }
 

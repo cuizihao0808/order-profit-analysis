@@ -78,8 +78,9 @@ export function deltaOf(metric, cur, prev) {
 /** 某周某店某 ASIN 的行；周表没有店铺列时只按 ASIN 找 */
 export function findWeekRow(week, shopName, asin) {
   const shopIdx = (week?.columns || []).indexOf('店铺')
+  const key = String(asin || '').trim().toUpperCase()
   for (const row of week?.rows || []) {
-    if (String(row.asin || '').trim() !== asin) continue
+    if (String(row.asin || '').trim().toUpperCase() !== key) continue
     if (shopIdx < 0 || String(row.values?.[shopIdx] ?? '').trim() === shopName) return row
   }
   return null
@@ -160,7 +161,7 @@ export function chartOf(series, { width, height, pad } = CHART) {
 
   const barW = Math.min(28, (innerW / Math.max(n, 1)) * 0.5)
   const bars = series.map((s, i) => {
-    const v = Number.isFinite(s.metrics.sales) ? s.metrics.sales : 0
+    const v = Number.isFinite(s.metrics.sales) ? Math.max(0, s.metrics.sales) : 0
     const h = (v / maxSales) * innerH
     return { x: x(i) - barW / 2, y: pad.top + innerH - h, w: barW, h, label: s.weekId, value: v }
   })

@@ -13,7 +13,9 @@ export const AD_PERF_FIELDS = [
 
 export function normalizeNumber(value, fallback = '') {
   if (value == null || value === '') return fallback
-  const n = Number(String(value).replace(/,/g, '').trim())
+  const cleaned = String(value).replace(/[$,\s]/g, '').replace(/%$/, '')
+  if (!cleaned) return fallback
+  const n = Number(cleaned)
   return Number.isFinite(n) ? n : fallback
 }
 

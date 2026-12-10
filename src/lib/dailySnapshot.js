@@ -15,8 +15,8 @@
 /** 每日拉取覆盖的产品分类 */
 export const DAILY_SCOPE_CATEGORIES = ['正常', '新品']
 
-/** 金额要 3~4 天才补齐：截止日往前数这么多天（含截止日）标「未收敛」 */
-export const UNSETTLED_DAYS = 3
+/** 金额要 3~4 天才补齐：截止日往前数这么多天（含截止日）标「未收敛」；利润的 SETTLE_DAYS 直接取这个值 */
+export const UNSETTLED_DAYS = 4
 
 const round = (n, digits) => {
   const f = 10 ** digits

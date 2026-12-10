@@ -117,7 +117,8 @@ describe('每日 MCP 快照', () => {
     expect(snap.windows.returns).toEqual(['2026-11-27', '2026-12-03'])
     expect(snap.windows.ads7).toEqual(['2026-11-27', '2026-12-03'])
     expect(snap.salesThrough).toBe('2026-12-03')
-    expect(snap.unsettledFrom).toBe('2026-12-01')
+    // 和利润口径一样：截止日往前 4 天（含）未收敛
+    expect(snap.unsettledFrom).toBe('2026-11-30')
     expect(snap.windows.sales30).toEqual(['2026-11-04', '2026-12-03'])
     const f = snap.items[0].fields
     expect(f).toMatchObject({ sales7: 10, revenue7: 199.9, monthSales: 30, monthRevenue: 600, dailySales: 1, vineGiftSales: 1, dailyAsOf: '2026-12-03' })
