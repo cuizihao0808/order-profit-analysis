@@ -1,17 +1,17 @@
 {
   "date": "2026-12-05",
   "sales": {
-    "pulledOn": "2026-12-09",
-    "salesThrough": "2026-12-08",
-    "settled": false,
+    "pulledOn": "2026-12-10",
+    "salesThrough": "2026-12-09",
+    "settled": true,
     "stores": {
       "TZH": {
         "units": 192,
-        "amount": 2841.17
+        "amount": 2885.14
       },
       "LPH": {
         "units": 147,
-        "amount": 1996.7
+        "amount": 2085.64
       },
       "CZH": {
         "units": 13,
@@ -154,7 +154,7 @@
     },
     "LPH::B0FWKCXWY6": {
       "units": 12,
-      "amount": 169.9,
+      "amount": 186.89,
       "orders": 11,
       "vine": 0,
       "adImpressions": 5122,
@@ -292,7 +292,7 @@
     },
     "LPH::B0G91V37GH": {
       "units": 17,
-      "amount": 389.85,
+      "amount": 415.84,
       "orders": 17,
       "vine": 0,
       "adImpressions": 9055,
@@ -312,7 +312,7 @@
     },
     "LPH::B0GCCRNMHK": {
       "units": 33,
-      "amount": 289.71,
+      "amount": 309.69,
       "orders": 33,
       "vine": 0,
       "adImpressions": 22693,
@@ -390,7 +390,7 @@
     },
     "LPH::B0GYF7WK58": {
       "units": 15,
-      "amount": 139.86,
+      "amount": 149.85,
       "orders": 14,
       "vine": 0,
       "adImpressions": 149,
@@ -410,7 +410,7 @@
     },
     "LPH::B0GYFDQ2CG": {
       "units": 26,
-      "amount": 351.78,
+      "amount": 367.77,
       "orders": 25,
       "vine": 0,
       "adImpressions": 1210,
@@ -590,7 +590,7 @@
     },
     "TZH::B0H366YPGD": {
       "units": 3,
-      "amount": 19.98,
+      "amount": 29.97,
       "orders": 3,
       "vine": 0,
       "adImpressions": 0,
@@ -986,7 +986,7 @@
     },
     "TZH::B0H7JQCJ61": {
       "units": 10,
-      "amount": 215.91,
+      "amount": 239.9,
       "orders": 10,
       "vine": 0,
       "adImpressions": 0,
@@ -1006,7 +1006,7 @@
     },
     "TZH::B0H7SJHR4W": {
       "units": 20,
-      "amount": 149.85,
+      "amount": 159.84,
       "orders": 18,
       "vine": 0,
       "adImpressions": 0,

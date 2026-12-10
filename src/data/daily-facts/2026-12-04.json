@@ -1,17 +1,17 @@
 {
   "date": "2026-12-04",
   "sales": {
-    "pulledOn": "2026-12-09",
-    "salesThrough": "2026-12-08",
+    "pulledOn": "2026-12-10",
+    "salesThrough": "2026-12-09",
     "settled": true,
     "stores": {
       "TZH": {
         "units": 172,
-        "amount": 2333.39
+        "amount": 2416.34
       },
       "LPH": {
-        "units": 91,
-        "amount": 1377.14
+        "units": 90,
+        "amount": 1393.13
       },
       "CZH": {
         "units": 9,
@@ -393,9 +393,9 @@
       "sku": "DF-PPFFR-24FOAM"
     },
     "LPH::B0GYF7WK58": {
-      "units": 10,
+      "units": 9,
       "amount": 89.91,
-      "orders": 10,
+      "orders": 9,
       "vine": 0,
       "adImpressions": 174,
       "adClicks": 3,
@@ -414,7 +414,7 @@
     },
     "LPH::B0GYFDQ2CG": {
       "units": 14,
-      "amount": 175.89,
+      "amount": 191.88,
       "orders": 14,
       "vine": 0,
       "adImpressions": 1112,
@@ -532,7 +532,7 @@
     },
     "TZH::B0GWHHR895": {
       "units": 1,
-      "amount": 0,
+      "amount": 12.99,
       "orders": 1,
       "vine": 0,
       "adImpressions": 0,
@@ -592,7 +592,7 @@
     },
     "TZH::B0GYF9RK5Y": {
       "units": 15,
-      "amount": 239.88,
+      "amount": 279.86,
       "orders": 14,
       "vine": 0,
       "adImpressions": 4919,
@@ -612,7 +612,7 @@
     },
     "TZH::B0GZW586ZF": {
       "units": 14,
-      "amount": 259.87,
+      "amount": 279.86,
       "orders": 12,
       "vine": 0,
       "adImpressions": 8216,
@@ -672,7 +672,7 @@
     },
     "TZH::B0H36KW9N8": {
       "units": 10,
-      "amount": 89.91,
+      "amount": 99.9,
       "orders": 10,
       "vine": 0,
       "adImpressions": 0,
