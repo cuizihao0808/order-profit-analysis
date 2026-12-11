@@ -1,42 +1,42 @@
 {
   "date": "2026-12-08",
   "sales": {
-    "pulledOn": "2026-12-10",
-    "salesThrough": "2026-12-09",
+    "pulledOn": "2026-12-11",
+    "salesThrough": "2026-12-10",
     "settled": false,
     "stores": {
       "TZH": {
         "units": 191,
-        "amount": 2275.6
+        "amount": 2722.35
       },
       "LPH": {
         "units": 107,
-        "amount": 1115.34
+        "amount": 1396.16
       },
       "CZH": {
         "units": 10,
-        "amount": 112.93
+        "amount": 152.91
       }
     }
   },
   "ads": {
     "CZH": {
-      "pulledOn": "2026-12-10"
+      "pulledOn": "2026-12-11"
     },
     "LPH": {
-      "pulledOn": "2026-12-10"
+      "pulledOn": "2026-12-11"
     },
     "TZH": {
-      "pulledOn": "2026-12-10"
+      "pulledOn": "2026-12-11"
     }
   },
   "returns": {
-    "pulledOn": "2026-12-10"
+    "pulledOn": "2026-12-11"
   },
   "items": {
     "CZH::B0CYCGY6NM": {
       "units": 2,
-      "amount": 0,
+      "amount": 39.98,
       "orders": 1,
       "vine": 0,
       "adImpressions": 0,
@@ -119,7 +119,7 @@
       "amount": 74.97,
       "orders": 4,
       "vine": 0,
-      "adImpressions": 2746,
+      "adImpressions": 2729,
       "adClicks": 25,
       "adCost": 22.13,
       "adSales": 124.95,
@@ -154,10 +154,10 @@
     },
     "LPH::B0FWC7WNCB": {
       "units": 3,
-      "amount": 6.99,
+      "amount": 13.98,
       "orders": 3,
       "vine": 0,
-      "adImpressions": 1100,
+      "adImpressions": 1094,
       "adClicks": 10,
       "adCost": 3.97,
       "adSales": 13.98,
@@ -174,7 +174,7 @@
     },
     "LPH::B0FWKCXWY6": {
       "units": 8,
-      "amount": 84.95,
+      "amount": 118.93,
       "orders": 8,
       "vine": 0,
       "adImpressions": 3586,
@@ -194,10 +194,10 @@
     },
     "LPH::B0FY2WZLGG": {
       "units": 5,
-      "amount": 39.96,
+      "amount": 49.95,
       "orders": 5,
       "vine": 0,
-      "adImpressions": 3048,
+      "adImpressions": 3024,
       "adClicks": 13,
       "adCost": 10.62,
       "adSales": 19.98,
@@ -234,10 +234,10 @@
     },
     "LPH::B0G2BL89SH": {
       "units": 16,
-      "amount": 241.89,
+      "amount": 329.85,
       "orders": 16,
       "vine": 0,
-      "adImpressions": 7259,
+      "adImpressions": 7050,
       "adClicks": 39,
       "adCost": 21.09,
       "adSales": 65.97,
@@ -254,10 +254,10 @@
     },
     "LPH::B0G2BR58FK": {
       "units": 13,
-      "amount": 175.89,
+      "amount": 191.88,
       "orders": 13,
       "vine": 0,
-      "adImpressions": 3307,
+      "adImpressions": 3254,
       "adClicks": 30,
       "adCost": 17.33,
       "adSales": 79.95,
@@ -277,7 +277,7 @@
       "amount": 9.99,
       "orders": 1,
       "vine": 0,
-      "adImpressions": 124,
+      "adImpressions": 406,
       "adClicks": 4,
       "adCost": 1.13,
       "adSales": 0,
@@ -297,7 +297,7 @@
       "amount": 285.89,
       "orders": 11,
       "vine": 0,
-      "adImpressions": 4634,
+      "adImpressions": 4547,
       "adClicks": 21,
       "adCost": 36.05,
       "adSales": 233.91,
@@ -314,7 +314,7 @@
     },
     "LPH::B0GCCRNMHK": {
       "units": 14,
-      "amount": 0,
+      "amount": 19.98,
       "orders": 14,
       "vine": 0,
       "adImpressions": 243,
@@ -337,7 +337,7 @@
       "amount": 0,
       "orders": 0,
       "vine": 0,
-      "adImpressions": 2111,
+      "adImpressions": 2085,
       "adClicks": 15,
       "adCost": 6.73,
       "adSales": 0,
@@ -392,10 +392,10 @@
     },
     "LPH::B0GYF7WK58": {
       "units": 15,
-      "amount": 119.88,
+      "amount": 129.87,
       "orders": 15,
       "vine": 0,
-      "adImpressions": 209,
+      "adImpressions": 206,
       "adClicks": 2,
       "adCost": 1.5,
       "adSales": 9.99,
@@ -412,7 +412,7 @@
     },
     "LPH::B0GYFDQ2CG": {
       "units": 14,
-      "amount": 63.96,
+      "amount": 159.9,
       "orders": 14,
       "vine": 0,
       "adImpressions": 25,
@@ -512,7 +512,7 @@
     },
     "TZH::B0GWFHTRCX": {
       "units": 9,
-      "amount": 179.94,
+      "amount": 239.92,
       "orders": 9,
       "vine": 0,
       "adImpressions": 0,
@@ -521,8 +521,8 @@
       "adSales": 0,
       "adPurchases": 0,
       "adUnits": 0,
-      "returnUnits": 0,
-      "sellableReturns": 0,
+      "returnUnits": 1,
+      "sellableReturns": 1,
       "refundUnits": 3,
       "refundAmount": 89.97,
       "refundNet": -79.17,
@@ -552,7 +552,7 @@
     },
     "TZH::B0GY94BD4W": {
       "units": 3,
-      "amount": 51.98,
+      "amount": 77.97,
       "orders": 3,
       "vine": 0,
       "adImpressions": 0,
@@ -575,7 +575,7 @@
       "amount": 199.9,
       "orders": 11,
       "vine": 0,
-      "adImpressions": 8172,
+      "adImpressions": 8137,
       "adClicks": 66,
       "adCost": 54.03,
       "adSales": 159.92,
@@ -592,10 +592,10 @@
     },
     "TZH::B0GZW586ZF": {
       "units": 12,
-      "amount": 219.89,
+      "amount": 239.88,
       "orders": 12,
       "vine": 0,
-      "adImpressions": 10669,
+      "adImpressions": 10630,
       "adClicks": 61,
       "adCost": 39.85,
       "adSales": 19.99,
@@ -650,7 +650,7 @@
     },
     "TZH::B0H36KW9N8": {
       "units": 18,
-      "amount": 139.86,
+      "amount": 179.82,
       "orders": 18,
       "vine": 0,
       "adImpressions": 0,
@@ -690,10 +690,10 @@
     },
     "TZH::B0H45JL95Q": {
       "units": 2,
-      "amount": 0,
+      "amount": 14.99,
       "orders": 2,
       "vine": 0,
-      "adImpressions": 419,
+      "adImpressions": 413,
       "adClicks": 2,
       "adCost": 1.11,
       "adSales": 0,
@@ -730,7 +730,7 @@
     },
     "TZH::B0H4GMWHNQ": {
       "units": 1,
-      "amount": 0,
+      "amount": 9.99,
       "orders": 1,
       "vine": 0,
       "adImpressions": 0,
@@ -750,15 +750,15 @@
     },
     "TZH::B0H4GQMV11": {
       "units": 26,
-      "amount": 219.78,
+      "amount": 239.76,
       "orders": 26,
       "vine": 0,
-      "adImpressions": 4393,
-      "adClicks": 74,
-      "adCost": 55.05,
-      "adSales": 197.82,
-      "adPurchases": 18,
-      "adUnits": 18,
+      "adImpressions": 4372,
+      "adClicks": 75,
+      "adCost": 55.8,
+      "adSales": 217.8,
+      "adPurchases": 20,
+      "adUnits": 20,
       "returnUnits": 0,
       "sellableReturns": 0,
       "refundUnits": 3,
@@ -833,7 +833,7 @@
       "amount": 25.98,
       "orders": 2,
       "vine": 0,
-      "adImpressions": 1574,
+      "adImpressions": 1554,
       "adClicks": 12,
       "adCost": 8.19,
       "adSales": 22.98,
@@ -870,12 +870,12 @@
     },
     "TZH::B0H5QCYCV4": {
       "units": 11,
-      "amount": 77.94,
+      "amount": 116.91,
       "orders": 11,
       "vine": 0,
-      "adImpressions": 3654,
-      "adClicks": 71,
-      "adCost": 42.47,
+      "adImpressions": 3644,
+      "adClicks": 72,
+      "adCost": 43.31,
       "adSales": 181.86,
       "adPurchases": 14,
       "adUnits": 14,
@@ -893,12 +893,12 @@
       "amount": 44.97,
       "orders": 3,
       "vine": 0,
-      "adImpressions": 3039,
+      "adImpressions": 3035,
       "adClicks": 25,
       "adCost": 25.82,
-      "adSales": 14.99,
-      "adPurchases": 1,
-      "adUnits": 1,
+      "adSales": 29.98,
+      "adPurchases": 2,
+      "adUnits": 2,
       "returnUnits": 0,
       "sellableReturns": 0,
       "refundUnits": 0,
@@ -948,10 +948,10 @@
     },
     "TZH::B0H6V2TXYM": {
       "units": 4,
-      "amount": 29.98,
+      "amount": 44.97,
       "orders": 4,
       "vine": 0,
-      "adImpressions": 2227,
+      "adImpressions": 2196,
       "adClicks": 20,
       "adCost": 18.8,
       "adSales": 44.97,
@@ -1008,7 +1008,7 @@
     },
     "TZH::B0H7JQCJ61": {
       "units": 14,
-      "amount": 167.93,
+      "amount": 263.89,
       "orders": 14,
       "vine": 0,
       "adImpressions": 0,
@@ -1028,7 +1028,7 @@
     },
     "TZH::B0H7SJHR4W": {
       "units": 16,
-      "amount": 109.89,
+      "amount": 119.88,
       "orders": 15,
       "vine": 0,
       "adImpressions": 0,
@@ -1088,7 +1088,7 @@
     },
     "TZH::B0HCZT8BMB": {
       "units": 11,
-      "amount": 0,
+      "amount": 95.96,
       "orders": 11,
       "vine": 0,
       "adImpressions": 0,
@@ -1111,7 +1111,7 @@
       "amount": 98.97,
       "orders": 3,
       "vine": 0,
-      "adImpressions": 5152,
+      "adImpressions": 5127,
       "adClicks": 85,
       "adCost": 21.81,
       "adSales": 146.95,
