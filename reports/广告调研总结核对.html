@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>广告调研总结核对</title>
+<style>
+/* VOICE 工作报告，审稿式，图为主
+   IDEA 报纸图表版：每节一个结论标题 + 一张图
+   PICTURE 柱状对比、瀑布、哑铃、日销曲线、波动条
+   COLOUR 白底、墨黑、红=亏/错、绿=赚、蓝=总结原数、黄=黑五/波动
+   TYPE 系统中文黑体
+   LAYOUT 单栏 1100px，图全宽；窄屏自动缩 */
+:root{color-scheme:light;--bg:#fff;--ink:#16181d;--mute:#6b7280;--line:#e5e7eb;--soft:#f5f6f8;--red:#e03a2f;--green:#0f9d58;--blue:#2f6bff;--blueL:#b9cdff;--amber:#f5b301}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:40px 0 8px}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.15;margin:0 0 10px;font-weight:800;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0;font-size:15px}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0 8px}
+.kpi div{border-radius:12px;background:var(--soft);padding:14px 18px;display:flex;align-items:baseline;gap:10px}
+.kpi b{font-size:38px;line-height:1;font-weight:800}
+.kpi span{font-size:15px}
+section{padding:34px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(21px,2.6vw,27px);line-height:1.25;margin:0 0 4px;font-weight:800}
+.cap{color:var(--mute);font-size:14px;margin:0 0 14px}
+.fig{position:relative;width:100%}
+.fig svg{display:block;width:100%;height:100%}
+svg text{font-family:inherit;font-size:13px;fill:var(--ink)}
+svg .m{fill:var(--mute)}
+svg .b{font-weight:700}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin:8px 0 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card .q{font-size:13px;color:var(--mute)}
+.card .p{font-size:16px;font-weight:700;margin:4px 0;line-height:1.35}
+.card .f{font-size:14px;color:var(--green);font-weight:600}
+.card .tag{display:inline-block;font-size:12px;font-weight:700;color:#fff;border-radius:6px;padding:0 7px;margin-right:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{color:var(--mute);font-weight:600;font-size:13px}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:10px;padding:2px 9px;white-space:nowrap}
+.no{background:#fde8e6;color:var(--red)}
+.weak{background:#fff3cc;color:#8a6400}
+.scroll{overflow-x:auto}
+.todo{columns:2;column-gap:32px;padding:0;margin:0;list-style:none}
+.todo li{break-inside:avoid;padding:8px 0 8px 26px;position:relative;border-bottom:1px solid var(--line);font-size:15px}
+.todo li::before{content:"";position:absolute;left:2px;top:15px;width:10px;height:10px;border-radius:50%;border:3px solid var(--green)}
+.foot{font-size:13px;color:var(--mute);margin-top:10px}
+@media(max-width:760px){.two,.cards{grid-template-columns:minmax(0,1fr)}.todo{columns:1}.kpi{grid-template-columns:minmax(0,1fr)}}
+
+table.log td,table.log th{padding:8px 5px}
+table.log td{vertical-align:top;font-size:13px}
+table.log .who{white-space:nowrap;font-size:13px}
+table.log .grp td{background:var(--soft);font-weight:800;font-size:14px;padding:6px 8px}
+table.log .pm{background:#f4f0ff}
+table.log .ln{white-space:nowrap}
+table.log .ln.chg b{color:var(--red)}
+table.log .ln s{color:var(--mute)}
+table.log .lk{color:var(--mute)}
+.chip{display:block;margin:0 0 4px;padding:2px 8px 2px 4px;border-radius:6px;font-size:12.5px;line-height:1.45;background:#f3f4f6;width:max-content;max-width:165px}
+.chip i{font-style:normal;font-weight:800;display:inline-block;width:16px;text-align:center;margin-right:3px}
+.c-up{background:#e3f6ec}.c-up i{color:var(--green)}
+.c-down{background:#fff3cc}.c-down i{color:#8a6400}
+.c-off{background:#fde8e6}.c-off i{color:var(--red)}
+.c-on{background:#e6eeff}.c-on i{color:var(--blue)}
+.c-neg{background:#efe9ff}.c-neg i{color:#6d28d9}
+.c-strat i,.c-adj i{color:var(--mute)}
+.c-price{background:#16181d;color:#fff}
+.nil{color:#c9ccd3}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>按实扣重算：两店利润垫差不多，TZH 广告亏得更多</h1>
+  <p class="sub">核对「2026-12-11 TZH + LPH 广告调研总结」· 利润统计表实扣（不算 FBA 国际物流费，头程按成本表补）· 92 天 09-09 ~ 12-09</p>
+  <div class="kpi">
+    <div><b style="color:var(--blue)">6</b><span>处数字对不上</span></div>
+    <div><b style="color:var(--red)">9</b><span>处推理有漏洞</span></div>
+    <div><b style="color:#c98f00">8</b><span>处 12-11 改动都测不准</span></div>
+  </div>
+</header>
+
+<section>
+  <h2>① 利润率：总结把 TZH 高估了 8.7 个点</h2>
+  <p class="cap">红柱高过黑柱 = 广告单在亏。按实扣，TZH 亏 5.5 个点，LPH 亏 2 个点。</p>
+  <div class="fig" style="height:300px"><svg id="f1"></svg></div>
+  <div class="legend"><span><i style="background:var(--blueL)"></i>总结里的利润率</span><span><i style="background:var(--ink)"></i>实扣利润率</span><span><i style="background:var(--red)"></i>ACOS</span></div>
+</section>
+
+<section>
+  <h2>② 差在哪：总结没扣退款和促销</h2>
+  <p class="cap">从总结的利润率一步步扣到实扣。TZH 的锅和内胆退款重：Zo3L 锅 17.7%、TG3L 内胆 12.6%。</p>
+  <div class="two">
+    <div><div class="fig" style="height:280px"><svg id="f2a"></svg></div></div>
+    <div><div class="fig" style="height:280px"><svg id="f2b"></svg></div></div>
+  </div>
+  <p class="foot">最后一根「口径差」主要是平台费：总结按 15% 佣金算，实扣 TZH 12.1%、LPH 11.8%。各项占比按全年利润表算。</p>
+</section>
+
+<section>
+  <h2>③ 逐个父体：「多数广告单在亏」成立</h2>
+  <p class="cap">每行从绿点（实扣利润率）连到红点（ACOS）。红线 = 亏，绿线 = 赚，右边数字是差几个点。按差距排序。</p>
+  <div class="two">
+    <div><div class="fig" id="h3T"><svg id="f3T"></svg></div></div>
+    <div><div class="fig" id="h3L"><svg id="f3L"></svg></div></div>
+  </div>
+  <div class="legend"><span><i style="background:var(--green);border-radius:50%"></i>实扣利润率</span><span><i style="background:var(--red);border-radius:50%"></i>ACOS</span><span><i style="background:var(--amber)"></i>和总结不一样的</span></div>
+  <p class="foot">黄标：Aroma 2L 锅、YM 坐垫、麻将收纳套总结里「缺成本」，实扣全亏；毛毡套加头程后由赚变亏。4pcs 手柄绳成本表头程 ¥12.25，超采购价六成，可能填错。</p>
+</section>
+
+<section class="two">
+  <div>
+    <h2>④ 零广告占比：不是 38%，是 28%</h2>
+    <p class="cap">TZH 6 个零广告父体 92 天销售额</p>
+    <div class="fig" style="height:180px"><svg id="f4"></svg></div>
+    <p class="foot">$88,038 要算上 B0GWFHTRCX（Aroma 5L 锅），但它花了 $273 广告费，文中别处又算「有广告」。</p>
+  </div>
+  <div>
+    <h2>⑤ 例子幅度要改</h2>
+    <p class="cap">蓝 = 总结，黑 = 实扣</p>
+    <div class="fig" style="height:170px"><svg id="f5"></svg></div>
+    <p class="foot">方向没变：$10 以下全亏、HDJ 瓶盖每件增量约 $10 远超毛利 $2.5。</p>
+  </div>
+</section>
+
+<section>
+  <h2>⑥ LPH 的「停投」正好是黑五周</h2>
+  <p class="cap">11-24 ~ 12-01 LPH 全店停投（黄色）。拿这一周当「不投」去比，会让不投显得更好。</p>
+  <div id="f6"></div>
+  <div class="legend"><span><i style="background:#c9ccd3;height:3px"></i>每日日销</span><span><i style="background:var(--ink);height:3px"></i>7 天均线</span><span><i style="background:var(--blue)"></i>广告费 $/天</span><span><i style="background:var(--amber)"></i>黑五周停投</span></div>
+</section>
+
+<section>
+  <h2>⑦ 9 处推理漏洞</h2>
+  <p class="cap">灰字 = 总结原意，粗体 = 问题，绿字 = 改法</p>
+  <div class="cards" id="f7"></div>
+</section>
+
+<section>
+  <h2>⑧ 12-11 的 8 处改动：4 处测不出，4 处波动不小于阈值</h2>
+  <div class="two">
+    <div class="scroll"><table id="f8a"></table></div>
+    <div>
+      <p class="cap" style="margin-top:4px">7 天日均的正常波动（黄）vs 总结定的阈值（黑），单位：件/天</p>
+      <div class="fig" style="height:250px"><svg id="f8b"></svg></div>
+      <p class="foot">黄条比黑条长 = 改不改都可能出这个结果。波动按 11-19 ~ 12-09 逐日日销算。</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>建议怎么改总结</h2>
+  <ul class="todo">
+    <li>利润率改用实扣（含退款、促销），删掉「LPH 利润垫更薄」</li>
+    <li>零广告占比改成约 28%，Aroma 5L 锅只归一边</li>
+    <li>「停投转化率更高」「停投不掉量」移出「最可靠」</li>
+    <li>LPH 投与不投的比较，标明停投在黑五周</li>
+    <li>「维持、一次加一档」先标成待验证</li>
+    <li>广告位规则改比 ACOS 或每单成本</li>
+    <li>品牌词改成「约四分之一到一半」，换 TZH 例子</li>
+    <li>洗洁精瓶恢复 12-10 的开广告实验；VPP、HD 扭盖器看 14 天</li>
+  </ul>
+</section>
+
+
+<section>
+  <h2>⑨ 三天改了 27 个产品：TZH 多重开加量，LPH 多减量暂停</h2>
+  <p class="cap">TZH 18 个、LPH 9 个；按操作项计数（一个产品可能有多项）</p>
+  <div class="fig"><svg viewBox="0 0 1000 120" preserveAspectRatio="xMinYMin meet"><text x="0" y="34" font-weight="700">TZH</text><rect x="60.0" y="14" width="177.2" height="30" rx="3" fill="#f5b301"/><text x="148.6" y="34" text-anchor="middle" fill="#fff" font-weight="700">10</text><rect x="239.2" y="14" width="87.6" height="30" rx="3" fill="#e03a2f"/><text x="283.0" y="34" text-anchor="middle" fill="#fff" font-weight="700">5</text><rect x="328.8" y="14" width="141.3" height="30" rx="3" fill="#0f9d58"/><text x="399.5" y="34" text-anchor="middle" fill="#fff" font-weight="700">8</text><rect x="472.1" y="14" width="195.1" height="30" rx="3" fill="#2f6bff"/><text x="569.6" y="34" text-anchor="middle" fill="#fff" font-weight="700">11</text><rect x="669.2" y="14" width="105.5" height="30" rx="3" fill="#8b5cf6"/><text x="722.0" y="34" text-anchor="middle" fill="#fff" font-weight="700">6</text><rect x="776.7" y="14" width="51.8" height="30" rx="3" fill="#6b7280"/><text x="802.6" y="34" text-anchor="middle" fill="#fff" font-weight="700">3</text><rect x="830.4" y="14" width="51.8" height="30" rx="3" fill="#c9ccd3"/><text x="856.3" y="34" text-anchor="middle" fill="#fff" font-weight="700">3</text><rect x="884.2" y="14" width="33.8" height="30" rx="3" fill="#16181d"/><text x="901.1" y="34" text-anchor="middle" fill="#fff" font-weight="700">2</text><text x="925.6" y="34" class="m">48 项</text><text x="0" y="80" font-weight="700">LPH</text><rect x="60.0" y="60" width="105.5" height="30" rx="3" fill="#f5b301"/><text x="112.8" y="80" text-anchor="middle" fill="#fff" font-weight="700">6</text><rect x="167.5" y="60" width="69.7" height="30" rx="3" fill="#e03a2f"/><text x="202.4" y="80" text-anchor="middle" fill="#fff" font-weight="700">4</text><rect x="239.2" y="60" width="15.9" height="30" rx="3" fill="#0f9d58"/><rect x="257.1" y="60" width="51.8" height="30" rx="3" fill="#8b5cf6"/><text x="283.0" y="80" text-anchor="middle" fill="#fff" font-weight="700">3</text><rect x="310.8" y="60" width="15.9" height="30" rx="3" fill="#6b7280"/><rect x="328.8" y="60" width="15.9" height="30" rx="3" fill="#c9ccd3"/><text x="352.3" y="80" class="m">16 项</text></svg></div>
+  <div class="legend"><span><i style="background:#f5b301"></i>↓ 减量</span><span><i style="background:#e03a2f"></i>⏸ 暂停</span><span><i style="background:#0f9d58"></i>↑ 加量</span><span><i style="background:#2f6bff"></i>▶ 重开/新建</span><span><i style="background:#8b5cf6"></i>⊘ 否词</span><span><i style="background:#6b7280"></i>⚙ 改策略</span><span><i style="background:#c9ccd3"></i>⇅ 有升有降</span><span><i style="background:#16181d"></i>$ 改价</span></div>
+</section>
+
+<section>
+  <h2>⑩ 每个产品改了什么，12-17 拿哪条线复盘</h2>
+  <p class="cap">12-11 上午 = 按调研结论做的 8 处验证；12-11 下午 = 按实扣利润率补的 7 处（紫底）。线 = 实扣保本 ACOS，清货品是现金线。删除线是旧线</p>
+  <div class="scroll"><table class="log">
+    <thead><tr><th>产品</th><th>12-09</th><th>12-10</th><th>12-11 上午</th><th class="pm">12-11 下午</th><th>线</th><th>12-17 看什么</th></tr></thead>
+    <tbody><tr class="grp"><td colspan="8">TZH</td></tr><tr><td class="who"><b>B0GYF9RK5Y</b><br>卡牌运输套装</td><td><span class="chip c-adj"><i>⇅</i>3 个精准词调价</span><span class="chip c-neg"><i>⊘</i>否 2 词</span><span class="chip c-up"><i>↑</i>自动预算 $35→50</span></td><td><span class="nil">·</span></td><td><span class="chip c-down"><i>↓</i>自动预算 $50→17</span></td><td class="pm"><span class="nil">·</span></td><td class="ln"><b>28%</b></td><td class="lk">日销≥12 件就保持 $17</td></tr><tr><td class="who"><b>B0H8P8FNRP</b><br>垫高块（两父体 5 变体）</td><td><span class="nil">·</span></td><td><span class="chip c-down"><i>↓</i>22 个定向出价减半</span><span class="chip c-down"><i>↓</i>顶部加价清零</span></td><td><span class="nil">·</span></td><td class="pm"><span class="nil">·</span></td><td class="ln"><b>22% / 30%</b></td><td class="lk">近 7 天 TACoS → 重估补货</td></tr><tr><td class="who"><b>B0H8RZQPVK</b><br>酸面包架</td><td><span class="nil">·</span></td><td><span class="chip c-on"><i>▶</i>重开 6 活动</span><span class="chip c-neg"><i>⊘</i>否 6 词</span><span class="chip c-adj"><i>⇅</i>5 个定向调价</span></td><td><span class="nil">·</span></td><td class="pm"><span class="nil">·</span></td><td class="ln chg"><s>31%</s> → <b>26%</b></td><td class="lk">ACOS&gt;26% 降价</td></tr><tr><td class="who"><b>B0H5RKCN5B</b><br>HD 扭盖器</td><td><span class="nil">·</span></td><td><span class="chip c-neg"><i>⊘</i>否 hydrojug 等 5 词</span><span class="chip c-up"><i>↑</i>精准 $0.59→0.71</span></td><td><span class="chip c-off"><i>⏸</i>停广泛活动</span></td><td class="pm"><span class="nil">·</span></td><td class="ln chg"><s>52%</s> → <b>42%</b></td><td class="lk">日销少&lt;1 件就保持</td></tr><tr><td class="who"><b>B0H6XHGMTD</b><br>毛毡收纳（深灰/浅灰）</td><td><span class="nil">·</span></td><td><span class="chip c-on"><i>▶</i>重开 9 活动</span><span class="chip c-down"><i>↓</i>9 个定向 −30%</span></td><td><span class="nil">·</span></td><td class="pm"><span class="nil">·</span></td><td class="ln"><span class="nil">—</span></td><td class="lk">ACOS 和单量</td></tr><tr><td class="who"><b>B0H36KW9N8</b><br>洗洁精瓶</td><td><span class="nil">·</span></td><td><span class="chip c-on"><i>▶</i>重开 8 活动</span></td><td><span class="chip c-off"><i>⏸</i>8 活动全停</span></td><td class="pm"><span class="nil">·</span></td><td class="ln"><span class="nil">—</span></td><td class="lk">日销≥13 件就不投</td></tr><tr><td class="who"><b>B0GZW586ZF</b><br>Eufy 收纳盒</td><td><span class="nil">·</span></td><td><span class="chip c-strat"><i>⚙</i>2 自动改仅降低</span><span class="chip c-adj"><i>⇅</i>紧密 $0.42 宽泛 $0.35</span><span class="chip c-on"><i>▶</i>重开 e20 case 广泛</span><span class="chip c-neg"><i>⊘</i>否 8 词（10 个没加上）</span></td><td><span class="nil">·</span></td><td class="pm"><span class="chip c-off"><i>⏸</i>停 3 活动</span><span class="chip c-down"><i>↓</i>紧密 $0.42→0.35</span></td><td class="ln chg"><s>23%</s> → <b>15%</b></td><td class="lk">紧密 ACOS&gt;15% 再降或停</td></tr><tr><td class="who"><b>B0H36NTQY2</b><br>Eufy 配件套装</td><td><span class="nil">·</span></td><td><span class="chip c-strat"><i>⚙</i>6 活动改仅降低</span><span class="chip c-up"><i>↑</i>3 个精准词提价</span><span class="chip c-neg"><i>⊘</i>否 5 个整机词</span></td><td><span class="nil">·</span></td><td class="pm"><span class="chip c-down"><i>↓</i>撤回 3 词提价</span><span class="chip c-strat"><i>⚙</i>瓶盖套装自动改仅降低</span></td><td class="ln chg"><s>31%</s> → <b>28%</b></td><td class="lk">ACOS&gt;28% 再降</td></tr><tr><td class="who"><b>B0H4B7HPX4</b><br><span class="pill no">清货</span> HDJ 瓶盖</td><td><span class="nil">·</span></td><td><span class="chip c-off"><i>⏸</i>停 40 oz lid 精准</span><span class="chip c-on"><i>▶</i>黑/米白加进粉色自动</span></td><td><span class="chip c-down"><i>↓</i>自动预算 $35→20</span></td><td class="pm"><span class="nil">·</span></td><td class="ln"><b>34%</b></td><td class="lk">日销少&lt;1 件就保持</td></tr><tr><td class="who"><b>B0H366YPGD</b><br><span class="pill no">清货</span> G165 表套装</td><td><span class="nil">·</span></td><td><span class="chip c-on"><i>▶</i>重开 2 活动</span></td><td><span class="nil">·</span></td><td class="pm"><span class="nil">·</span></td><td class="ln"><b>55%</b></td><td class="lk">ACOS 超线就停</td></tr><tr><td class="who"><b>B0H6TTFPPQ</b><br><span class="pill no">清货</span> Baby Jogger 餐盘</td><td><span class="nil">·</span></td><td><span class="chip c-on"><i>▶</i>重开 2 活动</span></td><td><span class="nil">·</span></td><td class="pm"><span class="nil">·</span></td><td class="ln"><b>25%</b></td><td class="lk">ACOS 超线就停</td></tr><tr><td class="who"><b>B0H4GMWHNQ</b><br><span class="pill no">清货</span> 8 条四色肩带</td><td><span class="nil">·</span></td><td><span class="chip c-price"><i>$</i>降价 $7.99</span><span class="chip c-on"><i>▶</i>重开 8 活动</span><span class="chip c-neg"><i>⊘</i>否 12 词</span><span class="chip c-down"><i>↓</i>8 个定向降价</span></td><td><span class="nil">·</span></td><td class="pm"><span class="nil">·</span></td><td class="ln chg"><s>32%</s> → <b>21%</b></td><td class="lk">ACOS&gt;21% 配件词降价</td></tr><tr><td class="who"><b>B0H36VYNDC</b><br><span class="pill no">清货</span> 13 目针绣画布</td><td><span class="nil">·</span></td><td><span class="chip c-price"><i>$</i>改价 $8.99</span><span class="chip c-on"><i>▶</i>重开广泛</span><span class="chip c-down"><i>↓</i>$1.03→0.35</span></td><td><span class="nil">·</span></td><td class="pm"><span class="nil">·</span></td><td class="ln chg"><s>38%</s> → <b>27%</b></td><td class="lk">ACOS&gt;27% 停广告</td></tr><tr><td class="who"><b>B0H45JL95Q</b><br>4 色风扇叶</td><td><span class="nil">·</span></td><td><span class="chip c-up"><i>↑</i>4 词 $0.85→1.10</span><span class="chip c-up"><i>↑</i>自动 4 项 +$0.10~0.20</span></td><td><span class="nil">·</span></td><td class="pm"><span class="nil">·</span></td><td class="ln chg"><s>56%</s> → <b>50%</b></td><td class="lk">ACOS&gt;30% 回调</td></tr><tr><td class="who"><b>B0HD6C9GT9</b><br>新 Aroma 5L</td><td><span class="nil">·</span></td><td><span class="chip c-up"><i>↑</i>2 精准词加价</span><span class="chip c-up"><i>↑</i>自动宽泛 $0.20→0.30</span></td><td><span class="nil">·</span></td><td class="pm"><span class="nil">·</span></td><td class="ln chg"><s>40%</s> → <b>31%</b></td><td class="lk">ACOS&gt;30% 回调</td></tr><tr><td class="who"><b>B0H6V2TXYM</b><br>VPP 斜挎带</td><td><span class="nil">·</span></td><td><span class="chip c-up"><i>↑</i>自动 2 组 +$0.06</span></td><td><span class="chip c-down"><i>↓</i>广泛预算 $15→5</span></td><td class="pm"><span class="nil">·</span></td><td class="ln"><b>30%</b></td><td class="lk">日销少&lt;0.5 件就保持</td></tr><tr><td class="who"><b>B0H8M2M3PP</b><br>ebike 链条</td><td><span class="nil">·</span></td><td><span class="chip c-on"><i>▶</i>重开 5 活动</span></td><td><span class="nil">·</span></td><td class="pm"><span class="nil">·</span></td><td class="ln"><span class="nil">—</span></td><td class="lk">ACOS&gt;28% 降价</td></tr><tr><td class="who"><b>B0GY94BD4W</b><br>Zo3L 锅</td><td><span class="nil">·</span></td><td><span class="chip c-on"><i>▶</i>新建 2 自动 $0.40</span></td><td><span class="chip c-off"><i>⏸</i>停这 2 个</span></td><td class="pm"><span class="nil">·</span></td><td class="ln"><span class="nil">—</span></td><td class="lk">日销不变 → 查转化率</td></tr><tr class="grp"><td colspan="8">LPH</td></tr><tr><td class="who"><b>B0FY2WZLGG</b><br>10Pcs B 硅胶嘴</td><td><span class="nil">·</span></td><td><span class="chip c-down"><i>↓</i>自动紧密 $0.35</span><span class="chip c-neg"><i>⊘</i>否 8 词</span><span class="chip c-adj"><i>⇅</i>2 广泛词一降一升</span></td><td><span class="nil">·</span></td><td class="pm"><span class="chip c-strat"><i>⚙</i>自动紧密改仅降低</span></td><td class="ln chg"><s>22%</s> → <b>30%</b></td><td class="lk">ACOS&gt;30% 再降</td></tr><tr><td class="who"><b>B0G8Z3K3WZ</b><br>沙拉罐收纳袋</td><td><span class="nil">·</span></td><td><span class="chip c-down"><i>↓</i>ASIN 定投 $0.29→0.20</span><span class="chip c-off"><i>⏸</i>停单只装商品广告</span></td><td><span class="nil">·</span></td><td class="pm"><span class="chip c-off"><i>⏸</i>停 ASIN 定投活动</span></td><td class="ln chg"><s>19%</s> → <b>13%</b></td><td class="lk">零广告日销</td></tr><tr><td class="who"><b>B0G2BL89SH</b><br>6Pcs Kee 垫</td><td><span class="nil">·</span></td><td><span class="chip c-down"><i>↓</i>2 精准词 −30%</span></td><td><span class="nil">·</span></td><td class="pm"><span class="nil">·</span></td><td class="ln"><b>25%</b></td><td class="lk">ACOS 和单量</td></tr><tr><td class="who"><b>B0H4YNP2PK</b><br>Gra 收纳包</td><td><span class="nil">·</span></td><td><span class="chip c-up"><i>↑</i>4 处加价约 +20%</span></td><td><span class="nil">·</span></td><td class="pm"><span class="nil">·</span></td><td class="ln chg"><s>30%</s> → <b>28%</b></td><td class="lk">ACOS&gt;25% 回调</td></tr><tr><td class="who"><b>B0G91V37GH</b><br>momcozy 过滤器</td><td><span class="nil">·</span></td><td><span class="chip c-down"><i>↓</i>顶部加价 400→250%、80→0%</span></td><td><span class="nil">·</span></td><td class="pm"><span class="nil">·</span></td><td class="ln chg"><s>26%</s> → <b>27%</b></td><td class="lk">ACOS&gt;26% 降核心词</td></tr><tr><td class="who"><b>B0GGQRSCM1</b><br>轮子替换套装</td><td><span class="nil">·</span></td><td><span class="chip c-down"><i>↓</i>自动宽泛 $0.45→0.30</span><span class="chip c-neg"><i>⊘</i>否 7 词</span></td><td><span class="nil">·</span></td><td class="pm"><span class="nil">·</span></td><td class="ln chg"><s>32%</s> → <b>25%</b></td><td class="lk">仍不出单考虑降价</td></tr><tr><td class="who"><b>B0G57JYVXN</b><br><span class="pill weak">断货</span> Hydro Flask 盖子</td><td><span class="nil">·</span></td><td><span class="chip c-down"><i>↓</i>2 处 −30%</span></td><td><span class="nil">·</span></td><td class="pm"><span class="nil">·</span></td><td class="ln"><span class="nil">—</span></td><td class="lk">到货后 7 天</td></tr><tr><td class="who"><b>B0FWKCXWY6</b><br><span class="pill weak">断货</span> 12Pcs 洗手液套装</td><td><span class="nil">·</span></td><td><span class="chip c-neg"><i>⊘</i>否 5 词</span></td><td><span class="chip c-off"><i>⏸</i>停自动宽泛</span></td><td class="pm"><span class="nil">·</span></td><td class="ln"><span class="nil">—</span></td><td class="lk">到货先看零广告日销</td></tr><tr><td class="who"><b>B0GCCRNMHK</b><br>4pcs 手柄绳</td><td><span class="nil">·</span></td><td><span class="nil">·</span></td><td><span class="chip c-off"><i>⏸</i>停 7 活动</span></td><td class="pm"><span class="nil">·</span></td><td class="ln"><span class="nil">—</span></td><td class="lk">到货 $12.99 不开广告</td></tr></tbody>
+  </table></div>
+  <p class="foot">来源：广告系统操作记录（TZH 37 条、LPH 10 条，全部回读核实）＋卡牌预算 $35→50 是后台改的，从亚马逊变更历史补。CZH 和 12-08 停的 Premier 套装不在内。</p>
+</section>
+
+<section>
+  <h2>⑪ 下午 7 处：换成实扣线后，这些活动都在线的右边</h2>
+  <p class="cap">红点 = 近 14 天 ACOS（11-27 ~ 12-10，含黑五），黑点 = 实扣保本线，空心 = 12-10 用的旧线。红条越长亏越多</p>
+  <div class="fig"><svg viewBox="0 0 1000 340" preserveAspectRatio="xMinYMin meet"><line x1="330.0" y1="22" x2="330.0" y2="334" stroke="#e5e7eb"/><text x="330.0" y="14" text-anchor="middle" class="m">0%</text><line x1="416.7" y1="22" x2="416.7" y2="334" stroke="#e5e7eb"/><text x="416.7" y="14" text-anchor="middle" class="m">10%</text><line x1="503.3" y1="22" x2="503.3" y2="334" stroke="#e5e7eb"/><text x="503.3" y="14" text-anchor="middle" class="m">20%</text><line x1="590.0" y1="22" x2="590.0" y2="334" stroke="#e5e7eb"/><text x="590.0" y="14" text-anchor="middle" class="m">30%</text><line x1="676.7" y1="22" x2="676.7" y2="334" stroke="#e5e7eb"/><text x="676.7" y="14" text-anchor="middle" class="m">40%</text><line x1="763.3" y1="22" x2="763.3" y2="334" stroke="#e5e7eb"/><text x="763.3" y="14" text-anchor="middle" class="m">50%</text><line x1="850.0" y1="22" x2="850.0" y2="334" stroke="#e5e7eb"/><text x="850.0" y="14" text-anchor="middle" class="m">60%</text><text x="0" y="43" font-weight="700">B0GZW586ZF 收纳盒</text><text x="318" y="43" text-anchor="end" class="m">自动宽泛</text><line x1="456.5" y1="38" x2="786.7" y2="38" stroke="#e03a2f" stroke-width="6" stroke-opacity=".25"/><circle cx="529.3" cy="38" r="5" fill="#fff" stroke="#9ca3af" stroke-width="2"/><circle cx="456.5" cy="38" r="6" fill="#16181d"/><circle cx="786.7" cy="38" r="6" fill="#e03a2f"/><text x="796.7" y="43" fill="#e03a2f" font-weight="700">52.7%</text><text x="996" y="43" text-anchor="end" font-weight="700">暂停</text><text x="318" y="73" text-anchor="end" class="m">eufy e20 case 广泛</text><line x1="456.5" y1="68" x2="722.6" y2="68" stroke="#e03a2f" stroke-width="6" stroke-opacity=".25"/><circle cx="529.3" cy="68" r="5" fill="#fff" stroke="#9ca3af" stroke-width="2"/><circle cx="456.5" cy="68" r="6" fill="#16181d"/><circle cx="722.6" cy="68" r="6" fill="#e03a2f"/><text x="732.6" y="73" fill="#e03a2f" font-weight="700">45.3%</text><text x="996" y="73" text-anchor="end" font-weight="700">暂停</text><text x="318" y="103" text-anchor="end" class="m">breast pump bag 精准</text><line x1="456.5" y1="98" x2="704.4" y2="98" stroke="#e03a2f" stroke-width="6" stroke-opacity=".25"/><circle cx="529.3" cy="98" r="5" fill="#fff" stroke="#9ca3af" stroke-width="2"/><circle cx="456.5" cy="98" r="6" fill="#16181d"/><circle cx="704.4" cy="98" r="6" fill="#e03a2f"/><text x="714.4" y="103" fill="#e03a2f" font-weight="700">43.2%</text><text x="996" y="103" text-anchor="end" font-weight="700">暂停</text><text x="318" y="133" text-anchor="end" class="m">自动紧密（59 单）</text><line x1="456.5" y1="128" x2="654.1" y2="128" stroke="#e03a2f" stroke-width="6" stroke-opacity=".25"/><circle cx="529.3" cy="128" r="5" fill="#fff" stroke="#9ca3af" stroke-width="2"/><circle cx="456.5" cy="128" r="6" fill="#16181d"/><circle cx="654.1" cy="128" r="6" fill="#e03a2f"/><text x="664.1" y="133" fill="#e03a2f" font-weight="700">37.4%</text><text x="996" y="133" text-anchor="end" font-weight="700">$0.42→0.35</text><text x="0" y="163" font-weight="700">B0H36NTQY2 配件套装</text><text x="318" y="163" text-anchor="end" class="m">瓶盖套装 自动</text><line x1="570.9" y1="158" x2="667.1" y2="158" stroke="#e03a2f" stroke-width="6" stroke-opacity=".25"/><circle cx="598.7" cy="158" r="5" fill="#fff" stroke="#9ca3af" stroke-width="2"/><circle cx="570.9" cy="158" r="6" fill="#16181d"/><circle cx="667.1" cy="158" r="6" fill="#e03a2f"/><text x="677.1" y="163" fill="#e03a2f" font-weight="700">38.9%</text><text x="996" y="163" text-anchor="end" font-weight="700">改仅降低</text><text x="318" y="193" text-anchor="end" class="m">s1 精准</text><line x1="570.9" y1="188" x2="662.8" y2="188" stroke="#e03a2f" stroke-width="6" stroke-opacity=".25"/><circle cx="598.7" cy="188" r="5" fill="#fff" stroke="#9ca3af" stroke-width="2"/><circle cx="570.9" cy="188" r="6" fill="#16181d"/><circle cx="662.8" cy="188" r="6" fill="#e03a2f"/><text x="672.8" y="193" fill="#e03a2f" font-weight="700">38.4%</text><text x="996" y="193" text-anchor="end" font-weight="700">$0.85→0.76</text><text x="318" y="223" text-anchor="end" class="m">e20 精准</text><line x1="570.9" y1="218" x2="656.7" y2="218" stroke="#e03a2f" stroke-width="6" stroke-opacity=".25"/><circle cx="598.7" cy="218" r="5" fill="#fff" stroke="#9ca3af" stroke-width="2"/><circle cx="570.9" cy="218" r="6" fill="#16181d"/><circle cx="656.7" cy="218" r="6" fill="#e03a2f"/><text x="666.7" y="223" fill="#e03a2f" font-weight="700">37.7%</text><text x="996" y="223" text-anchor="end" font-weight="700">$0.80→0.70</text><text x="318" y="253" text-anchor="end" class="m">s1 pro 精准</text><line x1="570.9" y1="248" x2="580.5" y2="248" stroke="#e03a2f" stroke-width="6" stroke-opacity=".25"/><circle cx="598.7" cy="248" r="5" fill="#fff" stroke="#9ca3af" stroke-width="2"/><circle cx="570.9" cy="248" r="6" fill="#16181d"/><circle cx="580.5" cy="248" r="6" fill="#e03a2f"/><text x="590.5" y="253" fill="#e03a2f" font-weight="700">28.9%</text><text x="996" y="253" text-anchor="end" font-weight="700">$1.10→0.86</text><text x="0" y="283" font-weight="700">B0FY2WZLGG 硅胶嘴</text><text x="318" y="283" text-anchor="end" class="m">自动紧密</text><line x1="591.7" y1="278" x2="754.7" y2="278" stroke="#e03a2f" stroke-width="6" stroke-opacity=".25"/><circle cx="520.7" cy="278" r="5" fill="#fff" stroke="#9ca3af" stroke-width="2"/><circle cx="591.7" cy="278" r="6" fill="#16181d"/><circle cx="754.7" cy="278" r="6" fill="#e03a2f"/><text x="764.7" y="283" fill="#e03a2f" font-weight="700">49%</text><text x="996" y="283" text-anchor="end" font-weight="700">改仅降低</text><text x="0" y="313" font-weight="700">B0G8Z3K3WZ 沙拉罐袋</text><text x="318" y="313" text-anchor="end" class="m">ASIN 精准定投</text><line x1="440.1" y1="308" x2="720.0" y2="308" stroke="#e03a2f" stroke-width="6" stroke-opacity=".25"/><circle cx="494.7" cy="308" r="5" fill="#fff" stroke="#9ca3af" stroke-width="2"/><circle cx="440.1" cy="308" r="6" fill="#16181d"/><circle cx="720.0" cy="308" r="6" fill="#e03a2f"/><text x="730.0" y="313" fill="#e03a2f" font-weight="700">45%</text><text x="996" y="313" text-anchor="end" font-weight="700">暂停</text></svg></div>
+  <p class="foot">收纳盒、沙拉罐袋的线变低，配件套装的线略低，这三个原本「看着能投」；硅胶嘴的线变高，但实际 CPC 被「提高和降低」抬到 $0.83，仍在亏。</p>
+</section>
+
+<section>
+  <h2>⑫ 这三天改广告用的 6 条规则</h2>
+  <div class="cards"><div class="card"><div class="p">ACOS 比实扣保本线</div><div class="f">高于线 → 降价或停；低于线且有量 → 加一档</div><div class="q" style="margin-top:6px">保本线 = （利润+广告费）÷ 销售额，含退款促销</div></div><div class="card"><div class="p">「提高和降低」会把 CPC 抬高</div><div class="f">亏的活动改「仅降低」</div><div class="q" style="margin-top:6px">硅胶嘴出价 $0.35，实际 CPC $0.83</div></div><div class="card"><div class="p">清货品看现金线</div><div class="f">现金线不扣货本，ACOS 超了就停</div><div class="q" style="margin-top:6px">肩带 21%、画布 27%、HDJ 34%</div></div><div class="card"><div class="p">$10 以下默认不投</div><div class="f">单价低，一次点击就吃掉利润</div><div class="q" style="margin-top:6px">沙拉罐袋 ACOS 45%，线 13%</div></div><div class="card"><div class="p">验证中的不动</div><div class="f">12-11 的 8 处实验到 12-17 前不再改</div><div class="q" style="margin-top:6px">HDJ、卡牌留到复盘一起处理</div></div><div class="card"><div class="p">断货先停，到货再开</div><div class="f">断货期广告只花钱</div><div class="q" style="margin-top:6px">手柄绳到货改 $12.99 不开广告</div></div></div>
+</section>
+
+</div>
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const C={ink:'#16181d',mute:'#6b7280',line:'#e5e7eb',red:'#e03a2f',green:'#0f9d58',blue:'#2f6bff',blueL:'#b9cdff',amber:'#f5b301',grey:'#c9ccd3'};
+const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||'start'}" ${o.c?`class="${o.c}"`:''} ${o.f?`fill="${o.f}"`:''} ${o.fs?`font-size="${o.fs}"`:''} ${o.w?`font-weight="${o.w}"`:''}>${esc(s)}</text>`;
+const R=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" fill="${f}" ${o}/>`;
+const Ln=(x1,y1,x2,y2,s,w=1,o='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${s}" stroke-width="${w}" ${o}/>`;
+const draws=[];
+const live=(svg,fn)=>{const d=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(W>0)svg.innerHTML=fn(W,H)};draws.push(d);const ro=new ResizeObserver(d);ro.observe(svg)};
+
+/* ① 分组柱 */
+live($('f1'),(W,H)=>{
+  const g=[{s:'TZH',v:[32.9,24.2,29.7]},{s:'LPH',v:[22.0,23.3,25.3]}],cols=[C.blueL,C.ink,C.red],names=['总结','实扣','ACOS'];
+  const l=40,r=10,t=24,b=44,ih=H-t-b,iw=W-l-r,max=40,y=v=>t+ih-v/max*ih;
+  let h='';
+  for(const v of [0,10,20,30,40]){h+=Ln(l,y(v),W-r,y(v),C.line);h+=T(l-8,y(v)+4,v+'%',{a:'end',c:'m'})}
+  const gw=Math.min(iw/2,360),bw=Math.min(72,gw/4.5),off=l+(iw-gw*2)/2;
+  g.forEach((d,i)=>{
+    const cx=off+gw*i+gw/2,x0=cx-bw*1.5-6;
+    d.v.forEach((v,j)=>{const x=x0+j*(bw+6);h+=R(x,y(v),bw,y(0)-y(v),cols[j],'rx="3"');h+=T(x+bw/2,y(v)-7,v+'%',{a:'middle',w:700,f:j==2?C.red:C.ink});h+=T(x+bw/2,y(0)+17,names[j],{a:'middle',c:'m'})});
+    const gap=(d.v[2]-d.v[1]).toFixed(1);
+    h+=T(cx,H-6,d.s+'　广告单亏 '+gap+' 点',{a:'middle',w:800,fs:15});
+  });
+  return h});
+
+/* ② 瀑布 */
+const WF={TZH:[['总结',32.9,1],['退款',-6.8],['促销',-4.3],['Vine仓储',-1.8],['运费等',2.4],['口径差',1.8],['实扣',24.2,1]],
+          LPH:[['总结',22.0,1],['退款',-5.3],['促销',-2.1],['Vine仓储',-1.1],['运费等',2.8],['口径差',7.0],['实扣',23.3,1]]};
+const wf=(id,name)=>live($(id),(W,H)=>{
+  const d=WF[name],l=34,r=6,t=34,b=40,ih=H-t-b,iw=W-l-r,max=36,y=v=>t+ih-v/max*ih,n=d.length,bw=iw/n*.62;
+  let h=T(l,16,name,{w:800,fs:15});
+  for(const v of [0,10,20,30]){h+=Ln(l,y(v),W-r,y(v),C.line);h+=T(l-6,y(v)+4,v,{a:'end',c:'m'})}
+  let cur=0;
+  d.forEach(([k,v,tot],i)=>{
+    const x=l+iw/n*i+(iw/n-bw)/2;let y0,y1,f;
+    if(tot){y0=y(v);y1=y(0);f=i==0?C.blueL:C.ink;cur=v}else{const a=cur,b2=cur+v;y0=y(Math.max(a,b2));y1=y(Math.min(a,b2));f=v<0?C.red:C.green;cur=b2}
+    h+=R(x,y0,bw,y1-y0,f,'rx="2"');
+    h+=T(x+bw/2,y0-6,tot?v.toFixed(1):(v>0?'+':'')+v.toFixed(1),{a:'middle',w:700,fs:12});
+    const lab=W<380?k.slice(0,2):k;
+    h+=T(x+bw/2,H-b+16,lab,{a:'middle',c:'m',fs:12});
+    if(i<n-1&&!d[i+1][2]){}
+  });
+  return h});
+wf('f2a','TZH');wf('f2b','LPH');
+
+/* ③ 哑铃 */
+const DT=[['B0H35Z5GV8','麻将收纳套',119.4,-2.7,1],['B0H5RKCN5B','HD 扭盖器',80,42],['B0H8LNWM5P','喂猫瓶',53.1,12.2],['B0H4GMWHNQ','8 条四色肩带',48.9,12.8],['B0H25MK5M8','EBIKE 避震罩',44.7,26.5],['B0H6TTFPPQ','Baby Jogger 餐盘',43.4,7.6],['B0FQNYHWP1','Kpop 支架',41.8,29.7],['B0H8RZQPVK','酸面包架',41.5,25.7],['B0GWHQSXX5','YM 坐垫',38.7,9.6,1],['B0H73PHRYM','玩偶支架',35.1,30.9],['B0H36VYNDC','13 目针绣画布',34.8,12.4],['B0H6XHGMTD','毛毡套',34.3,33.9,1],['B0H36NTQY2','Eufy 配件套装',33.2,27.8],['B0GZW586ZF','Eufy 收纳盒',32.4,14.6],['B0H366YPGD','G165 表套装',31.7,26.8],['B0H4B7HPX4','HDJ 瓶盖',31.3,19.9],['B0H8P8FNRP','3IN 垫高块',30.5,21.9],['B0GWDQVFQ2','Aroma 2L 锅',23.1,-1.5,1],['B0H4GWP6S4','4Pcs 垫高块',27.8,30.2],['B0GYF9RK5Y','卡牌运输套装',20.4,28.4],['B0H6V2TXYM','VPP 斜挎带',20,29.9],['B0GWFHTRCX','Aroma 5L 锅',18.2,22.4],['B0HD6C9GT9','新 Aroma 5L',15.2,31],['B0H45JL95Q','4 色风扇叶',12.1,50],['B0H8M2M3PP','ebike 链条',10.1,35.6]];
+const DL=[['B0FZSY68B2','400Pcs 黄油收纳',48.5,24.9],['B0G8Z3K3WZ','沙拉罐收纳袋',44.7,12.7],['B0FWKCXWY6','12Pcs 洗手液套装',35.8,24.4],['B0H8KLF3MM','Premier 过滤',34.9,28.6],['B0GGQRSCM1','轮子替换套装',34.3,25.3],['B0G91V37GH','momcozy 过滤器',33.9,26.5],['B0FY2WZLGG','10Pcs B 硅胶嘴',31.1,30.2,1],['B0G57JYVXN','3PCS Hydro 盖子',20.7,16.2],['B0GCCRNMHK','4pcs 手柄绳',19.6,-6.7,1],['B0G2BL89SH','6Pcs Kee 垫',18.7,25.4],['B0H4YNP2PK','Gra 收纳包',15,27.7]];
+const dumb=(id,hid,name,data,doc)=>{
+  const rows=data.slice().sort((a,b)=>(b[2]-b[3])-(a[2]-a[3])),rh=26,top=46,H=top+rows.length*rh+28;
+  $(hid).style.height=H+'px';
+  live($(id),(W)=>{
+    const lw=W<480?118:168,r=44,l=lw+8,iw=W-l-r,X0=-10,X1=60,x=v=>l+(Math.max(X0,Math.min(X1,v))-X0)/(X1-X0)*iw;
+    const lose=rows.filter(d=>d[2]>d[3]).length;
+    let h=T(0,16,name,{w:800,fs:16})+T(0,36,`投广告的 ${rows.length} 个里 ${lose} 个亏 · 总结：${doc}`,{c:'m'});
+    for(const v of [0,20,40,60]){h+=Ln(x(v),top-6,x(v),top+rows.length*rh,v==0?'#b8bcc4':C.line);h+=T(x(v),top+rows.length*rh+18,v+'%',{a:'middle',c:'m'})}
+    rows.forEach(([as,n,a,m,f],i)=>{
+      const cy=top+i*rh+rh/2,ls=a>m,col=ls?C.red:C.green;
+      if(f)h+=R(0,cy-11,lw,22,'#fff3cc','rx="4"');
+      h+=T(4,cy+4,W<480?n:`${as} ${n}`,{fs:12});
+      h+=Ln(x(m),cy,x(a),cy,col,3,'stroke-linecap="round"');
+      h+=`<circle cx="${x(m)}" cy="${cy}" r="5" fill="#fff" stroke="${C.green}" stroke-width="2.5"/>`;
+      if(a>X1)h+=`<path d="M${x(X1)-2},${cy-6} L${x(X1)+6},${cy} L${x(X1)-2},${cy+6}Z" fill="${C.red}"/>`;
+      else h+=`<circle cx="${x(a)}" cy="${cy}" r="5" fill="${C.red}"/>`;
+      h+=T(W-2,cy+4,(ls?'+':'')+(a-m).toFixed(1),{a:'end',f:col,w:700,fs:12});
+    });
+    return h});
+};
+dumb('f3T','h3T','TZH',DT,'14/22 + 3 个缺成本');dumb('f3L','h3L','LPH',DL,'9/11');
+
+/* ④ 零广告 */
+live($('f4'),(W,H)=>{
+  const l=70,r=10,iw=W-l-r,tot=225290,x=v=>v/tot*iw;
+  let h='';
+  const rows=[['总结说',88038,'38%'],['实际',62091,'28%']];
+  rows.forEach(([k,v,p],i)=>{const y=24+i*64;
+    h+=T(0,y+24,k,{w:700,fs:15});
+    h+=R(l,y,iw,36,'#f1f2f4','rx="4"');
+    if(i==0){h+=R(l,y,x(62091),36,C.green,'rx="4"');h+=R(l+x(62091),y,x(88038-62091),36,C.amber);h+=T(l+x(62091)+x(25947)+6,y+23,'← Aroma 5L 锅 $24,262',{fs:12,w:700})}
+    else h+=R(l,y,x(v),36,C.green,'rx="4"');
+    h+=T(l,y-5,'$'+v.toLocaleString()+' · '+p,{w:700,fs:13});
+  });
+  h+=T(l+iw,H-4,'全店 $225,290',{a:'end',c:'m'});
+  return h});
+
+/* ⑤ 幅度 */
+live($('f5'),(W,H)=>{
+  const items=[['G165 表套装 ACOS 超出（点）',9,4.9,12],['10Pcs B 硅胶嘴 单件毛利（$）',2.34,2.98,4],['TZH 有成本父体里亏的（个）',14,15,22]];
+  const l=W<480?150:220,r=40,iw=W-l-r;let h='';
+  items.forEach(([k,o,n,mx],i)=>{const y=12+i*52,x=v=>l+v/mx*iw;
+    h+=T(0,y+20,k,{fs:12});
+    h+=R(l,y+2,x(o)-l,14,C.blueL,'rx="3"')+T(x(o)+5,y+14,o,{fs:12,f:C.blue,w:700});
+    h+=R(l,y+20,x(n)-l,14,C.ink,'rx="3"')+T(x(n)+5,y+32,n,{fs:12,w:700});
+  });
+  return h});
+
+/* ⑥ 曲线 */
+const S={"洗手液":[[10,7],[5,7],[1,6],[7,9],[4,8],[6,9],[4,7],[7,11],[4,9],[1,6],[3,9],[3,9],[5,11],[2,6],[5,8],[1,8],[2,6],[4,11],[5,13],[5,8],[8,9],[4,10],[3,11],[4,12],[2,11],[3,15],[5,14],[6,15],[3,13],[19,15],[8,14],[1,17],[5,14],[3,18],[3,25],[14,20],[2,17],[3,15],[6,16],[3,17],[1,23],[6,25],[7,29],[8,30],[1,29],[9,24],[3,32],[4,25],[8,28],[11,26],[7,23],[5,25],[2,23],[5,35],[4,28],[1,32],[8,34],[9,33],[3,31],[3,11],[0,10],[8,10],[17,10],[8,10],[3,10],[11,9],[7,10],[5,6],[3,4],[10,5],[3,6],[5,8],[8,4],[6,8],[6,8],[2,7],[12,0],[4,0],[3,0],[7,0],[8,0],[7,0],[8,0],[6,0],[8,6],[6,11],[4,13],[12,10],[6,10],[11,9],[8,10],[6,10]],"洗洁精":[[8,0],[17,0],[15,0],[15,0],[12,0],[16,0],[14,0],[7,0],[5,0],[12,0],[9,0],[16,0],[17,0],[14,0],[15,0],[12,0],[9,0],[15,0],[20,0],[15,0],[16,0],[26,0],[18,0],[21,0],[27,0],[32,0],[19,0],[30,0],[40,0],[8,0],[15,0],[15,0],[17,0],[29,0],[18,0],[21,0],[13,0],[18,0],[14,0],[25,0],[25,0],[16,0],[20,0],[17,0],[13,0],[5,0],[13,0],[6,0],[7,0],[0,0],[0,0],[0,0],[1,0],[1,0],[1,0],[1,0],[6,0],[8,0],[13,0],[13,0],[20,0],[11,0],[7,0],[4,0],[2,0],[8,0],[6,0],[11,0],[3,0],[11,0],[5,0],[11,0],[11,0],[8,0],[12,0],[10,0],[12,0],[7,0],[11,0],[16,0],[22,0],[15,0],[20,0],[22,0],[15,0],[20,0],[10,0],[9,0],[23,0],[18,0],[18,0],[14,0]],"Premier":[[18,0],[2,0],[6,0],[9,0],[10,0],[3,0],[3,0],[4,0],[5,0],[8,0],[10,0],[11,0],[7,0],[12,0],[14,0],[14,0],[12,0],[9,0],[19,0],[17,0],[11,0],[28,0],[27,0],[23,0],[32,0],[46,0],[25,0],[44,0],[33,0],[35,0],[22,0],[40,0],[34,0],[36,0],[27,0],[29,0],[30,0],[34,0],[32,0],[38,0],[22,0],[26,0],[26,0],[22,0],[28,0],[31,0],[51,0],[25,0],[25,0],[13,0],[30,0],[29,0],[25,0],[37,0],[39,0],[24,0],[22,0],[37,0],[29,0],[47,69],[46,81],[48,84],[45,97],[41,96],[43,54],[38,58],[49,87],[54,121],[44,80],[45,86],[38,78],[34,85],[39,61],[36,84],[30,90],[25,79],[36,3],[20,4],[22,0],[36,2],[30,2],[27,2],[45,3],[39,2],[24,35],[34,32],[27,42],[42,65],[49,90],[25,64],[33,2],[32,3]],"手柄绳":[[7,5],[4,5],[16,5],[6,6],[5,6],[5,3],[9,5],[14,1],[5,4],[10,2],[6,5],[10,7],[8,7],[5,3],[7,2],[8,3],[10,5],[11,7],[14,9],[8,7],[9,2],[6,5],[12,5],[19,5],[15,12],[16,12],[8,6],[16,6],[8,12],[3,5],[11,6],[14,10],[16,14],[16,12],[10,8],[6,4],[14,5],[10,8],[22,13],[21,11],[20,8],[15,10],[19,13],[13,4],[19,9],[12,8],[17,12],[10,6],[10,6],[7,4],[16,6],[14,10],[8,7],[16,20],[13,12],[11,11],[11,10],[7,6],[13,9],[14,16],[11,12],[10,10],[8,6],[12,7],[10,6],[4,7],[10,18],[11,16],[13,13],[9,11],[9,15],[12,10],[14,16],[17,21],[21,22],[5,10],[4,0],[0,0],[2,0],[4,0],[4,0],[6,0],[7,0],[3,0],[10,19],[19,24],[16,28],[33,46],[44,63],[29,39],[14,2],[5,0]]};
+const PAN=[['洗手液','B0FWKCXWY6（12Pcs 洗手液套装）','总结拿这周当「停广告不掉量」的证据'],['手柄绳','B0GCCRNMHK（4pcs 手柄绳）','黑五周日销反而从 11 掉到 4，更像断货'],['Premier','B0H8KLF3MM（Premier 过滤）','$77/天那段多卖约 12 件，七成是增量，只是太贵']];
+$('f6').innerHTML=PAN.map((p,i)=>`<div class="fig" style="height:270px;margin:6px 0 18px"><svg id="sv${i}"></svg></div>`).join('');
+const avg=(a,i,j)=>{let s=0;for(let k=i;k<=j;k++)s+=a[k];return s/(j-i+1)};
+PAN.forEach(([k,title,note],i)=>live($('sv'+i),(W,H)=>{
+  const d=S[k],u=d.map(x=>x[0]),ad=d.map(x=>x[1]),n=d.length;
+  const l=36,r=36,t=58,gap=14,bh=48,uh=H-t-bh-gap-22,iw=W-l-r,bw=iw/n,X=j=>l+j*bw+bw/2;
+  const um=Math.ceil(Math.max(...u)/10)*10,am=Math.ceil(Math.max(...ad)/20)*20||20;
+  const yu=v=>t+uh-v/um*uh,ya0=t+uh+gap+bh,ya=v=>ya0-v/am*bh;
+  let h=T(0,16,title,{w:800,fs:15})+T(0,33,note,{c:'m',fs:13});
+  h+=R(l+76*bw,t-4,bw*8,uh+gap+bh+8,C.amber,'opacity=".28"');
+  for(const v of [0,um/2,um]){h+=Ln(l,yu(v),W-r,yu(v),C.line);h+=T(l-6,yu(v)+4,v,{a:'end',c:'m',fs:11})}
+  h+=T(l-6,yu(um)-12,'件/天',{a:'end',c:'m',fs:11});
+  h+=`<polyline fill="none" stroke="${C.grey}" stroke-width="1.2" points="${u.map((v,j)=>X(j).toFixed(1)+','+yu(v).toFixed(1)).join(' ')}"/>`;
+  const ma=u.map((v,j)=>j<6?null:avg(u,j-6,j));
+  h+=`<polyline fill="none" stroke="${C.ink}" stroke-width="2.6" points="${ma.map((v,j)=>v==null?'':X(j).toFixed(1)+','+yu(v).toFixed(1)).join(' ').trim()}"/>`;
+  h+=ad.map((v,j)=>v?R(X(j)-bw*.38,ya(v),bw*.76,ya0-ya(v),C.blue,'opacity=".8"'):'').join('');
+  h+=Ln(l,ya0,W-r,ya0,'#b8bcc4');
+  h+=T(W-r+4,ya(am)+8,'$'+am,{c:'m',fs:11});
+  const pre=avg(u,62,75),bf=avg(u,76,83);
+  h+=T(l+80*bw,t-8,'停投 '+bf.toFixed(1),{a:'middle',w:700,fs:12});
+  h+=T(l+70*bw,t-8,'前两周 '+pre.toFixed(1),{a:'end',c:'m',fs:12});
+  [[0,'9月'],[22,'10月'],[53,'11月'],[83,'12月']].forEach(([j,m])=>h+=T(l+j*bw,H-4,m,{c:'m',fs:11}));
+  return h}));
+
+/* ⑦ 推理漏洞 */
+const LOG=[
+['停投','停广告后 listing 转化率更高','这是算术，不是规律','广告点击也算访问，停投后分母变小','从「最可靠」删掉'],
+['停投','停广告后总销量基本不掉','和后文「事先判断不了」打架','LPH 唯一例子在黑五周','降为「部分产品出现」'],
+['停投','LPH 9 个超线父体，投时利润都更低','「不投」那段是黑五周','比较偏向不投','加黑五限定'],
+['打法','销量掉、投着利润更高 → 维持','唯一依据没核实','13 目针绣画布零销量可能是断货；全年毛利 $65','标成待验证'],
+['打法','顶部转化率 1.5 倍以上才留','只看转化率，不看 CPC','momcozy 顶部转化 30%，但 CPC $2.46 太贵','改比 ACOS'],
+['算错','品牌词转化率是三分之一到一半','6.1 ÷ 27.2 = 22%','Aroma 例子是整机词 vs 内胆词，不是品牌词','改成四分之一到一半'],
+['以偏概全','LPH 赚钱的两个不是靠售价高','只对一半','6Pcs Kee 垫 $19.91，LPH 第二贵','改成「CPC 低、价位也偏高」'],
+['以偏概全','多变体只投一个，其余零广告也在卖','零广告变体吃了父体流量','广告把人带进父体页，再选别的变体','不能当证据'],
+['归类','Premier 是「广告替换自然单」','七成是增量','广告单约 16.5/天，只挤掉约 5 单','挪到「增量比毛利贵」']];
+const TC={'停投':C.amber,'打法':C.blue,'算错':C.red,'以偏概全':'#7c5cff','归类':C.mute};
+$('f7').innerHTML=LOG.map(([t,q,p,e,f])=>`<div class="card"><div class="q"><span class="tag" style="background:${TC[t]}">${esc(t)}</span>${esc(q)}</div><div class="p">${esc(p)}</div><div class="q">${esc(e)}</div><div class="f" style="margin-top:6px">→ ${esc(f)}</div></div>`).join('');
+
+/* ⑧ 验证 */
+const V=[['B0H36KW9N8（2Pcs 洗洁精瓶）','no','测不出','92 天本来就零广告'],['B0GCCRNMHK（4pcs 手柄绳）','no','测不出','到货改 $12.99，不在 $10 以下；断货'],['B0FWKCXWY6（12Pcs 洗手液套装）','no','测不出','断货到 1-10'],['B0GY94BD4W（Zo3L 锅）','no','测不出','停一天的活动说明不了转化率'],['B0H6V2TXYM（VPP 斜挎带）','weak','波动大','见右图'],['B0H5RKCN5B（HD 扭盖器）','weak','波动大','见右图'],['B0H4B7HPX4（HDJ 瓶盖）','weak','波动大','见右图'],['B0GYF9RK5Y（卡牌运输套装）','weak','波动大','见右图']];
+$('f8a').innerHTML='<tr><th>父体</th><th>结果</th><th>原因</th></tr>'+V.map(([a,c,p,w])=>`<tr><td>${esc(a)}</td><td><span class="pill ${c}">${esc(p)}</span></td><td>${esc(w)}</td></tr>`).join('');
+live($('f8b'),(W,H)=>{
+  const N=[['VPP 斜挎带',.5,.8],['HD 扭盖器',1,1.0],['HDJ 瓶盖',1,2.3],['卡牌运输套装',1.7,2.0]];
+  const l=96,r=40,iw=W-l-r,mx=2.5,x=v=>l+v/mx*iw,rh=(H-24)/N.length;
+  let h='';
+  for(const v of [0,1,2]){h+=Ln(x(v),4,x(v),H-22,C.line);h+=T(x(v),H-6,v,{a:'middle',c:'m',fs:11})}
+  N.forEach(([k,thr,sd],i)=>{const y=8+i*rh;
+    h+=T(0,y+rh/2+4,k,{fs:12});
+    h+=R(l,y+rh/2-16,x(thr)-l,13,C.ink,'rx="3"')+T(x(thr)+5,y+rh/2-6,'阈值 '+thr,{fs:11});
+    h+=R(l,y+rh/2+2,x(sd)-l,13,C.amber,'rx="3"')+T(x(sd)+5,y+rh/2+12,'±'+sd,{fs:11,w:700});
+  });
+  return h});
+}
+</script>
+</body>
+</html>
