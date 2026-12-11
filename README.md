@@ -80,7 +80,7 @@ npm run dev
 - 销量已扣 Vine 赠品（ERP 的不扣），Vine 件数另存；按下单日，不含后续退货
 - 退货按退回 FBA 仓的日期，退款按亚马逊放款日期（与 ERP 一致，LPH 49 周退款净额与 ERP 分毫不差）；广告按点击日
 - 叫法跟 ERP：截至 PT 昨天的 N 天叫「前N天」；主表三个率（广告费率、退货率、退款率）是前 7 天
-- 昨日的销售额大半是 Pending，主表只放昨日销量和广告几列
+- 没收敛的几天（含昨日）Pending 订单金额记 0，主表的前 7 / 30 天销售额、TACOS 和昨日销售额都按 listing 最新售价把 Pending 补上，每天重拉会换成实际金额
 - 包装尺寸、外箱、包装成本、单品重量、图片不再自动更新；新品由你把信息贴给 Claude 补进主数据
 
 ### 每周更新季节系数（建议补货用）
@@ -105,7 +105,7 @@ npm run dev
 毛利润 = 预估销售额 − 佣金 − FBA 配送费 + 退款净额 − 广告花费 − 采购成本 − Vine 赠品成本
 ```
 
-- **预估销售额**：已收敛的日子用实际金额；没收敛的日子，Pending 订单按该 ASIN 最近 30 天已收敛日的均价补（没有就用 listing 售价），补了多少见「Pending补价」列
+- **预估销售额**：已收敛的日子用实际金额；没收敛的日子，Pending 订单按 listing 最新售价补（每天导入时刷新到 `costs.json` 的 price；没有才用该 ASIN 最近 30 天已收敛日的均价），补了多少见「Pending补价」列
 - **佣金**：预估销售额 × 15%
 - **FBA 配送费**：`calculate_fba_fee` 按利润表单品尺寸重量和售价算，旺季（10/15~1/14）和平季各一份，按订单日期取；条目里有 `fbaPeakActual` / `fbaOffPeakActual`（ERP 周表实扣 ÷ 销量，`node scripts/calibrate-costs.mjs --write` 生成）时优先用实扣值
 - **佣金**：默认销售额 × 15%；`costs.json` 条目里写了 `commissionRate` 的按条目算（目前只有 LPH B0GCCRNMHK 配了 0.3）

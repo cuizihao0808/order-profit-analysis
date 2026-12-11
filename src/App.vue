@@ -374,7 +374,7 @@ const COL_FORMULAS = {
   昨日TACOS: TACOS_TEXT,
   昨日退货率: RETURN_TEXT,
   昨日退款率: REFUND_TEXT,
-  昨日销售额: 'Pending 订单按参考单价估算（同「区间利润」页），每天重拉会换成实际金额',
+  昨日销售额: 'Pending 订单按 listing 最新售价估算（同「区间利润」页），每天重拉会换成实际金额',
   '7天ROI': ROI_TEXT,
   '30天ROI': ROI_TEXT,
   昨日ACOS: `${ACOS_TEXT}（广告销售额按点击记，当天就准）`,
@@ -444,7 +444,7 @@ function headerTitle(name) {
   const lines = [`每日 MCP ${win}：${windowRangeText(win)}`]
   if (COL_FORMULAS[name]) lines.push(COL_FORMULAS[name])
   if (GROUP_OF_COL[name] === '销售' && FACT_COLS[name]?.field !== 'roi') lines.push('已扣 Vine')
-  if (name === '销售额' || name === '月销售额') lines.push(`${fmtMd(m.unsettledFrom)} 之后几天的金额还没收敛，偏低，每天重拉会补上`)
+  if (name === '销售额' || name === '月销售额') lines.push(`${fmtMd(m.unsettledFrom)} 之后几天的 Pending 订单按 listing 最新售价估算，每天重拉会换成实际金额`)
   if (DAILY_RATE_KEYS[name]) lines.push('周口径在展开行「周利润」里')
   return lines.join('\n')
 }
@@ -702,7 +702,7 @@ const familyByParent = computed(() => {
 })
 /**
  * 父体合计的列：win + field 从逐日估算利润按窗口加总；sum 直接加主数据字段（逐日数据里没有订单数）。
- * 销售额 / TACOS 用实际金额（amount），和子行的前 7 / 30 天字段一致；FACT_COLS 的列沿用它们自己的口径。
+ * 销售额 / TACOS 用含 Pending 的预估销售额（revenue），和子行的前 7 / 30 天字段一致。
  */
 const PARENT_COLS = {
   ...FACT_COLS,
@@ -711,13 +711,13 @@ const PARENT_COLS = {
   昨日广告订单: { sum: 'adOrders1', fmt: 'int' },
   昨日ACOS: { win: 'yesterday', field: 'acos', fmt: 'pct' },
   销量: { win: 'sales7', field: 'units', fmt: 'int' },
-  销售额: { win: 'sales7', field: 'amount', fmt: 'money' },
+  销售额: { win: 'sales7', field: 'revenue', fmt: 'money' },
   '7天ACOS': { win: 'sales7', field: 'acos', fmt: 'pct' },
   广告费率: { win: 'sales7', field: 'tacos', fmt: 'pct' },
   退货率: { win: 'sales7', field: 'returnRate', fmt: 'pct' },
   退款率: { win: 'sales7', field: 'refundRate', fmt: 'pct' },
   月销量: { win: 'sales30', field: 'units', fmt: 'int' },
-  月销售额: { win: 'sales30', field: 'amount', fmt: 'money' },
+  月销售额: { win: 'sales30', field: 'revenue', fmt: 'money' },
   月订单数: { sum: 'monthOrders', fmt: 'int' },
   日均销量: { win: 'sales30', field: 'daily', fmt: 'dec' },
   Vine赠品销量: { win: 'sales30', field: 'vine', fmt: 'int' },
@@ -745,7 +745,7 @@ function familyMetric(t, field) {
   if (!t) return NaN
   if (field === 'roi') return ratio2(t.profit, t.purchase)
   if (field === 'adRate') return ratio2(t.adCost, t.revenue, 100)
-  if (field === 'tacos') return ratio2(t.adCost, t.amount, 100)
+  if (field === 'tacos') return ratio2(t.adCost, t.revenue, 100)
   if (field === 'acos') return ratio2(t.adCost, t.adSales, 100)
   if (field === 'returnRate') return ratio2(t.returnUnits, t.units, 100)
   if (field === 'refundRate') return ratio2(t.refundUnits, t.units, 100)
@@ -1360,6 +1360,39 @@ function updateNoteOverflow(asin, event) {
   const text = String(input.value || '').trim()
   const overflow = !!text && input.scrollWidth > input.clientWidth + 1
   noteOverflowMap.value = { ...noteOverflowMap.value, [asin]: overflow }
+}
+
+/**
+ * 备注溢出气泡：用 fixed 定位挂在输入框右上方，不会被表头 / 表格滚动容器裁掉；
+ * 上方空间不够（靠近表头的行）就翻到输入框下方。
+ */
+const noteTip = ref(null)
+const noteTipEl = ref(null)
+const NOTE_TIP_GAP = 6
+async function showNoteTip(asin, event) {
+  updateNoteOverflow(asin, event)
+  const wrap = event?.currentTarget
+  if (!shouldShowNoteTooltip(asin) || !wrap?.getBoundingClientRect) {
+    noteTip.value = null
+    return
+  }
+  const r = wrap.getBoundingClientRect()
+  const right = Math.round(window.innerWidth - r.right)
+  noteTip.value = { asin, text: getWeekNote(asin), right, top: r.top - NOTE_TIP_GAP, above: true, ready: false }
+  await nextTick()
+  const el = noteTipEl.value
+  if (!noteTip.value || noteTip.value.asin !== asin) return
+  const h = el?.offsetHeight || 0
+  // 上方放不下（会盖到吸顶表头或超出窗口）就翻到下面
+  // 吸顶的是 th（thead 本身会滚走），取所有表头格里最靠下的底边
+  const ths = wrap.closest('table')?.querySelectorAll('thead th') || []
+  let topLimit = 8
+  for (const th of ths) topLimit = Math.max(topLimit, th.getBoundingClientRect().bottom)
+  const above = r.top - NOTE_TIP_GAP - h >= topLimit
+  noteTip.value = { ...noteTip.value, above, top: Math.round(above ? r.top - NOTE_TIP_GAP : r.bottom + NOTE_TIP_GAP), ready: true }
+}
+function hideNoteTip(asin) {
+  if (!asin || noteTip.value?.asin === asin) noteTip.value = null
 }
 
 function shouldShowNoteTooltip(asin) {
@@ -2848,6 +2881,14 @@ onBeforeUnmount(() => {
     >
       <div v-for="(line, i) in tierTip.lines" :key="i" class="tier-tip-line">{{ line }}</div>
     </div>
+    <div
+      v-if="noteTip"
+      ref="noteTipEl"
+      class="note-tooltip-bubble"
+      :class="{ below: !noteTip.above }"
+      role="tooltip"
+      :style="{ right: `${noteTip.right}px`, top: `${noteTip.top}px`, visibility: noteTip.ready ? 'visible' : 'hidden' }"
+    >{{ noteTip.text }}</div>
     <div v-if="toast.show" class="toast" :class="`toast-${toast.type}`">
       <span class="toast-icon" aria-hidden="true">{{ toast.type === 'success' ? '✓' : '!' }}</span>
       <span>{{ toast.text }}</span>
@@ -3323,18 +3364,21 @@ onBeforeUnmount(() => {
                   </div>
                 </template>
                 <template v-else-if="editColKey(col.name) === 'note'">
-                  <div class="note-tooltip-wrap">
+                  <div
+                    class="note-tooltip-wrap"
+                    @mouseenter="showNoteTip(item.row.asin, $event)"
+                    @mouseleave="hideNoteTip(item.row.asin)"
+                    @focusin="showNoteTip(item.row.asin, $event)"
+                    @focusout="hideNoteTip(item.row.asin)"
+                  >
                     <input
                       class="cell-input cell-input-note"
                       type="text"
                       :value="getWeekNote(item.row.asin)"
                       placeholder="本周备注"
-                      @mouseenter="updateNoteOverflow(item.row.asin, $event)"
-                      @focus="updateNoteOverflow(item.row.asin, $event)"
                       @change="patchWeekNote(item.row.asin, $event.target.value)"
                       @blur="patchWeekNote(item.row.asin, $event.target.value)"
                     />
-                    <span v-if="shouldShowNoteTooltip(item.row.asin)" class="note-tooltip-bubble">{{ getWeekNote(item.row.asin) }}</span>
                   </div>
                 </template>
                 <template v-else-if="editColKey(col.name) === 'productTitle'">

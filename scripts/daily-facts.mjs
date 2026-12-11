@@ -166,6 +166,7 @@ const costs = readJson(costsPath, { items: {} })
 const summary = []
 const warnings = []
 let snapshot = null
+const priceOf = new Map() // 店铺::ASIN → listing 最新售价
 const added = []
 const parentFixes = []
 
@@ -177,8 +178,22 @@ if (listingPages.length && latestSalesDate) {
   const w7 = win(7)
   const w30 = win(30)
   if (w30.missing.length) warnings.push(`前30天缺 ${w30.missing.length} 天逐日销量：${w30.missing.join('、')}，30 天字段偏小`)
-  const salesIdx = (t) =>
-    new Map([...t].map(([k, v]) => [k, { units: v.units, amount: v.amount, orders: v.orders, vine: v.vine, name: v.name }]))
+  // listing 最新售价先进成本表（不限今天回写的范围，清货 / 放弃但还在卖的也要）：Pending 补金额优先用它
+  for (const page of listingPages) {
+    for (const row of page?.data?.rows || page?.rows || []) {
+      const k = factKey(row.storeCode, row.asin)
+      if (Number(row.price) > 0 && !priceOf.has(k)) priceOf.set(k, Number(row.price))
+    }
+  }
+  for (const [k, price] of priceOf) if (costs.items[k]) costs.items[k].price = price
+  // 窗口销售额含 Pending：没收敛的日子按最新售价补（和「区间利润」页同一套 estimateProfit）
+  const days = [...daysByDate.values()]
+  const salesIdx = (t, n) => {
+    const est = estimateProfit({ days, from: addDays(T, -(n - 1)), to: T, costs: costs.items }).rows
+    return new Map(
+      [...t].map(([k, v]) => [k, { units: v.units, amount: est.get(k)?.revenue ?? v.amount, orders: v.orders, vine: v.vine, name: v.name }]),
+    )
+  }
   const adIdx = (t) =>
     new Map(
       [...t]
@@ -193,7 +208,7 @@ if (listingPages.length && latestSalesDate) {
     )
   const range = (n) => ({ startDate: addDays(T, -(n - 1)), endDate: T, salesDataThrough: T })
   const listingIndex = indexListings(listingPages)
-  const sales30Index = salesIdx(w30.totals)
+  const sales30Index = salesIdx(w30.totals, 30)
   const scope = pickDailyScope({ products: allProducts, sales30Index, listingIndex })
   snapshot = buildDailySnapshot({
     pulledOn,
@@ -206,26 +221,19 @@ if (listingPages.length && latestSalesDate) {
     returns: range(7),
     returns30: range(30),
     scope,
-    sales7Index: salesIdx(w7.totals),
+    sales7Index: salesIdx(w7.totals, 7),
     sales30Index,
     listingIndex,
     adsIndex: adIdx(w30.totals),
     ads7Index: adIdx(w7.totals),
-    sales1Index: salesIdx(w1.totals),
+    sales1Index: salesIdx(w1.totals, 1),
     ads1Index: adIdx(w1.totals),
     returnsIndex: retIdx(w7.totals),
     returns30Index: retIdx(w30.totals),
   })
   snapshot.source = 'daily-facts'
 
-  // listing 售价进成本表：Pending 补金额时没有参考单价就用它
-  const priceOf = new Map()
-  for (const page of listingPages) {
-    for (const row of page?.data?.rows || page?.rows || []) {
-      const k = factKey(row.storeCode, row.asin)
-      if (Number(row.price) > 0 && !priceOf.has(k)) priceOf.set(k, Number(row.price))
-    }
-  }
+  // 今天回写范围里还没有成本条目的（新品），也把售价记上
   for (const it of snapshot.items) {
     const k = factKey(it.shopCode, it.asin)
     const c = (costs.items[k] ||= { name: it.name })

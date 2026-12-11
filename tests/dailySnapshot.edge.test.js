@@ -120,6 +120,13 @@ describe('pickDailyScope', () => {
     const sales30Index = new Map([['LPH::B0OLD', { units: 1 }]])
     expect(pickDailyScope({ products, sales30Index, listingIndex: new Map() })).toEqual([])
   })
+
+  it('keeps 观望 ASINs in scope: the 观望 tab shows the same daily columns as 正常', () => {
+    const products = [{ shopCode: 'CZH', asin: 'B0WATCH', category: '观望' }]
+    expect(pickDailyScope({ products, sales30Index: new Map(), listingIndex: new Map() })).toEqual([
+      { shopCode: 'CZH', asin: 'B0WATCH', isNew: false },
+    ])
+  })
 })
 
 describe('buildDailySnapshot fallbacks', () => {

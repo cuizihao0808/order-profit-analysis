@@ -247,8 +247,8 @@ export function sumFacts(daysByDate, from, to) {
 /* ======================= 估算利润 ======================= */
 
 /**
- * 每个「店铺::ASIN」的参考单价：已收敛日子的销售额 / 销量（只取最近 30 天里有金额的日子），
- * 用来给还在 Pending（金额记 0）的销量补金额。算不出返回空，由调用方退回 listing 售价。
+ * 每个「店铺::ASIN」的历史成交均价：已收敛日子的销售额 / 销量（只取最近 30 天里有金额的日子）。
+ * 给 Pending（金额记 0）的销量补金额时，成本表里没有 listing 最新售价才退回用它。算不出返回空。
  */
 export function referencePrices(days) {
   const sorted = [...days].filter((d) => d?.sales).sort((a, b) => (a.date < b.date ? -1 : 1))
@@ -272,6 +272,7 @@ export function referencePrices(days) {
 /**
  * 区间估算利润（领星「订单利润」口径，按下单日）：
  *   预估销售额 = 已收敛日用实际金额；未收敛日 = max(已回填金额, 销量 × 参考单价)
+ *   参考单价 = listing 最新售价（costs 的 price，每天导入时刷新）；没有才用近 30 天已收敛均价
  *   毛利润 = 预估销售额 − 佣金(默认 15%，条目可覆盖) − FBA 配送费 + 退款净额 − 广告花费
  *            − 采购成本 − Vine 赠品成本
  *   采购成本 = 采购单价 × (销量 − 可再售退货)
@@ -324,7 +325,7 @@ export function estimateProfit({ days, from, to, costs = {}, refPrices }) {
       const amount = num(it.amount)
       let revenue = amount
       if (!settled && units > 0) {
-        const ref = refs.get(key) || num(c?.price)
+        const ref = num(c?.price) || refs.get(key)
         if (ref > 0) revenue = Math.max(amount, round2(units * ref))
         else if (amount === 0) r.flags.add('Pending 无参考价')
       }

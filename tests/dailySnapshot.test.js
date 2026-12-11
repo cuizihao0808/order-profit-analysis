@@ -79,7 +79,7 @@ describe('每日 MCP 快照', () => {
     expect(indexListings([{ data: { rows: [row, { ...row, status: 1 }] } }]).get('CZH::B0A').active).toBe(true)
   })
 
-  it('只处理正常 / 新品和主数据里没有的新 ASIN，放弃的不管', () => {
+  it('只处理正常 / 新品 / 观望和主数据里没有的新 ASIN，放弃的不管', () => {
     const products = [
       { shopCode: 'LPH', asin: 'B0A', category: '正常' },
       { shopCode: 'LPH', asin: 'B0OLD', category: '放弃' },

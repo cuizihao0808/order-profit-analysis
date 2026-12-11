@@ -129,9 +129,18 @@ describe('estimateProfit', () => {
     expect(rows.get('TZH::B2')).toMatchObject({ orders: 1, adOrders: 2, organicOrders: 0 })
   })
 
-  it('fills pending revenue with the settled average price', () => {
+  it('fills pending revenue with the latest listing price first', () => {
+    // 已收敛均价 20，listing 最新售价 25：刚调过价时均价跟不上，按最新售价补
     expect(referencePrices(days).get('TZH::B1')).toBe(20)
     const { rows } = estimateProfit({ days, from: '2026-12-06', to: '2026-12-06', costs })
+    const r = rows.get('TZH::B1')
+    expect(r.revenue).toBe(125)
+    expect(r.filled).toBe(85)
+  })
+
+  it('falls back to the settled average price when the cost item has no listing price', () => {
+    const noPrice = { 'TZH::B1': { ...costs['TZH::B1'], price: undefined } }
+    const { rows } = estimateProfit({ days, from: '2026-12-06', to: '2026-12-06', costs: noPrice })
     const r = rows.get('TZH::B1')
     expect(r.revenue).toBe(100)
     expect(r.filled).toBe(60)

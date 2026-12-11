@@ -9,11 +9,11 @@
  * - sales1.json / ads1.json：get_asin_sales / list_asin_performance 只取 PT 昨天一整天
  * - returns.json / returns30.json：get_asin_returns_and_refunds 近 7 天 / 近 30 天（只列有退货 / 退款的 ASIN，其余按 0）
  *
- * 只处理「产品分类=正常/新品」以及产品主数据里还没有的新 ASIN；「放弃」不管。
+ * 只处理「产品分类=正常/新品/观望」以及产品主数据里还没有的新 ASIN；「放弃」不管。
  */
 
 /** 每日拉取覆盖的产品分类 */
-export const DAILY_SCOPE_CATEGORIES = ['正常', '新品']
+export const DAILY_SCOPE_CATEGORIES = ['正常', '新品', '观望']
 
 /** 金额要 3~4 天才补齐：截止日往前数这么多天（含截止日）标「未收敛」；利润的 SETTLE_DAYS 直接取这个值 */
 export const UNSETTLED_DAYS = 4
@@ -219,7 +219,7 @@ export function rateFields({ ad7, revenue7, units7, ret }) {
 
 /**
  * PT 昨天一整天：销量、销售额、广告花费 / 订单 / 广告销售额 / ACOS。
- * 昨天的销售额大半是 Pending（金额记 0），所以主表只展示销量和广告几列，不算昨日 TACOS；
+ * 昨天的销售额大半是 Pending，传进来的 s1.amount 已由导入脚本按 listing 最新售价补过；
  * ACOS = 广告花费 / 广告销售额，广告销售额按广告点击记，当天就是准的。
  */
 export function yesterdayFields({ s1, ad1 }) {
@@ -284,7 +284,7 @@ export function pickDailyScope({ products, sales30Index, listingIndex }) {
   const scoped = []
   const seen = new Set()
   for (const p of products || []) {
-    if (!DAILY_SCOPE_CATEGORIES.includes(p.category)) continue
+    if (!DAILY_SCOPE_CATEGORIES.includes(p.category) || !String(p.asin || '').trim()) continue
     const key = keyOf(p.shopCode, p.asin)
     if (seen.has(key)) continue
     seen.add(key)

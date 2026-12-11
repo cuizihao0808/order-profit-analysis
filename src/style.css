@@ -1087,11 +1087,9 @@ table.main-table tbody tr.row-inventory-open.row-need-restock td.select-col {
   min-width: 0;
 }
 .note-tooltip-bubble {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + 6px);
-  z-index: 60;
-  display: none;
+  position: fixed;
+  z-index: 3000;
+  transform: translateY(-100%);
   max-width: 320px;
   padding: 8px 12px;
   border-radius: 8px;
@@ -1105,9 +1103,8 @@ table.main-table tbody tr.row-inventory-open.row-need-restock td.select-col {
   box-shadow: var(--shadow-md);
   pointer-events: none;
 }
-.note-tooltip-wrap:hover .note-tooltip-bubble,
-.note-tooltip-wrap:focus-within .note-tooltip-bubble {
-  display: block;
+.note-tooltip-bubble.below {
+  transform: none;
 }
 
 /* ================= 数值告警 & 补货单元格 ================= */
