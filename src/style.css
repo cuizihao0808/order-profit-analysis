@@ -955,43 +955,33 @@ table.main-table tbody tr.row-inventory-open.row-need-restock td.select-col {
 .cell-cat-select {
   width: 54px;
   flex-shrink: 0;
+  --category-rgb: 200, 205, 215;
 }
+.cell-cat-select.cat-正常 { --category-rgb: 52, 211, 153; }
+.cell-cat-select.cat-观望 { --category-rgb: 251, 191, 36; }
+.cell-cat-select.cat-新品 { --category-rgb: 106, 174, 255; }
+.cell-cat-select.cat-放弃,
+.cell-cat-select.cat-断货 { --category-rgb: 255, 123, 123; }
 .cell-cat-select .n-base-selection {
   --n-height: 22px !important;
   --n-font-size: 12px !important;
   --n-border-radius: 999px !important;
   --n-padding-single: 0 8px 0 9px !important;
-  --n-border: 1px solid transparent !important;
-  --n-border-hover: 1px solid rgba(255, 255, 255, 0.25) !important;
-  --n-border-active: 1px solid var(--accent) !important;
-  --n-border-focus: 1px solid var(--accent) !important;
+  --n-border: 1px solid rgba(var(--category-rgb), 0.4) !important;
+  --n-border-hover: 1px solid rgba(var(--category-rgb), 0.75) !important;
+  --n-border-active: 1px solid rgb(var(--category-rgb)) !important;
+  --n-border-focus: 1px solid rgb(var(--category-rgb)) !important;
   --n-box-shadow-active: none !important;
   --n-box-shadow-focus: none !important;
-  --n-color: rgba(255, 255, 255, 0.08) !important;
-  --n-color-active: rgba(255, 255, 255, 0.12) !important;
-  --n-text-color: var(--text) !important;
+  --n-color: rgba(var(--category-rgb), 0.13) !important;
+  --n-color-active: rgba(var(--category-rgb), 0.2) !important;
+  --n-text-color: rgb(var(--category-rgb)) !important;
 }
 .cell-cat-select .n-base-selection-label {
   justify-content: center;
 }
 .cell-cat-select .n-base-suffix {
   display: none !important;
-}
-.cell-cat-select.cat-正常 .n-base-selection {
-  --n-color: rgba(255, 255, 255, 0.08) !important;
-  --n-text-color: rgba(255, 255, 255, 0.80) !important;
-}
-.cell-cat-select.cat-新品 .n-base-selection {
-  --n-color: rgba(59, 130, 246, 0.18) !important;
-  --n-text-color: #60a5fa !important;
-}
-.cell-cat-select.cat-观望 .n-base-selection {
-  --n-color: rgba(245, 158, 11, 0.16) !important;
-  --n-text-color: #fbbf24 !important;
-}
-.cell-cat-select.cat-断货 .n-base-selection {
-  --n-color: rgba(239, 68, 68, 0.18) !important;
-  --n-text-color: #f87171 !important;
 }
 
 /* ASIN 操作行 */
