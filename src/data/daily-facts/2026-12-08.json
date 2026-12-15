@@ -1,37 +1,37 @@
 {
   "date": "2026-12-08",
   "sales": {
-    "pulledOn": "2026-12-11",
-    "salesThrough": "2026-12-10",
-    "settled": false,
+    "pulledOn": "2026-12-15",
+    "salesThrough": "2026-12-13",
+    "settled": true,
     "stores": {
       "TZH": {
-        "units": 191,
-        "amount": 2722.35
+        "units": 188,
+        "amount": 3041.17
       },
       "LPH": {
         "units": 107,
-        "amount": 1396.16
+        "amount": 1637.98
       },
       "CZH": {
         "units": 10,
-        "amount": 152.91
+        "amount": 177.9
       }
     }
   },
   "ads": {
     "CZH": {
-      "pulledOn": "2026-12-11"
+      "pulledOn": "2026-12-15"
     },
     "LPH": {
-      "pulledOn": "2026-12-11"
+      "pulledOn": "2026-12-15"
     },
     "TZH": {
-      "pulledOn": "2026-12-11"
+      "pulledOn": "2026-12-15"
     }
   },
   "returns": {
-    "pulledOn": "2026-12-11"
+    "pulledOn": "2026-12-15"
   },
   "items": {
     "CZH::B0CYCGY6NM": {
@@ -116,7 +116,7 @@
     },
     "CZH::B0HFJ99M3Q": {
       "units": 4,
-      "amount": 74.97,
+      "amount": 99.96,
       "orders": 4,
       "vine": 0,
       "adImpressions": 2729,
@@ -154,7 +154,7 @@
     },
     "LPH::B0FWC7WNCB": {
       "units": 3,
-      "amount": 13.98,
+      "amount": 20.97,
       "orders": 3,
       "vine": 0,
       "adImpressions": 1094,
@@ -168,21 +168,21 @@
       "refundUnits": 0,
       "refundAmount": 0,
       "refundNet": 0,
-      "replacementUnits": 0,
+      "replacementUnits": 1,
       "name": "1PCS沙拉罐收纳袋",
       "sku": "DF-SaladB"
     },
     "LPH::B0FWKCXWY6": {
       "units": 8,
-      "amount": 118.93,
+      "amount": 135.92,
       "orders": 8,
       "vine": 0,
       "adImpressions": 3586,
       "adClicks": 50,
       "adCost": 9.89,
-      "adSales": 16.99,
-      "adPurchases": 1,
-      "adUnits": 1,
+      "adSales": 50.97,
+      "adPurchases": 3,
+      "adUnits": 3,
       "returnUnits": 0,
       "sellableReturns": 0,
       "refundUnits": 0,
@@ -234,10 +234,10 @@
     },
     "LPH::B0G2BL89SH": {
       "units": 16,
-      "amount": 329.85,
+      "amount": 351.84,
       "orders": 16,
       "vine": 0,
-      "adImpressions": 7050,
+      "adImpressions": 7038,
       "adClicks": 39,
       "adCost": 21.09,
       "adSales": 65.97,
@@ -254,7 +254,7 @@
     },
     "LPH::B0G2BR58FK": {
       "units": 13,
-      "amount": 191.88,
+      "amount": 207.87,
       "orders": 13,
       "vine": 0,
       "adImpressions": 3254,
@@ -300,9 +300,9 @@
       "adImpressions": 4547,
       "adClicks": 21,
       "adCost": 36.05,
-      "adSales": 233.91,
-      "adPurchases": 9,
-      "adUnits": 9,
+      "adSales": 285.89,
+      "adPurchases": 11,
+      "adUnits": 11,
       "returnUnits": 0,
       "sellableReturns": 0,
       "refundUnits": 0,
@@ -314,7 +314,7 @@
     },
     "LPH::B0GCCRNMHK": {
       "units": 14,
-      "amount": 19.98,
+      "amount": 89.91,
       "orders": 14,
       "vine": 0,
       "adImpressions": 243,
@@ -392,7 +392,7 @@
     },
     "LPH::B0GYF7WK58": {
       "units": 15,
-      "amount": 129.87,
+      "amount": 149.85,
       "orders": 15,
       "vine": 0,
       "adImpressions": 206,
@@ -401,7 +401,7 @@
       "adSales": 9.99,
       "adPurchases": 1,
       "adUnits": 1,
-      "returnUnits": 1,
+      "returnUnits": 2,
       "sellableReturns": 1,
       "refundUnits": 1,
       "refundAmount": 0,
@@ -412,7 +412,7 @@
     },
     "LPH::B0GYFDQ2CG": {
       "units": 14,
-      "amount": 159.9,
+      "amount": 223.86,
       "orders": 14,
       "vine": 0,
       "adImpressions": 25,
@@ -432,7 +432,7 @@
     },
     "LPH::B0H4Z1VCGS": {
       "units": 1,
-      "amount": 0,
+      "amount": 25.99,
       "orders": 1,
       "vine": 0,
       "adImpressions": 0,
@@ -512,7 +512,7 @@
     },
     "TZH::B0GWFHTRCX": {
       "units": 9,
-      "amount": 239.92,
+      "amount": 269.91,
       "orders": 9,
       "vine": 0,
       "adImpressions": 0,
@@ -521,7 +521,7 @@
       "adSales": 0,
       "adPurchases": 0,
       "adUnits": 0,
-      "returnUnits": 1,
+      "returnUnits": 2,
       "sellableReturns": 1,
       "refundUnits": 3,
       "refundAmount": 89.97,
@@ -531,9 +531,9 @@
       "sku": "TZH-POT5L"
     },
     "TZH::B0GWZ1JMYS": {
-      "units": 2,
-      "amount": 0,
-      "orders": 2,
+      "units": 1,
+      "amount": 12.99,
+      "orders": 1,
       "vine": 0,
       "adImpressions": 0,
       "adClicks": 0,
@@ -572,15 +572,15 @@
     },
     "TZH::B0GYF9RK5Y": {
       "units": 11,
-      "amount": 199.9,
+      "amount": 219.89,
       "orders": 11,
       "vine": 0,
       "adImpressions": 8137,
       "adClicks": 66,
       "adCost": 54.03,
-      "adSales": 159.92,
-      "adPurchases": 8,
-      "adUnits": 8,
+      "adSales": 199.9,
+      "adPurchases": 10,
+      "adUnits": 10,
       "returnUnits": 0,
       "sellableReturns": 0,
       "refundUnits": 1,
@@ -598,9 +598,9 @@
       "adImpressions": 10630,
       "adClicks": 61,
       "adCost": 39.85,
-      "adSales": 19.99,
-      "adPurchases": 1,
-      "adUnits": 1,
+      "adSales": 39.98,
+      "adPurchases": 2,
+      "adUnits": 2,
       "returnUnits": 0,
       "sellableReturns": 0,
       "refundUnits": 1,
@@ -670,10 +670,10 @@
     },
     "TZH::B0H36NTQY2": {
       "units": 11,
-      "amount": 189.9,
+      "amount": 208.89,
       "orders": 11,
       "vine": 0,
-      "adImpressions": 2841,
+      "adImpressions": 2839,
       "adClicks": 43,
       "adCost": 60.78,
       "adSales": 151.92,
@@ -690,7 +690,7 @@
     },
     "TZH::B0H45JL95Q": {
       "units": 2,
-      "amount": 14.99,
+      "amount": 29.98,
       "orders": 2,
       "vine": 0,
       "adImpressions": 413,
@@ -750,7 +750,7 @@
     },
     "TZH::B0H4GQMV11": {
       "units": 26,
-      "amount": 239.76,
+      "amount": 249.75,
       "orders": 26,
       "vine": 0,
       "adImpressions": 4372,
@@ -764,7 +764,7 @@
       "refundUnits": 3,
       "refundAmount": 29.97,
       "refundNet": -26.37,
-      "replacementUnits": 0,
+      "replacementUnits": 1,
       "name": "2Pcs3IN黑垫高块",
       "sku": "TR-IRWP-2323"
     },
@@ -779,7 +779,7 @@
       "adSales": 0,
       "adPurchases": 0,
       "adUnits": 0,
-      "returnUnits": 0,
+      "returnUnits": 1,
       "sellableReturns": 0,
       "refundUnits": 1,
       "refundAmount": 15.99,
@@ -869,22 +869,22 @@
       "sku": "TR-HydrojugLid-NavyBlue"
     },
     "TZH::B0H5QCYCV4": {
-      "units": 11,
-      "amount": 116.91,
-      "orders": 11,
+      "units": 10,
+      "amount": 129.9,
+      "orders": 10,
       "vine": 0,
       "adImpressions": 3644,
       "adClicks": 72,
       "adCost": 43.31,
-      "adSales": 181.86,
-      "adPurchases": 14,
-      "adUnits": 14,
-      "returnUnits": 1,
+      "adSales": 194.85,
+      "adPurchases": 15,
+      "adUnits": 15,
+      "returnUnits": 2,
       "sellableReturns": 1,
       "refundUnits": 2,
       "refundAmount": 25.98,
       "refundNet": -22.86,
-      "replacementUnits": 0,
+      "replacementUnits": 1,
       "name": "2Pcs粉HDJ瓶盖",
       "sku": "TR-HydrojugLid-Pink"
     },
@@ -896,9 +896,9 @@
       "adImpressions": 3035,
       "adClicks": 25,
       "adCost": 25.82,
-      "adSales": 29.98,
-      "adPurchases": 2,
-      "adUnits": 2,
+      "adSales": 44.97,
+      "adPurchases": 3,
+      "adUnits": 3,
       "returnUnits": 0,
       "sellableReturns": 0,
       "refundUnits": 0,
@@ -939,7 +939,7 @@
       "adSales": 0,
       "adPurchases": 0,
       "adUnits": 0,
-      "returnUnits": 2,
+      "returnUnits": 3,
       "sellableReturns": 2,
       "refundUnits": 1,
       "refundAmount": 18.99,
@@ -948,15 +948,15 @@
     },
     "TZH::B0H6V2TXYM": {
       "units": 4,
-      "amount": 44.97,
+      "amount": 59.96,
       "orders": 4,
       "vine": 0,
       "adImpressions": 2196,
       "adClicks": 20,
       "adCost": 18.8,
-      "adSales": 44.97,
-      "adPurchases": 3,
-      "adUnits": 3,
+      "adSales": 59.96,
+      "adPurchases": 4,
+      "adUnits": 4,
       "returnUnits": 0,
       "sellableReturns": 0,
       "refundUnits": 0,
@@ -1007,9 +1007,9 @@
       "sku": "TR-COP3L"
     },
     "TZH::B0H7JQCJ61": {
-      "units": 14,
-      "amount": 263.89,
-      "orders": 14,
+      "units": 13,
+      "amount": 311.87,
+      "orders": 13,
       "vine": 0,
       "adImpressions": 0,
       "adClicks": 0,
@@ -1017,7 +1017,7 @@
       "adSales": 0,
       "adPurchases": 0,
       "adUnits": 0,
-      "returnUnits": 1,
+      "returnUnits": 2,
       "sellableReturns": 0,
       "refundUnits": 1,
       "refundAmount": 23.99,
@@ -1028,7 +1028,7 @@
     },
     "TZH::B0H7SJHR4W": {
       "units": 16,
-      "amount": 119.88,
+      "amount": 159.84,
       "orders": 15,
       "vine": 0,
       "adImpressions": 0,
@@ -1042,7 +1042,7 @@
       "refundUnits": 0,
       "refundAmount": 0,
       "refundNet": 0,
-      "replacementUnits": 0,
+      "replacementUnits": 1,
       "name": "100Pcs触发器",
       "sku": "TR-3DPCI"
     },
@@ -1088,7 +1088,7 @@
     },
     "TZH::B0HCZT8BMB": {
       "units": 11,
-      "amount": 95.96,
+      "amount": 191.92,
       "orders": 11,
       "vine": 0,
       "adImpressions": 0,
@@ -1111,12 +1111,12 @@
       "amount": 98.97,
       "orders": 3,
       "vine": 0,
-      "adImpressions": 5127,
+      "adImpressions": 5126,
       "adClicks": 85,
       "adCost": 21.81,
-      "adSales": 146.95,
-      "adPurchases": 5,
-      "adUnits": 5,
+      "adSales": 176.94,
+      "adPurchases": 6,
+      "adUnits": 6,
       "returnUnits": 0,
       "sellableReturns": 0,
       "refundUnits": 0,

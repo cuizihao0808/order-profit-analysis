@@ -1,5 +1,15 @@
 [
   {
+    "id": "50周",
+    "filename": "",
+    "source": "mcp",
+    "startDate": "2026-12-06",
+    "endDate": "2026-12-12",
+    "rowCount": 106,
+    "listingFiles": [],
+    "importedAt": "2026-12-15T04:52:13.069Z"
+  },
+  {
     "id": "49周",
     "filename": "",
     "source": "mcp",
@@ -7,7 +17,7 @@
     "endDate": "2026-12-05",
     "rowCount": 109,
     "listingFiles": [],
-    "importedAt": "2026-12-11T09:01:32.987Z"
+    "importedAt": "2026-12-15T04:52:13.067Z"
   },
   {
     "id": "48周",
