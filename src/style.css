@@ -427,12 +427,14 @@ table.main-table col.cg-product { width: auto; }
 table.main-table col.col-window { width: 44px; }
 table.main-table col.col-sales { width: 48px; }
 table.main-table col.col-revenue { width: 90px; }
-table.main-table col.col-rate { width: 76px; }
-table.main-table col.col-win-extra { width: 186px; }
-table.main-table col.col-tier { width: 84px; }
-table.main-table col.col-restock { width: 110px; }
-table.main-table col.col-plan { width: 108px; }
-table.main-table col.col-note { width: 6%; }
+table.main-table col.col-roi { width: 46px; }
+table.main-table col.col-profit { width: 142px; }
+table.main-table col.col-rate { width: 62px; }
+table.main-table col.col-win-extra { width: 166px; }
+table.main-table col.col-tier { width: 64px; }
+table.main-table col.col-restock { width: 96px; }
+table.main-table col.col-plan { width: 98px; }
+table.main-table col.col-note { width: 48px; }
 
 /* 1400px–1719px（14 寸 MacBook 1440 / 1512 标准视口）：舒适宽松主次分明排布 */
 @media (min-width: 1400px) {
@@ -440,27 +442,32 @@ table.main-table col.col-note { width: 6%; }
   table.main-table col.col-window { width: 48px; }
   table.main-table col.col-sales { width: 56px; }
   table.main-table col.col-revenue { width: 102px; }
-  table.main-table col.col-rate { width: 82px; }
-  table.main-table col.col-win-extra { width: 196px; }
-  table.main-table col.col-restock { width: 120px; }
-  table.main-table col.col-plan { width: 118px; }
-  table.main-table col.col-note { width: 7%; }
+  table.main-table col.col-roi { width: 52px; }
+  table.main-table col.col-profit { width: 152px; }
+  table.main-table col.col-rate { width: 68px; }
+  table.main-table col.col-win-extra { width: 180px; }
+  table.main-table col.col-restock { width: 102px; }
+  table.main-table col.col-plan { width: 106px; }
+  table.main-table col.col-note { width: 56px; }
 }
 
 /* 1720px+（外接宽屏显示器） */
 @media (min-width: 1720px) {
   table.main-table col.cg-select { width: 46px; }
+  table.main-table col.col-tier { width: 84px; }
   table.main-table col.col-window { width: 54px; }
   table.main-table col.col-sales { width: 64px; }
   table.main-table col.col-revenue { width: 112px; }
-  table.main-table col.col-rate { width: 90px; }
+  table.main-table col.col-roi { width: 66px; }
+  table.main-table col.col-profit { width: 168px; }
+  table.main-table col.col-rate { width: 86px; }
   table.main-table col.col-win-extra { width: 212px; }
   table.main-table col.col-restock { width: 132px; }
   table.main-table col.col-plan { width: 128px; }
-  table.main-table col.col-note { width: 9%; }
+  table.main-table col.col-note { width: 8%; }
 }
 
-table.main-table.has-extra-cols col.cg-product { width: 300px; }
+table.main-table.has-extra-cols col.cg-product { width: 260px; }
 table.main-table.has-extra-cols col.col-note { width: 140px; }
 
 /* 表头冻结与分组 */
@@ -763,6 +770,45 @@ table.main-table tbody tr.row-inventory-open.row-need-restock td.select-col {
   font-weight: 400;
   color: rgba(255, 255, 255, 0.36);
 }
+/* 同一周期内金额与利润率分别右对齐，颜色之外用勾标记超过目标的行。 */
+.profit-head {
+  display: flex;
+  justify-content: space-between;
+}
+table.main-table thead th .profit-legend { color: var(--green); }
+.win-line.profit-line {
+  gap: 7px;
+  padding: 0 5px;
+  font-size: 12px;
+}
+.win-line.profit-line.win-7d { font-size: 13px; }
+.profit-rate { min-width: 58px; }
+.win-line.profit-line:has(.profit-loss) { font-size: 11.5px; gap: 4px; }
+.profit-rate span { margin-right: 2px; }
+.profit-rate.profit-over { color: var(--green); }
+.profit-rate.profit-under { color: var(--amber); }
+.profit-line .profit-loss { color: var(--red); }
+.profit-unknown { font-size: 11px; color: var(--muted); }
+@media (max-width: 1719px) {
+  table.main-table .col-rate .win-line,
+  table.main-table .col-roi .win-line { padding: 0 3px; }
+  table.main-table .col-rate .win-7d,
+  table.main-table .col-roi .win-7d { font-size: 13px; }
+  table.main-table .col-rate .v-bad,
+  table.main-table .col-roi .v-bad { padding-inline: 2px; font-size: 11.5px; }
+  table.main-table .col-win-extra .win-extra-line { padding-inline: 3px; }
+  table.main-table .col-win-extra .win-extra-cell { font-size: 11px; }
+  table.main-table .col-win-extra .win-extra-line,
+  table.main-table .win-extra-head {
+    grid-template-columns: 30px minmax(0, 1fr) 33px 33px;
+    column-gap: 3px;
+  }
+}
+@media (min-width: 1720px) {
+  .win-line.profit-line { font-size: 13px; gap: 8px; }
+  .win-line.profit-line.win-7d { font-size: 14px; }
+  .profit-rate { min-width: 65px; }
+}
 /* 广告 · 订单：每行「窗口标签 | 花费 | 广告单 | 自然单」四格网格，表头用同一套列宽对齐 */
 .win-line.win-extra-line,
 .win-extra-head {
@@ -835,7 +881,7 @@ table.main-table tbody tr.row-inventory-open.row-need-restock td.select-col {
 .product-cell {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
   min-width: 0;
 }
 .name-image-btn,
@@ -1070,6 +1116,28 @@ table.main-table tbody tr.row-inventory-open.row-need-restock td.select-col {
   .asin-action-btn { padding: 0 5px; font-size: 11px; }
 }
 
+/* 产品列用表格剩余宽度。空间紧时让操作换行，保留完整 ASIN。 */
+table.main-table.fit-table:has(col.col-profit) { min-width: 1268px; }
+.product-cell, .parent-summary-head { container-type: inline-size; }
+.asin-actions { display: inline-flex; gap: 4px; }
+@container (max-width: 300px) {
+  .asin-inline-row, .parent-summary-thumbs { flex-wrap: wrap; }
+  .asin-actions { flex-basis: 100%; }
+  .parent-summary-label { min-width: 0; }
+  .parent-summary-sub { white-space: normal; }
+}
+@container (max-width: 218px) {
+  .name-image-btn, .name-image-placeholder { align-self: flex-start; margin-top: 4px; width: 38px; height: 38px; }
+  .name-cell-stack { gap: 4px; }
+  .name-head-row { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .cell-input-name { flex: none; }
+  .asin-inline-row, .name-title-subrow { margin-left: -44px; }
+  .asin-inline-row { gap: 4px; }
+  .shop-code { padding-inline: 3px; }
+  .asin-link { font-size: 11.5px; }
+  .parent-summary-label { padding-left: 0; }
+  .parent-summary-asin { font-size: 11px; }
+}
 /* 备注溢出气泡 */
 .note-tooltip-wrap {
   position: relative;

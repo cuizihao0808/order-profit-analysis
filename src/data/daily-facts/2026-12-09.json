@@ -1,8 +1,8 @@
 {
   "date": "2026-12-09",
   "sales": {
-    "pulledOn": "2026-12-15",
-    "salesThrough": "2026-12-13",
+    "pulledOn": "2026-12-16",
+    "salesThrough": "2026-12-15",
     "settled": true,
     "stores": {
       "TZH": {

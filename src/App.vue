@@ -19,6 +19,8 @@ import {
   dateZhCN,
   zhCN,
 } from 'naive-ui'
+import ProductProfitStack from './components/ProductProfitStack.vue'
+import { productProfit } from './lib/productProfit.js'
 import focusConfig from './data/focusProducts.json'
 import { decideRestock } from './lib/restockRules.js'
 import { addDays, estimateProfit, referencePrices } from './lib/dailyFacts.js'
@@ -91,16 +93,18 @@ const LEGACY_COL_CONFIGS = [
   { key: 'opa:column-config:v7', show: SHOW_YESTERDAY, hide: ['Vine赠品销量', '批次进度', ...HIDE_V13] },
   { key: 'opa:column-config:v6', show: ['销售额', ...SHOW_YESTERDAY], hide: ['Vine赠品销量', '批次进度', ...HIDE_V13] },
 ]
-/** 广告 · 订单列的逐日估算字段：五个窗口 × 广告花费 / 广告订单 / 自然订单（昨日广告花费、昨日广告订单沿用主数据字段） */
-const AD_ORDER_WINDOWS = [
+/** 商品利润与广告订单共用的五个时间窗口 */
+const METRIC_WINDOWS = [
   { prefix: '昨日', win: 'yesterday' },
   { prefix: '7天', win: 'sales7' },
   { prefix: '30天', win: 'sales30' },
   { prefix: '60天', win: 'd60' },
   { prefix: '90天', win: 'd90' },
 ]
+const PROFIT_WINDOWS = Object.fromEntries(METRIC_WINDOWS.map(({ prefix, win }) => [prefix + '商品利润', win]))
+const PROFIT_NAMES = Object.keys(PROFIT_WINDOWS)
 const AD_ORDER_FACT_COLS = Object.fromEntries(
-  AD_ORDER_WINDOWS.flatMap(({ prefix, win }) => [
+  METRIC_WINDOWS.flatMap(({ prefix, win }) => [
     ...(prefix === '昨日'
       ? []
       : [
@@ -119,7 +123,7 @@ const DEV_SESSION_KEY = 'opa:dev-session:v1'
 
 /** 表头分组：列名 → 组名；相邻同组的列合并成一个组头，不在表里的列不显示组名 */
 const COL_GROUPS = {
-  销售: ['销量', '昨日销量', '月销量', '月销售额', '昨日销售额', '昨日ROI', '7天ROI', '30天ROI', '60天销量', '60天销售额', '60天ROI', '90天销量', '90天销售额', '90天ROI', '月订单数', '日均销量', 'Vine赠品销量', '销售额', '平均日销', '含税销售额', '净销售额', '平均售价', '广告销售额', '广告销量', '多渠道销量'],
+  销售: [...PROFIT_NAMES, '销量', '昨日销量', '月销量', '月销售额', '昨日销售额', '昨日ROI', '7天ROI', '30天ROI', '60天销量', '60天销售额', '60天ROI', '90天销量', '90天销售额', '90天ROI', '月订单数', '日均销量', 'Vine赠品销量', '销售额', '平均日销', '含税销售额', '净销售额', '平均售价', '广告销售额', '广告销量', '多渠道销量'],
   利润: ['采购成本', '毛利润', '毛利率', 'ROI', '净毛利率', '平均毛利润', '合计成本', '头程成本', '采购均价', '头程均价'],
   运营: ['广告费率', '广告花费', '退货率', '退款率', '昨日广告花费', '昨日广告订单', ...AD_ORDER_COL_NAMES, '昨日ACOS', '昨日TACOS', '昨日退货率', '昨日退款率', '7天ACOS', '30天退货率', '30天退款率', '30天ACOS', '30天TACOS', '60天ACOS', '60天TACOS', '60天退货率', '60天退款率', '90天ACOS', '90天TACOS', '90天退货率', '90天退款率', '退货量', '退款量', '退款金额', '推广费', '平台费', 'FBA发货费'],
   库存: ['可售', '入库中', '不可售', '预留', 'FBA总量', '本地仓库', '已下单', '补货用时'],
@@ -137,8 +141,8 @@ const COL_WINDOWS = {
   前60天: ['60天销量', '60天销售额', '60天ROI', '60天ACOS', '60天TACOS', '60天退货率', '60天退款率'],
   前90天: ['90天销量', '90天销售额', '90天ROI', '90天ACOS', '90天TACOS', '90天退货率', '90天退款率'],
 }
-for (const name of AD_ORDER_COL_NAMES) {
-  const prefix = AD_ORDER_WINDOWS.find((w) => name.startsWith(w.prefix)).prefix
+for (const name of [...AD_ORDER_COL_NAMES, ...PROFIT_NAMES]) {
+  const prefix = METRIC_WINDOWS.find((w) => name.startsWith(w.prefix)).prefix
   COL_WINDOWS[prefix === '昨日' ? '昨日' : `前${prefix}`].push(name)
 }
 const WINDOW_OF_COL = Object.fromEntries(Object.entries(COL_WINDOWS).flatMap(([w, cols]) => cols.map((c) => [c, w])))
@@ -228,6 +232,7 @@ const batchCategoryOptions = CATEGORY_OPTIONS.map((c) => ({ key: c, label: c }))
  * - type='calc'        公式计算，不可编辑
  */
 const EXTRA_COLS = [
+  ...PROFIT_NAMES.map((name) => ({ name, key: PROFIT_WINDOWS[name] + 'Profit', type: 'calc' })),
   { name: '备注', key: 'note', type: 'edit-week-text' },
   { name: '产品分类', key: 'category', type: 'edit-select', options: CATEGORY_OPTIONS },
   { name: '昨日销量', key: 'sales1', type: 'display-num' },
@@ -318,6 +323,7 @@ function isCalcCol(name) {
 
 /** 主表表头写清时间窗口，叫法跟 ERP 一致：截至昨天的 N 天叫「前N天」（ERP 的「近N天」含今天） */
 const DAILY_COL_LABELS = {
+  ...Object.fromEntries(PROFIT_NAMES.map((name) => [name, name.startsWith('昨日') ? name : '前' + name])),
   销量: '前7天销量',
   销售额: '前7天销售额',
   月销量: '前30天销量',
@@ -442,6 +448,14 @@ function headerTitle(name) {
   const win = WINDOW_OF_COL[name]
   if (!win) return ''
   const lines = [`每日 MCP ${win}：${windowRangeText(win)}`]
+  if (PROFIT_WINDOWS[name]) {
+    lines.push(
+      '预估商品利润 = 订单估算毛利润 − 销量 × ASIN 单件货代费 ÷ 6.6（美元）',
+      '利润率 = 商品利润 ÷ 销售额，绿色 ✓ 表示严格大于 18%。父体按合计金额计算。',
+      '含 Pending 估价，未分摊公司费用和所得税，仓储、促销等以结算为准。',
+    )
+    return lines.join('\n')
+  }
   if (COL_FORMULAS[name]) lines.push(COL_FORMULAS[name])
   if (GROUP_OF_COL[name] === '销售' && FACT_COLS[name]?.field !== 'roi') lines.push('已扣 Vine')
   if (name === '销售额' || name === '月销售额') lines.push(`${fmtMd(m.unsettledFrom)} 之后几天的 Pending 订单按 listing 最新售价估算，每天重拉会换成实际金额`)
@@ -560,6 +574,7 @@ const DEFAULT_VISIBLE_ORDER = [
   '月销售额',
   '7天ROI',
   '30天ROI',
+  ...PROFIT_NAMES,
   '昨日广告花费',
   '昨日广告订单',
   ...AD_ORDER_COL_NAMES,
@@ -664,6 +679,22 @@ const windowProfit = computed(() => {
   }
   return out
 })
+function rowProductProfit(row, name) {
+  const rows = windowProfit.value[PROFIT_WINDOWS[name]]
+  if (!rows) return null
+  const parts = row._parent
+    ? row._parent.members.map((m) => rows.get(m.factKey))
+    : [rows.get(`${shopCodeOf(rowShopName(row))}::${String(row.asin || '').trim()}`)]
+  return productProfit(parts, dailyFacts.value.costs?.items || {})
+}
+function productProfitLines(row, col) {
+  return activeWindows.value.map((win) => {
+    const name = col.slots[win]
+    const value = name ? rowProductProfit(row, name) : null
+    const title = name ? [value?.reason || value?.detail, headerTitle(name)].filter(Boolean).join('\n') : ''
+    return { win, value, title, tone: winLineClass(win) }
+  })
+}
 function rowFactValue(row, colName) {
   if (row?._parent) return parentValue(row, colName)
   const spec = FACT_COLS[colName]
@@ -1091,6 +1122,10 @@ async function patchWeekNote(asin, note) {
 function getCell(row, colName) {
   if (!row) return ''
   if (colName === '补货档位') return rowTier(row).label
+  if (PROFIT_WINDOWS[colName]) {
+    const v = rowProductProfit(row, colName)
+    return v?.reason || (v ? `${v.amount} / ${v.percent}` : '')
+  }
   if (row._parent) return parentCell(row, colName)
   const product = rowProduct(row)
 
@@ -3029,7 +3064,11 @@ onBeforeUnmount(() => {
               :data-label="col.dataLabel"
               :data-cols="col.sourceCols.map(displayColName).join(',') || null"
             >
-              <template v-if="col.kind === 'window-extra'">
+              <template v-if="col.id === 'metric-profit'">
+                <span class="profit-head">预估商品利润 <span>利润率</span></span>
+                <span class="th-sub profit-legend">✓ 大于 18%</span>
+              </template>
+              <template v-else-if="col.kind === 'window-extra'">
                 <span class="th-sub">{{ col.headerLines[0] }}</span>
                 <span class="win-extra-head">
                   <span class="win-extra-win-pad" />
@@ -3110,6 +3149,7 @@ onBeforeUnmount(() => {
                 <div v-if="col.kind === 'window-axis'" class="win-stack win-axis" :style="{ '--win-rows': activeWindows.length }">
                   <div v-for="w in activeWindows" :key="w" class="win-line win-axis-label" :class="winLineClass(w)">{{ w }}</div>
                 </div>
+                <ProductProfitStack v-else-if="col.id === 'metric-profit'" :lines="productProfitLines(item.row, col)" />
                 <div v-else-if="col.kind === 'windowed'" class="win-stack" :style="{ '--win-rows': activeWindows.length }">
                   <div v-for="w in activeWindows" :key="w" class="win-line" :class="winLineClass(w)" :title="windowSlotTitle(col, w)">
                     <span v-if="windowCell(item.row, col.slots[w])" :class="windowCell(item.row, col.slots[w]).cls">{{ windowCell(item.row, col.slots[w]).text }}</span>
@@ -3199,6 +3239,7 @@ onBeforeUnmount(() => {
                         class="cell-input cell-input-name"
                         type="text"
                         :value="rowProduct(item.row)?.name ?? ''"
+                        :title="rowProduct(item.row)?.name ?? ''"
                         @change="commitEditableText(item.row, 'name', $event)"
                         @blur="commitEditableText(item.row, 'name', $event)"
                       />
@@ -3233,20 +3274,22 @@ onBeforeUnmount(() => {
                         rel="noopener noreferrer"
                       >{{ asinValue(item.row) }}</a>
                       <span class="shop-code">{{ shopCodeOf(rowShopName(item.row)) }}</span>
-                      <button
-                        class="asin-action-btn"
-                        :class="{ copied: isAsinCopied(item.row) }"
-                        type="button"
-                        @click="copyAsin(item.row)"
-                      >{{ isAsinCopied(item.row) ? '✓ 已复制' : '复制' }}</button>
-                      <a
-                        v-if="orderUrl(item.row)"
-                        class="asin-action-btn order"
-                        :href="orderUrl(item.row)"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >去下单</a>
-                      <span v-else class="asin-action-btn disabled" title="产品数据里没有后台 listingUuid">去下单</span>
+                      <span class="asin-actions">
+                        <button
+                          class="asin-action-btn"
+                          :class="{ copied: isAsinCopied(item.row) }"
+                          type="button"
+                          @click="copyAsin(item.row)"
+                        >{{ isAsinCopied(item.row) ? '✓ 已复制' : '复制' }}</button>
+                        <a
+                          v-if="orderUrl(item.row)"
+                          class="asin-action-btn order"
+                          :href="orderUrl(item.row)"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >去下单</a>
+                        <span v-else class="asin-action-btn disabled" title="产品数据里没有后台 listingUuid">去下单</span>
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -3275,6 +3318,7 @@ onBeforeUnmount(() => {
                     >{{ w }}</div>
                   </div>
                 </template>
+                <ProductProfitStack v-else-if="col.id === 'metric-profit'" :lines="productProfitLines(item.row, col)" />
                 <template v-else-if="col.kind === 'windowed'">
                   <div class="win-stack" :style="{ '--win-rows': activeWindows.length }">
                     <div

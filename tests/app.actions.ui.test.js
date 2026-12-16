@@ -348,6 +348,7 @@ describe('more menu', () => {
       '销量',
       '销售额',
       'ROI',
+      '商品利润 / 利润率',
       'ACOS',
       'TACOS',
       '退货率',

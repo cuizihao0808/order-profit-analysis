@@ -1,10 +1,12 @@
 {
+  "forwarderSource": "2026-12-16 · get_listing_detail 已发布利润表 forwarderAmountTotal ÷ procurementQuantityTotal，人民币/件",
   "rateCny": 6.6,
   "commissionRate": 0.15,
   "updatedAt": "2026-12-09",
   "source": "get_listing_detail 利润表 + calculate_fba_fee（旺季按 2026-12-01、平季按 2026-09-01 算）",
   "items": {
     "CZH::B0CYCGY6NM": {
+      "forwarderUnitCny": 4.2,
       "name": "战术笔记本A5",
       "price": 19.99,
       "unitCostCny": 50.3,
@@ -18,6 +20,7 @@
       "fbaPeakActual": 6.2
     },
     "CZH::B0CYCH1Y2T": {
+      "forwarderUnitCny": 2.8,
       "name": "战术笔记本A6",
       "price": 14.99,
       "unitCostCny": 40.92,
@@ -31,6 +34,7 @@
       "fbaPeakActual": 5.35
     },
     "CZH::B0D3HJPD2P": {
+      "forwarderUnitCny": 3.44,
       "name": "梅森罐盖无日期24Wide+24Regular",
       "price": 7.49,
       "unitCostCny": 13.38,
@@ -44,6 +48,7 @@
       "fbaPeakActual": 3.27
     },
     "CZH::B0FMY8F3ST": {
+      "forwarderUnitCny": 5.08,
       "name": "18PCS蓝色鲨鱼吸管装饰",
       "price": 19.99,
       "unitCostCny": 43.82,
@@ -68,6 +73,7 @@
       "note": "没有利润表"
     },
     "CZH::B0HB6N81NF": {
+      "forwarderUnitCny": 1.12,
       "name": "黑色查尔斯顿套装",
       "price": 9.99,
       "unitCostCny": 13.4,
@@ -79,6 +85,7 @@
       "note": "利润表尺寸疑似填错（1cm），FBA 费可能偏低"
     },
     "CZH::B0HB77CY81": {
+      "forwarderUnitCny": 1.44,
       "name": "紫色查尔斯顿训练套装",
       "price": 9.99,
       "unitCostCny": 13.09,
@@ -90,6 +97,7 @@
       "note": "利润表尺寸疑似填错（1cm），FBA 费可能偏低"
     },
     "CZH::B0HB7JRCD6": {
+      "forwarderUnitCny": 1.44,
       "name": "蓝色查尔斯顿训练套装",
       "price": 9.99,
       "unitCostCny": 13.09,
@@ -101,6 +109,7 @@
       "note": "利润表尺寸疑似填错（1cm），FBA 费可能偏低"
     },
     "CZH::B0HBKJFMMR": {
+      "forwarderUnitCny": 10,
       "name": "5PCS硅胶GFA表带",
       "price": 9.99,
       "unitCostCny": 22,
@@ -123,6 +132,7 @@
       "note": ""
     },
     "CZH::B0HBN5LHZL": {
+      "forwarderUnitCny": 1.35,
       "name": "8PCS麻将洗牌卡",
       "price": 9.99,
       "unitCostCny": 13.5,
@@ -136,6 +146,7 @@
       "fbaPeakActual": 2.93
     },
     "CZH::B0HBN71MVS": {
+      "forwarderUnitCny": 1.44,
       "name": "玫红色麻将收纳包",
       "price": 9.99,
       "unitCostCny": 12.8,
@@ -158,6 +169,7 @@
       "note": "没有利润表"
     },
     "CZH::B0HBND3T3G": {
+      "forwarderUnitCny": 1.44,
       "name": "深蓝色麻将收纳包",
       "price": 9.99,
       "unitCostCny": 12.8,
@@ -180,6 +192,7 @@
       "note": ""
     },
     "CZH::B0HFJ99M3Q": {
+      "forwarderUnitCny": 7.86,
       "name": "NJSP101料盘纸套装",
       "price": 24.99,
       "unitCostCny": 27.92,
@@ -226,6 +239,7 @@
       "note": "没有利润表"
     },
     "CZH::B0HKJ3HN7B": {
+      "forwarderUnitCny": 3.06,
       "name": "插座垫片和垫圈套装",
       "price": 19.99,
       "unitCostCny": 34.74,
@@ -237,6 +251,7 @@
       "note": ""
     },
     "CZH::B0HKNLGY98": {
+      "forwarderUnitCny": 1.84,
       "name": "沙蜡木碗-无底座",
       "price": 16.99,
       "unitCostCny": 20.36,
@@ -250,6 +265,7 @@
       "fbaPeakActual": 4.5
     },
     "CZH::B0HLDFY176": {
+      "forwarderUnitCny": 1.84,
       "name": "沙蜡木碗-底座",
       "price": 16.99,
       "unitCostCny": 23.42,
@@ -274,6 +290,7 @@
       "note": "没有利润表"
     },
     "CZH::B0HPFVVHZW": {
+      "forwarderUnitCny": 0.8,
       "name": "黑色硅胶听筒保护套",
       "price": 17.99,
       "unitCostCny": 29.33,
@@ -582,6 +599,7 @@
       "note": "没有利润表"
     },
     "LPH::B0FWC7WNCB": {
+      "forwarderUnitCny": 2.1,
       "name": "1PCS沙拉罐收纳袋",
       "price": 6.99,
       "unitCostCny": 7.7,
@@ -595,6 +613,7 @@
       "fbaPeakActual": 3.8
     },
     "LPH::B0FWKCXWY6": {
+      "forwarderUnitCny": 2.93,
       "name": "12Pcs洗手液套装",
       "price": 16.99,
       "unitCostCny": 39.84,
@@ -608,6 +627,7 @@
       "fbaPeakActual": 5.12
     },
     "LPH::B0FY2WZLGG": {
+      "forwarderUnitCny": 1.15,
       "name": "10PcsB硅胶嘴",
       "price": 9.99,
       "unitCostCny": 16.5,
@@ -621,6 +641,7 @@
       "fbaPeakActual": 3.59
     },
     "LPH::B0FZSY68B2": {
+      "forwarderUnitCny": 7.35,
       "name": "400Pcs黄油收纳套装",
       "price": 17.99,
       "unitCostCny": 29.1,
@@ -634,6 +655,7 @@
       "fbaPeakActual": 6.77
     },
     "LPH::B0G2BL89SH": {
+      "forwarderUnitCny": 3.17,
       "name": "6PcsKee垫",
       "price": 21.99,
       "unitCostCny": 39.02,
@@ -647,6 +669,7 @@
       "fbaPeakActual": 6.62
     },
     "LPH::B0G2BR58FK": {
+      "forwarderUnitCny": 3.5,
       "name": "Gra收纳包",
       "price": 15.99,
       "unitCostCny": 20.13,
@@ -660,6 +683,7 @@
       "fbaPeakActual": 5.15
     },
     "LPH::B0G57JYVXN": {
+      "forwarderUnitCny": 1.44,
       "name": "3PCS盖子Hydro Flask",
       "price": 9.99,
       "unitCostCny": 16.46,
@@ -673,6 +697,7 @@
       "fbaPeakActual": 4.04
     },
     "LPH::B0G8XXCJ2X": {
+      "forwarderUnitCny": 2.42,
       "name": "2pcs沙拉罐收纳袋",
       "price": 9.99,
       "unitCostCny": 12.9,
@@ -686,6 +711,7 @@
       "fbaPeakActual": 4.24
     },
     "LPH::B0G91V37GH": {
+      "forwarderUnitCny": 3.2,
       "name": "12pcs过滤器momcozy",
       "price": 25.99,
       "unitCostCny": 66.3,
@@ -699,6 +725,7 @@
       "fbaPeakActual": 4.7
     },
     "LPH::B0GCCRNMHK": {
+      "forwarderUnitCny": 0.36,
       "name": "4pcs手柄绳",
       "price": 12.99,
       "unitCostCny": 18.5,
@@ -713,6 +740,7 @@
       "commissionRate": 0.3
     },
     "LPH::B0GGQRSCM1": {
+      "forwarderUnitCny": 3.2,
       "name": "轮子替换套装Samsonite",
       "price": 16.99,
       "unitCostCny": 23.61,
@@ -726,6 +754,7 @@
       "fbaPeakActual": 4.96
     },
     "LPH::B0GYF5796P": {
+      "forwarderUnitCny": 1.36,
       "name": "18PcsPremier过滤海绵片",
       "price": 14.99,
       "unitCostCny": 30.8,
@@ -739,6 +768,7 @@
       "fbaPeakActual": 4.61
     },
     "LPH::B0GYF5YXXG": {
+      "forwarderUnitCny": 2.64,
       "name": "18PcsPremier黑过滤海绵",
       "price": 9.99,
       "unitCostCny": 16.8,
@@ -752,6 +782,7 @@
       "fbaPeakActual": 4.33
     },
     "LPH::B0GYF7WK58": {
+      "forwarderUnitCny": 1.44,
       "name": "12PcsPremier过滤海绵片",
       "price": 9.99,
       "unitCostCny": 22,
@@ -765,6 +796,7 @@
       "fbaPeakActual": 2.83
     },
     "LPH::B0GYFDQ2CG": {
+      "forwarderUnitCny": 3.29,
       "name": "12+6PcsPremier黑白过滤套装",
       "price": 15.99,
       "unitCostCny": 23.48,
@@ -778,6 +810,7 @@
       "fbaPeakActual": 4.8
     },
     "TZH::B0FG2XQ7G3": {
+      "forwarderUnitCny": 6.6,
       "name": "雷朋眼镜盒保护盒",
       "price": 5.99,
       "unitCostCny": 13.51,
@@ -789,6 +822,7 @@
       "note": ""
     },
     "TZH::B0FL2CZBH4": {
+      "forwarderUnitCny": 1.32,
       "name": "TZH-12PCS玩偶支架",
       "price": 14.99,
       "unitCostCny": 27.9,
@@ -802,6 +836,7 @@
       "fbaPeakActual": 4.37
     },
     "TZH::B0FQNYHWP1": {
+      "forwarderUnitCny": 0.84,
       "name": "6PcsKpop支架",
       "price": 9.99,
       "unitCostCny": 15.18,
@@ -815,6 +850,7 @@
       "fbaPeakActual": 3.7
     },
     "TZH::B0GWFHTRCX": {
+      "forwarderUnitCny": 11.52,
       "name": "150SBAM5L锅",
       "price": 29.99,
       "unitCostCny": 31.8,
@@ -828,6 +864,7 @@
       "fbaPeakActual": 8.24
     },
     "TZH::B0GY94BD4W": {
+      "forwarderUnitCny": 7.2,
       "name": "Zo3L锅",
       "price": 25.99,
       "unitCostCny": 27.91,
@@ -841,6 +878,7 @@
       "fbaPeakActual": 6.81
     },
     "TZH::B0GYF9RK5Y": {
+      "forwarderUnitCny": 4,
       "name": "卡牌运输套装",
       "price": 19.99,
       "unitCostCny": 22.36,
@@ -854,6 +892,7 @@
       "fbaPeakActual": 6.66
     },
     "TZH::B0GZW586ZF": {
+      "forwarderUnitCny": 10,
       "name": "EU白收纳手提盒",
       "price": 19.99,
       "unitCostCny": 26.68,
@@ -867,6 +906,7 @@
       "fbaPeakActual": 6.77
     },
     "TZH::B0H25MK5M8": {
+      "forwarderUnitCny": 1.63,
       "name": "4PcsEBIKE避震罩",
       "price": 9.99,
       "unitCostCny": 16,
@@ -880,6 +920,7 @@
       "fbaPeakActual": 2.96
     },
     "TZH::B0H366YPGD": {
+      "forwarderUnitCny": 0.4,
       "name": "16PcsG165表套装",
       "price": 9.99,
       "unitCostCny": 21.2,
@@ -893,6 +934,7 @@
       "fbaPeakActual": 2.91
     },
     "TZH::B0H36KW9N8": {
+      "forwarderUnitCny": 2.83,
       "name": "2Pcs洗洁精瓶",
       "price": 9.99,
       "unitCostCny": 8.9,
@@ -906,6 +948,7 @@
       "fbaPeakActual": 3.77
     },
     "TZH::B0H36NTQY2": {
+      "forwarderUnitCny": 2,
       "name": "EU配件套装",
       "price": 18.99,
       "unitCostCny": 36.8,
@@ -919,6 +962,7 @@
       "fbaPeakActual": 4.45
     },
     "TZH::B0H36VYNDC": {
+      "forwarderUnitCny": 1.8,
       "name": "2Pcs针绣画布",
       "price": 8.99,
       "unitCostCny": 22.4,
@@ -932,6 +976,7 @@
       "fbaPeakActual": 4.19
     },
     "TZH::B0H45JL95Q": {
+      "forwarderUnitCny": 0.45,
       "name": "4色风扇叶",
       "price": 14.99,
       "unitCostCny": 4.4,
@@ -945,6 +990,7 @@
       "fbaPeakActual": 3.63
     },
     "TZH::B0H4BBYVR9": {
+      "forwarderUnitCny": 1.84,
       "name": "2Pcs黑HDJ瓶盖",
       "price": 12.99,
       "unitCostCny": 10.5,
@@ -958,6 +1004,7 @@
       "fbaPeakActual": 4.12
     },
     "TZH::B0H4GMWHNQ": {
+      "forwarderUnitCny": 1.92,
       "name": "8Pcs4色KPOP斜挎带",
       "price": 7.99,
       "unitCostCny": 10.32,
@@ -971,6 +1018,7 @@
       "fbaPeakActual": 4.21
     },
     "TZH::B0H4GQMV11": {
+      "forwarderUnitCny": 1.62,
       "name": "2Pcs3IN黑垫高块",
       "price": 9.99,
       "unitCostCny": 9.8,
@@ -984,6 +1032,7 @@
       "fbaPeakActual": 3.86
     },
     "TZH::B0H4GRQNW5": {
+      "forwarderUnitCny": 3.24,
       "name": "4Pcs3IN黑垫高块",
       "price": 15.99,
       "unitCostCny": 17.4,
@@ -997,6 +1046,7 @@
       "fbaPeakActual": 5.04
     },
     "TZH::B0H4GSWH3T": {
+      "forwarderUnitCny": 3.28,
       "name": "4Pcs2IN黑垫高块",
       "price": 12.99,
       "unitCostCny": 11.44,
@@ -1010,6 +1060,7 @@
       "fbaPeakActual": 4.92
     },
     "TZH::B0H4GTCBH2": {
+      "forwarderUnitCny": 1.6,
       "name": "4Pcs黑垫高块",
       "price": 7.99,
       "unitCostCny": 5.2,
@@ -1023,6 +1074,7 @@
       "fbaPeakActual": 3.52
     },
     "TZH::B0H4GWDVHD": {
+      "forwarderUnitCny": 2.97,
       "name": "8Pcs黑垫高块",
       "price": 12.99,
       "unitCostCny": 8.4,
@@ -1036,6 +1088,7 @@
       "fbaPeakActual": 5.03
     },
     "TZH::B0H5QCYCV4": {
+      "forwarderUnitCny": 1.84,
       "name": "2Pcs粉HDJ瓶盖",
       "price": 12.99,
       "unitCostCny": 10.5,
@@ -1049,6 +1102,7 @@
       "fbaPeakActual": 4.65
     },
     "TZH::B0H5RKCN5B": {
+      "forwarderUnitCny": 2.88,
       "name": "2PCSHD扭盖器",
       "price": 14.99,
       "unitCostCny": 6.16,
@@ -1062,6 +1116,7 @@
       "fbaPeakActual": 3.63
     },
     "TZH::B0H5W4HJGM": {
+      "forwarderUnitCny": 1.84,
       "name": "2Pcs米白HDJ瓶盖",
       "price": 12.99,
       "unitCostCny": 10.5,
@@ -1075,6 +1130,7 @@
       "fbaPeakActual": 4.62
     },
     "TZH::B0H6TTFPPQ": {
+      "forwarderUnitCny": 6.57,
       "name": "BJ黑餐盘",
       "price": 18.99,
       "unitCostCny": 19.4,
@@ -1088,6 +1144,7 @@
       "fbaPeakActual": 6.38
     },
     "TZH::B0H6V2TXYM": {
+      "forwarderUnitCny": 2,
       "name": "VPP斜挎带",
       "price": 14.99,
       "unitCostCny": 16.37,
@@ -1101,6 +1158,7 @@
       "fbaPeakActual": 4.83
     },
     "TZH::B0H6XH6KNV": {
+      "forwarderUnitCny": 5.6,
       "name": "浅灰毛毡套",
       "price": 16.99,
       "unitCostCny": 10,
@@ -1127,6 +1185,7 @@
       "fbaPeakActual": 6.06
     },
     "TZH::B0H7JL7WTR": {
+      "forwarderUnitCny": 7.2,
       "name": "CO3L内胆",
       "price": 29.99,
       "unitCostCny": 27.7,
@@ -1140,6 +1199,7 @@
       "fbaPeakActual": 6.63
     },
     "TZH::B0H7JQCJ61": {
+      "forwarderUnitCny": 7.2,
       "name": "TG3L内胆",
       "price": 23.99,
       "unitCostCny": 25.7,
@@ -1153,6 +1213,7 @@
       "fbaPeakActual": 7.32
     },
     "TZH::B0H7SJHR4W": {
+      "forwarderUnitCny": 3,
       "name": "100Pcs触发器",
       "price": 9.99,
       "unitCostCny": 15.5,
@@ -1166,6 +1227,7 @@
       "fbaPeakActual": 3.82
     },
     "TZH::B0H8LNWM5P": {
+      "forwarderUnitCny": 0.86,
       "name": "8Pcs喂养套装",
       "price": 8.99,
       "unitCostCny": 8.8,
@@ -1177,6 +1239,7 @@
       "note": ""
     },
     "TZH::B0H8M2M3PP": {
+      "forwarderUnitCny": 12.6,
       "name": "YZ10链条",
       "price": 27.99,
       "unitCostCny": 30.35,
@@ -1190,6 +1253,7 @@
       "fbaPeakActual": 7.92
     },
     "TZH::B0H8RZQPVK": {
+      "forwarderUnitCny": 5.4,
       "name": "3Pcs面包架套装",
       "price": 14.99,
       "unitCostCny": 9.9,
@@ -1203,6 +1267,7 @@
       "fbaPeakActual": 5.98
     },
     "TZH::B0HCZT8BMB": {
+      "forwarderUnitCny": 4.8,
       "name": "新-2LAM9内胆",
       "price": 23.99,
       "unitCostCny": 22.3,
@@ -1216,6 +1281,7 @@
       "fbaPeakActual": 6.29
     },
     "TZH::B0HD6C9GT9": {
+      "forwarderUnitCny": 11.52,
       "name": "5LAM1020内胆",
       "price": 32.99,
       "unitCostCny": 31.8,

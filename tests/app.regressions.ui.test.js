@@ -205,3 +205,23 @@ describe('周备注', () => {
     wrapper.unmount()
   })
 })
+
+it('ROI 后按五个周期显示商品利润，父体按合计判断，缺价不标绿', async () => {
+  withNinetyDays()
+  api.db.dailyMeta.windows.yesterday = ['2026-10-11', '2026-10-11']
+  const costs = api.db.dailyFacts.costs.items
+  costs['TZH::B0A1'].forwarderUnitCny = 6.6
+  costs['TZH::B0A2'].forwarderUnitCny = 79.2
+  const wrapper = await mountApp()
+  expect(wrapper.find('th.col-roi + th.col-profit').text()).toContain('大于 18%')
+  const a = rowOf(wrapper, 'B0A1').findAll('.profit-line')
+  expect(a.map((line) => line.find('.profit-amount').text())).toEqual(['$14.50', '$101.50', '$435.00', '$870.00', '$1,305.00'])
+  expect(a[1].find('.profit-over').text()).toContain('48.33%')
+  expect(a[1].attributes('title')).toContain('已扣货代费 $7.00')
+  expect(rowOf(wrapper, 'B0A2').find('.profit-under').text()).toBe('11.67%')
+  expect(rowOf(wrapper, 'B0B1').find('.profit-unknown').text()).toBe('缺成本')
+  const parent = wrapper.find('.parent-summary-row .profit-line.win-7d')
+  expect(parent.find('.profit-amount').text()).toBe('$126.00')
+  expect(parent.find('.profit-over').text()).toContain('30.00%')
+  wrapper.unmount()
+})
