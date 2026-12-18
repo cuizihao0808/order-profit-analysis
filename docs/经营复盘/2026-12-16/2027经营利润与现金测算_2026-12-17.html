@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 经营利润与现金测算 · 三店经营复盘</title>
+<style>
+:root{--ink:#132f3e;--muted:#516a78;--line:#d7e4e6;--brand:#006d60;--navy:#103948;--teal:#e4f5f0;--paper:#f5f9f9;--red:#ab372f;--sand:#fff5df}
+*{box-sizing:border-box}
+body{margin:0;background:#eef3f4;color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1240px,95%);margin:18px auto 40px}
+a{color:var(--brand);text-underline-offset:3px}
+nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+nav{margin:0 3px 14px;font-weight:600}
+nav span{font-size:12px;color:var(--muted)}
+header{padding:clamp(17px,2.5vw,30px);border-radius:17px;background:linear-gradient(118deg,#0e3342,#164b5c 62%,#0e6358);color:white}
+header p{color:#d9efed;margin:0}
+h1,h2,h3,p{margin:0}
+h1{text-wrap:balance;font-size:clamp(22px,2.3vw,30px);line-height:1.35;margin:3px 0 8px}
+h2{font-size:18px;margin-bottom:3px}
+h3{font-size:15px}
+.tag{color:#9ee6db;font-weight:600;letter-spacing:.04em;font-size:12px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:18px;gap:12px}
+.metrics div{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);padding:11px 15px;border-radius:11px}
+.metrics span,.metrics strong{display:block;overflow-wrap:anywhere}
+.metrics span{font-size:13px;color:#e3f3f4}
+.metrics strong{font-size:clamp(23px,2.3vw,32px);line-height:1.32;margin:4px 0 0}
+.metrics div:first-child{background:#e5faf4;color:var(--brand)}
+.metrics div:first-child span{color:#285956}
+.metrics .neg{color:#ffcebf}
+.metrics div:first-child .neg{color:var(--red)}
+#verdict{margin-top:15px;line-height:1.75;font-weight:500;color:white}
+.layout{display:grid;grid-template-columns:minmax(340px,.81fr) minmax(0,1.2fr);align-items:start;gap:16px;margin-top:16px}
+section,aside{background:white;border:1px solid var(--line);border-radius:14px;min-width:0;padding:clamp(15px,1.7vw,22px)}
+aside{padding-bottom:6px}
+section+section,main>section{margin-top:16px}
+.note,small{color:var(--muted);font-size:12.5px;line-height:1.65}
+.explain{margin-top:9px}
+div.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin:11px 0}
+label{color:var(--ink);display:flex;flex-direction:column;justify-content:flex-end;font-size:13px;font-weight:500;min-width:0}
+input,select,button{font:inherit;color:inherit;background:#fff;border:1px solid #a9bfc4;border-radius:7px}
+input,select{width:100%;padding:5px 9px;margin-top:3px;font-size:15px;font-weight:600;height:38px}
+input:invalid{border-color:var(--red);background:#fff2ed}
+input:focus-visible,select:focus-visible,summary:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #46aa9b;outline-offset:2px}
+button{font-size:13px;font-weight:600;color:var(--brand);cursor:pointer;padding:5px 10px}
+button:hover{background:var(--teal)}
+.modes{display:flex;gap:5px;background:#edf4f4;border-radius:9px;margin:12px 0 10px;padding:4px}
+.modes button{flex:1;padding:7px 4px;border:0;background:transparent;color:var(--muted)}
+.modes button[aria-pressed=true]{background:var(--brand);color:white}
+details{border-top:1px solid var(--line);margin-top:13px}
+aside details+details{margin-top:0}
+details p{padding-bottom:12px}
+details .row{margin-bottom:10px}
+summary{cursor:pointer;font-size:14px;font-weight:650;padding:12px 0;color:var(--navy)}
+summary span{color:var(--brand);font-weight:500;margin-left:6px;font-size:12px}
+.scroll{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;white-space:nowrap;width:100%;font-size:13px;text-align:right}
+th,td{border-bottom:1px solid #e3ecee;padding:8px 10px;line-height:1.55}
+th{color:#47626e;background:#f2f7f8;font-size:12px}
+td:first-child,th:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+tr.total td,.current td{background:var(--teal);color:#095a50;font-weight:700}
+tr.sub td{background:var(--paper);font-weight:650}
+tr.cut td{border-top:2px solid var(--line)}
+td.neg,.total td.neg,.current td.neg{color:var(--red)}
+.ok{color:var(--brand)}
+.warn{color:#83400c;background:var(--sand);padding:12px 14px;border-radius:9px;margin-top:12px;font-size:13px}
+.summary{padding:13px 14px;background:var(--paper);border-left:3px solid var(--brand);margin:11px 0;font-size:14px;border-radius:0 8px 8px 0}
+#ledger{white-space:normal}
+#ledger td:first-child{font-size:14px}
+#ledger td:last-child{text-align:right;font-weight:650;white-space:nowrap}
+#ledger small{display:block;font-size:12px}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.columns h3{margin:0 0 3px}
+.columns p+p,.columns p+h3{margin-top:12px}
+footer{margin:17px 3px;color:var(--muted);font-size:13px}
+[hidden]{display:none!important}
+body.invalid .result{display:none}
+#error{background:#ffeddc;color:#8c3410;border-radius:8px;padding:10px 12px;margin-top:15px;font-weight:600}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.columns{grid-template-columns:1fr;gap:12px}.layout,section+section,main>section{margin-top:12px}.layout{gap:12px}}
+@media(max-width:520px){main{margin-top:12px;width:95%}.metrics{gap:8px}.metrics div{padding:9px 10px}.metrics span{font-size:12px}.metrics strong{font-size:23px}input,select{font-size:16px}th,td{padding:7px 6px}aside,section{padding:13px}aside{padding-bottom:4px}nav span{display:none}nav{font-size:13px}h2{font-size:17px}table{font-size:12px}#ledger td:first-child{font-size:13px}}
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px;margin:11px 0}
+.sgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:8px 0 12px}
+.sgrid input{padding:4px 6px;font-size:14px;height:34px}
+#monthRows td.neg{color:var(--red)}
+#monthly .scroll table{font-size:12.5px}
+@media(max-width:860px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.sgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media print{body{background:#fff;font-size:11px}main{width:100%;margin:0}button:not([aria-pressed=true]),nav{display:none}header,.metrics div,.modes button[aria-pressed=true]{background:#fff!important;color:var(--ink)!important}header p,.metrics span,.tag,#verdict{color:var(--ink)!important}.layout{display:block}.metrics{grid-template-columns:repeat(4,1fr)}.metrics strong{font-size:21px}section,aside,header{padding:10px;break-inside:avoid}input,select{height:27px;font-size:12px}div.grid{grid-template-columns:repeat(4,1fr);gap:6px}table{font-size:11px}th,td{padding:5px}.scroll{overflow:visible}aside details{border-top:none}summary{padding:4px 0}footer{break-before:avoid}}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="三店经营复盘与2027经营方针_2026-12-17.html">← 三店经营复盘与 2027 经营方针</a><span>2026-12-17 方案 A · 人民币</span><a href="README.md">核算依据与底稿</a></nav>
+<header>
+  <div class="tag">CZH · TZH · LPH　/　2027 年度经营预算</div>
+  <h1>还清旧债后，经营能多留多少现金？</h1>
+  <p>以银行现金的净增加额为准，剔除新增借款及股东注资。页面按万元显示，单个父体成本和利润另标元。</p>
+  <div class="result" aria-live="polite" aria-atomic="true">
+    <div class="metrics">
+      <div><span>经营新增现金</span><strong id="net">—</strong></div>
+      <div><span>与现金目标的差额</span><strong id="buffer">—</strong></div>
+      <div><span>达标所需全年商品利润</span><strong id="needed">—</strong></div>
+      <div><span>全年公司固定费用</span><strong id="cost">—</strong></div>
+    </div>
+    <p id="verdict"></p>
+  </div>
+  <p id="error" role="alert" hidden>请检查标红的参数。各项不能为空，百分比、月份和数量需在允许范围内。</p>
+  <noscript>请启用浏览器 JavaScript 以计算本页预算。</noscript>
+</header>
+<div class="layout">
+<aside>
+<form id="inputs" autocomplete="off">
+  <div class="row"><h2>调整情景</h2><button type="reset">恢复初始预算</button></div>
+  <p class="note">更改后立即重算。仅在当前页面试算，刷新恢复初始值。</p>
+  <div class="modes" role="group" aria-label="利润输入口径">
+    <button type="button" id="annualMode" aria-pressed="true">按全年利润测算</button>
+    <button type="button" id="baseMode" aria-pressed="false">从存量业务推演</button>
+  </div>
+  <div class="grid">
+    <label id="annualField">全年商品利润（万元）<input id="annual" type="number" value="310" step="any" required></label>
+    <label id="baseField" hidden>存量月均利润（万元）<input id="existing" type="number" value="13.19" step="any" required disabled></label>
+    <label>新增现金目标（万元）<input id="goal" type="number" value="60" min="0" step="any" required></label>
+  </div>
+  <p class="note" id="modeHelp"></p>
+  <details open>
+    <summary>团队与固定费用 <span id="team"></span></summary>
+    <div class="grid">
+      <label>东莞仓管到岗月<select id="warehouse"></select></label>
+      <label>采购专员到岗月<select id="buyer"><option value="13">全年不增员</option></select></label>
+      <label>仓管每月（含五险一金）<input id="wm" type="number" min="0" step="any" value="1" required></label>
+      <label>采购每月（含五险一金）<input id="bm" type="number" min="0" step="any" value="1" required></label>
+      <label>原四人月工资<input id="staff" type="number" min="0" step="any" value="4.5" required></label>
+      <label>每月 AI 费用<input id="ai" type="number" min="0" step="any" value="1.5" required></label>
+      <label>每月房租水电含新仓<input id="rent" type="number" min="0" step="any" value="2.5" required></label>
+      <label>其他月固定费用<input id="otherFee" type="number" min="0" step="any" value="0" required></label>
+    </div>
+    <p class="note">老板计入 3 名运营，另有技术 1 人。原四人月工资预算 4.50 万元，不从中扣社保。公司另承担的费用填入其他月固定费用。东莞至少增配 1 名仓管，采购可选。初始值按每个新增岗位每月 1 万元上限、全年在岗测算，入职当月按整月计。</p>
+  </details>
+  <details>
+    <summary>新品研发与库存 <span id="batch"></span></summary>
+    <div class="grid">
+      <label>每月新增父体数（至少 12）<input type="number" id="count" min="12" max="10000" step="1" value="12" required></label>
+      <label>成功率（%）<input type="number" id="success" min="0" max="100" step="any" value="25" required></label>
+      <label>开发至稳定利润（月）<input type="number" id="lag" min="0" max="12" step="1" value="3" required></label>
+      <label>成功父体月均利润（元）<input type="number" id="unitProfit" min="0" step="any" value="3000" required></label>
+      <label>成熟父体平均占款（元）<input type="number" id="stock" min="0" step="any" value="18076.38" required></label>
+      <label>在测父体平均净占款（元）<input type="number" id="trial" min="0" step="any" value="5000" required></label>
+    </div>
+    <p class="note">每月开发至少 12 个父体，持续采购。按团队经验以 25% 成功率试算。从零到正常出单需 2—3 个月，达到月均 3,000 元可能更慢。可将周期改为 4 个月测试。初始在测占款按每父体首批全部投入 5,000 元均未回收估算，仅计年末仍占用的部分，已计入损益的费用不重复计入。</p>
+    <p class="note"><a href="#stockCases">查看样本和白卡牌运输套装的占款对照 ↓</a></p>
+    <label>其他新品全年净贡献（万元，可负）<input type="number" id="otherProfit" step="any" value="0" required></label>
+    <div class="row"><button type="button" id="lossCase">按每个未达标父体亏 500 元试算</button><button type="button" id="clearLoss">归零</button></div>
+    <p class="note" id="lossNote"></p>
+  </details>
+  <details>
+    <summary>资金、税费与期初余额</summary>
+    <div class="grid">
+      <label>期初银行现金<input type="number" id="opening" min="0" value="10" step="any" required></label>
+      <label>当年新增融资净流入<input type="number" id="financing" min="0" value="0" step="any" required></label>
+      <label>每月生活费提取<input type="number" id="life" min="0" value="2" step="any" required></label>
+      <label>年底计划分配（含在目标内）<input type="number" id="payout" min="0" value="0" step="any" required></label>
+      <label>企业所得税率（%）<input type="number" id="tax" min="0" max="99.99" value="5" step="any" required></label>
+      <label>全年新增利息支出<input type="number" id="interest" min="0" value="0" step="any" required></label>
+      <label>其他净占款增量，可负<input type="number" id="wc" value="0" step="any" required></label>
+    </div>
+    <p class="note">期初现金以 12 月 16 日银行余额 10 万元暂代，年初按实更新。新增融资净流入包括新增借款扣除年内归还的新借款本金、股东注资。2027 年 1—5 月每月归还旧债本金 2 万元，全年 10 万元，另行固定扣除。</p>
+    <p class="note">其他净占款填全年增量。待回款增加、存量扩仓、普通盈利新品及退出尾货占款、额外设备投入等填正，旧库存释放或供应商应付款增加填负。需剔除已经计入利润、成熟新品及在测占款的金额。</p>
+  </details>
+</form>
+</aside>
+<div class="result">
+  <section>
+    <div class="row"><h2>全年利润如何变成现金</h2><small>单位 · 万元</small></div>
+    <div class="scroll"><table id="ledger" aria-label="年度利润及现金流推演"><tbody id="lineItems"></tbody></table></div>
+    <p class="summary" id="bank"></p>
+    <p class="note">三家公司合计测算，所得税只对正的合计税前利润按设定税率预留，假定利息可扣除。各主体独立计税，跨公司不能抵亏，实际税额和付款时间另核。期末余额为负表示期间需要资金安排。</p>
+  </section>
+  <section>
+    <h2>存量商品需要贡献多少</h2>
+    <p id="baseNeed" class="summary"></p>
+    <p id="gap" class="note"></p>
+    <p id="risk" class="warn"></p>
+  </section>
+</div>
+</div>
+<section class="result" id="monthly">
+  <div class="row"><h2>按月推算：淡季和春节停发之后，现金怎么走</h2><small>万元 · 团队、新品、生活费、税率和期初现金沿用上方输入</small></div>
+  <p class="note">存量销售＝去季节月销售 × 当月季节系数。月末备货按后面若干个月销量的采购加头程成本计；春节末班 01/16、节后首班 02/27，头程 47 天，1 月末备货要撑到 4 月底，2 月只发一班。待回款＝当月销售 × 回款天数 ÷ 30 × 净回款比例。新品按上方批次推算，利润同样乘季节系数，占款与上方一致。超过正常备货的期初库存按慢销处理，全年不动。</p>
+  <form id="monthInputs" autocomplete="off">
+    <div class="mgrid">
+      <label>存量利润率（%，含票）<input id="mMargin" type="number" min="-50" max="80" step="any" value="13.96" required></label>
+      <label>去季节月销售（万）<input id="mBase" type="number" min="0" step="any" value="87.71" required></label>
+      <label>年底去季节月销售（万）<input id="mEnd" type="number" min="0" step="any" value="87.71" required></label>
+      <label>1—3 月再降（%）<input id="mDrop" type="number" min="0" max="90" step="any" value="0" required></label>
+      <label>春节停发<select id="mCny"><option value="1">末班 01/16 · 首班 02/27</option><option value="0">不考虑停发</option></select></label>
+      <label>采购加头程占销售（%）<input id="mCost" type="number" min="0" max="100" step="any" value="24.95" required></label>
+      <label>正常备货（月）<input id="mCover" type="number" min="0.5" max="6" step="any" value="2.4" required></label>
+      <label>期初库存成本（万）<input id="mStock" type="number" min="0" step="any" value="74.74" required></label>
+      <label>回款天数<input id="mDays" type="number" min="0" max="90" step="any" value="19" required></label>
+      <label>净回款比例（%）<input id="mPay" type="number" min="0" max="100" step="any" value="33.89" required></label>
+      <label>新品销售利润率（%）<input id="mNewMargin" type="number" min="1" max="100" step="any" value="18" required></label>
+      <div class="row" style="align-items:flex-end"><button type="reset">恢复默认</button></div>
+    </div>
+    <details>
+      <summary>季节系数 <span>ABA 产品词按近 30 天销售额加权，全年平均为 1，覆盖 93% 销售额</span></summary>
+      <div class="sgrid"><label>1 月<input id="si1" type="number" min="0" step="any" value="1.068" required></label><label>2 月<input id="si2" type="number" min="0" step="any" value="0.99" required></label><label>3 月<input id="si3" type="number" min="0" step="any" value="0.96" required></label><label>4 月<input id="si4" type="number" min="0" step="any" value="0.952" required></label><label>5 月<input id="si5" type="number" min="0" step="any" value="0.922" required></label><label>6 月<input id="si6" type="number" min="0" step="any" value="0.94" required></label><label>7 月<input id="si7" type="number" min="0" step="any" value="0.971" required></label><label>8 月<input id="si8" type="number" min="0" step="any" value="1.008" required></label><label>9 月<input id="si9" type="number" min="0" step="any" value="1.004" required></label><label>10 月<input id="si10" type="number" min="0" step="any" value="0.905" required></label><label>11 月<input id="si11" type="number" min="0" step="any" value="1.015" required></label><label>12 月<input id="si12" type="number" min="0" step="any" value="1.266" required></label></div>
+    </details>
+  </form>
+  <p id="monthSummary" class="summary"></p>
+  <div class="scroll" tabindex="0" role="region" aria-label="情景对照">
+    <table><thead><tr><th>情景</th><th>全年商品利润</th><th>1 月末余额</th><th>全年最低余额</th><th>经营新增现金</th></tr></thead><tbody id="monthCases"></tbody></table>
+  </div>
+  <div class="scroll" tabindex="0" role="region" aria-label="逐月现金">
+    <table><thead><tr><th>2027 年</th><th>销售</th><th>存量利润</th><th>新品利润</th><th>固定费、生活费、还本、税</th><th>库存变动</th><th>回款变动</th><th>新品占款</th><th>当月现金</th><th>月末余额</th></tr></thead><tbody id="monthRows"></tbody></table>
+  </div>
+  <p class="note">去季节月销售 87.71 万来自近三个 30 天订单销售（85.73、83.43、95.18 万）除以对应窗口的季节系数后取平均。利润率 13.96% 为近 90 天订单估算利润率 15.00% 减普票加价约 1.04 个百分点，9.76% 为最近 30 天 10.80% 同样扣减，其中约 3 个点是 FBA 旺季附加费、约 2 个点是黑五网一降价，1 月 15 日后不再持续，所以偏悲观。去掉这两项再扣普票加价约为 14.8%。期初现金只到 12 月 16 日，所得税按月对正利润预留，新增融资不计入余额。负数表示需要融资、账期或缩减开支补上。</p>
+</section>
+<section class="result">
+  <div class="row" id="receivables"><h2>销售增长与待回款压力测试</h2><small>独立对照 · 万元 · 不自动计入上方预算</small></div>
+  <p class="note">按全年商品经营利润倒推所需销售。假设成功新品以外的利润在 12 个月均匀产生，加上 12 月成功款贡献，按 30 天折算年末销售。这里的全店综合利润率与单个父体成功标准分开使用。</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="待回款压力对照">
+    <table><thead><tr><th>全店综合利润率</th><th>所需全年销售</th><th>年末 30 天销售</th><th>待回款增量</th><th>经营新增现金</th></tr></thead><tbody id="receiptRows"></tbody></table>
+  </div>
+  <p id="receiptNote" class="summary"></p>
+  <p class="note">待回款增量＝（年末 30 天销售－原店铺快照 97.99 万）× 19 ÷ 30 × 净回款比例 31.67%—36.11%。假设首尾回款速度不变，销售额口径可比。实际需核对平台报表与银行到账、客户预留和供应商应付。该表用待回款增量替换“其他净占款增量”，其余未列占款暂归零。</p>
+</section>
+<section class="result">
+  <div id="stockCases" class="row"><h2>每个成熟父体占用多少钱，才留得下目标现金？</h2><small>占款按元，现金按万元</small></div>
+  <p id="stockLimit" class="summary"></p>
+  <div class="scroll" tabindex="0" role="region" aria-label="成熟父体占款情景">
+    <table><thead><tr><th>占款依据</th><th>每个父体（元）</th><th>年末成熟款占款（万）</th><th>经营新增现金（万）</th><th>与目标差额（万）</th></tr></thead><tbody id="stockCompare"></tbody></table>
+  </div>
+  <p class="note explain">仅替换成熟父体占款，利润及其他条件保持不变。23 个父体按采购价加 5% 模拟。白卡牌运输套装 <a href="三店经营复盘与2027经营方针_2026-12-17.html#parents">B0GYF9RK5Y</a> 单独取历史日均占款，区间反映头程是否另付每件约 3.56 元税金，未再加普票成本。若税金实际需要另付，商品利润也应更新。</p>
+</section>
+<section class="result">
+  <div class="row"><h2>不同利润和人员配置下的新增现金</h2><small>单位 · 万元</small></div>
+  <p class="note">保留当前研发和占款参数，只改变全年含票商品经营利润和采购专员到岗时间。两组对照都沿用仓管入职月。</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="人员及利润对比表，可横向滚动">
+    <table><thead><tr><th>全年商品利润</th><th>月均利润</th><th>5 人 · 不增采购</th><th>6 人 · 采购全年</th><th>当前配置</th><th>与目标差额</th></tr></thead><tbody id="compare"></tbody></table>
+  </div>
+</section>
+<section class="result">
+  <div class="row"><h2>按开发批次推算新品贡献</h2><small>数量按父 ASIN 统计</small></div>
+  <p id="cohortSummary" class="summary"></p>
+  <p class="note">开发当月为第 0 个月。达到设定周期后，成功父体开始贡献平均利润，其余父体另算净贡献。每月新增数量固定，未模拟老品衰退和季节波动。下列数量是期望值，可能出现小数。</p>
+  <details>
+    <summary>展开逐月新品利润和月末占款</summary>
+    <div class="scroll" tabindex="0" role="region" aria-label="各月新品测算表，可横向滚动">
+      <table><thead><tr><th>2027 年</th><th>累计开发</th><th>仍在验证</th><th>累计成功</th><th>已评未达标</th><th>当月成功款利润（万）</th><th>月末成熟占款（万）</th><th>月末在测占款（万）</th></tr></thead><tbody id="months"></tbody></table>
+    </div>
+    <p class="note">月末占款为时点余额，全年只扣年末相对期初的净增额。表中只含 2027 年新开发的父体。年初已有的储备项目计入存量，其新增占款另填。</p>
+  </details>
+</section>
+<section>
+  <h2>核算边界和执行条件</h2>
+  <div class="columns explain">
+    <div>
+      <h3>商品经营利润已扣全部直接成本</h3>
+      <p class="note">采购含包装和打包人工，另扣头程、配送、佣金、广告、仓储、退货等。2027 年按实际含票价，暂缺含票报价时按采购价加 5%。已含票的商品不再加价，2026 年仅按实际发生处理。父体合并所有变体后利润率超过 18% 才计成功，子体利润率超过 10% 再评估补货。</p>
+      <h3>从历史库存估算成熟占款</h3>
+      <p class="note">以 2026 年 9 月 13 日至 12 月 11 日的历史快照估算，缺日沿用上次记录。<a href="父体经营与资金复核_2026-12-17.csv">23 个父体合并 36 个变体</a>，按国内、在途、FBA 和已下单各环节汇总库存成本。假设已下单采购款付清，平均约 17,321 元，采购部分加 5% 后约 18,076 元。个别头程缺价，按实际付款和结算更新。</p>
+    </div>
+    <div>
+      <h3>现金目标归因</h3>
+      <p class="note">经营新增现金＝税后利润－生活费－旧债本金－新品占款净增－其他净占款增量。目标所需年度商品利润按相同公式反推。年底分配含在这笔现金内，不另加利润目标；三家公司分别核可分配利润，分红个税另核。新增融资和期初现金只改变年末银行余额，不能替代经营积累。</p>
+      <h3>年度可行性仍需逐周验证</h3>
+      <p class="note">按 CZH、TZH、LPH 分开建立 <a href="13周现金滚动模板.csv">13 周现金表</a>，录入税费、工资、还债、采购、货代等实际日期，并测算平台迟一轮回款。三家公司不默认可以调拨资金。保持新品采购连续，压力大时调整首批数量、协商账期或评估融资回报和偿债能力。</p>
+    </div>
+  </div>
+</section>
+<footer>查阅 <a href="三店经营复盘与2027经营方针_2026-12-17.html">经营方针</a>　·　<a href="三店库存与现金测算_2026-12-16.html">12 月 16 日库存底表</a>　·　<a href="年初至今结算利润复核_2026-12-16.html">年内结算复核</a>　·　<a href="README.md">决策记录</a></footer>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const form = $('inputs');
+const fmt = value => (Math.abs(value) < 0.005 ? 0 : value).toLocaleString('zh-CN', {minimumFractionDigits:2, maximumFractionDigits:2});
+const countFmt = value => value.toLocaleString('zh-CN', {maximumFractionDigits:2});
+const signed = value => (value >= 0.005 ? '+' : '') + fmt(value);
+const bg = value => value < -0.005 ? 'neg' : '';
+const text = (id, value) => { $(id).textContent = value; };
+const kpi = (id, value, plus=false) => {
+  text(id, plus ? signed(value) : fmt(value));
+  $(id).classList.toggle('neg', value < -0.005);
+};
+let fromBase = false;
+let lossTest = false;
+for (const id of ['warehouse','buyer']) {
+  for (let i=1; i<=12; i++) $(id).add(new Option(i+' 月',String(i),i===1,i===1));
+}
+
+function setMode(useBase) {
+  fromBase = useBase;
+  $('annualField').hidden = $('annual').disabled = useBase;
+  $('baseField').hidden = $('existing').disabled = !useBase;
+  $('annualMode').setAttribute('aria-pressed',String(!useBase));
+  $('baseMode').setAttribute('aria-pressed',String(useBase));
+  text('modeHelp', useBase
+    ? '全年利润＝存量月均利润 × 12 ＋ 成功新品当年利润 ＋ 其他新品净贡献。13.19 万元仅为历史订单估算的试算起点。'
+    : '310 万元是规划建议。全年输入已含新品、普票加价和清仓损益。改变新品利润只会调整存量所需贡献，库存变化仍会改变现金。');
+}
+
+// 只有该年度新开发的父体进入本表。期末库存按存量估值，利润按各月份累计。
+function compute(a) {
+  const cohorts = Array.from({length:12}, (_,i) => {
+    const month = i + 1;
+    const total = month*a.count;
+    const pending = Math.min(month,a.lag)*a.count;
+    const mature = (total-pending)*a.success/100;
+    return {month,total,pending,mature,other:total-pending-mature,
+      profit:mature*a.unitProfit/10000, matureStock:mature*a.stock/10000, pilot:pending*a.trial/10000};
+  });
+  const last = cohorts[11];
+  const matureProfit = cohorts.reduce((sum,r) => sum+r.profit,0);
+  const loss = -last.other*500/10000;
+  const side = lossTest ? loss : a.otherProfit;
+  const newProfit = matureProfit+side;
+  const profit = fromBase ? 12*a.existing+newProfit : a.annual;
+  const five = (a.staff+a.ai+a.rent+a.otherFee)*12 + (13-a.warehouse)*a.wm;
+  const six = five+12*a.bm;
+  const fixed = five+(13-a.buyer)*a.bm;
+  const taxRate = a.tax/100;
+  const life = a.life*12;
+  const principal = 2*5;
+  const uses = life+principal+last.matureStock+last.pilot+a.wc;
+  const pretax = profit-fixed-a.interest;
+  const tax = Math.max(0,pretax)*taxRate;
+  const after = pretax-tax;
+  const net = after-uses;
+  const cash = (p,fee) => {
+    const pre = p-fee-a.interest;
+    return pre-Math.max(0,pre)*taxRate-uses;
+  };
+  // 若库存释放足以覆盖现金目标，税前亏损不产生负所得税。
+  const requiredAfterTax = a.goal+uses;
+  const needed = fixed+a.interest+(requiredAfterTax>0 ? requiredAfterTax/(1-taxRate) : requiredAfterTax);
+  return {cohorts,last,matureProfit,loss,side,newProfit,profit,five,six,fixed,life,principal,pretax,tax,after,net,cash,needed};
+}
+
+function render() {
+  $('otherProfit').disabled = lossTest;
+  const valid = form.checkValidity();
+  for (const field of form.querySelectorAll('input:invalid')) {
+    const section = field.closest('details');
+    if (section) section.open = true;
+  }
+  $('error').hidden = valid;
+  document.body.classList.toggle('invalid',!valid);
+  if (!valid) {
+    lastInputs = null;
+    renderMonthly(null);
+    ['team','batch','lossNote'].forEach(id=>text(id,''));
+    return;
+  }
+  const a = Object.fromEntries(Array.from(form.querySelectorAll('input, select'),el=>[el.id,Number(el.value)]));
+  const r = compute(a);
+  lastInputs = a;
+  renderMonthly(a);
+  const {last,profit,net,fixed,needed} = r;
+  const diff = net-a.goal;
+  const oldMonthly = (profit-r.newProfit)/12;
+  const minBase = (needed-r.newProfit)/12;
+  const gap = minBase-13.19;
+  kpi('net',net);
+  kpi('buffer',diff,true);
+  kpi('needed',needed);
+  kpi('cost',fixed);
+  const team = a.buyer===13 ? '5 人' : '6 人';
+  text('team',team+' · 全年 '+fmt(fixed)+' 万');
+  text('batch','预计成熟 '+countFmt(last.mature)+' 个父体');
+  text('verdict','按 '+team+'配置，全年含票商品经营利润 '+fmt(profit)+' 万元，'+
+    (Math.abs(diff)<0.005 ? '刚好达到' : diff>0 ? '超过' : '未达到')+'新增现金 '+fmt(a.goal)+' 万元的目标。'+
+    (Math.abs(diff)<0.005 ? '当前预算没有额外缓冲。' : diff>0 ? '还能承受 '+fmt(diff)+' 万元额外净占款。' : '仍需弥补 '+fmt(-diff)+' 万元现金缺口。'));
+  if (lossTest) $('otherProfit').value = String(Number(r.loss.toFixed(6)));
+  $('lossCase').setAttribute('aria-pressed',String(lossTest));
+  text('lossNote', (lossTest ? '已启用退出压力测试。' : '可合计填入普通盈利款、退出款等损益。')+
+    '若 '+countFmt(last.other)+' 个到评估期但未达标的父体全部各亏 500 元，合计 '+fmt(r.loss)+' 万元。500 元是单个父体退出损失控制目标，实际损失可能更高。');
+  const line = (name,desc,val,style='') => '<tr class="'+style+'"><td>'+name+(desc ? '<small>'+desc+'</small>' : '')+
+    '</td><td class="'+(style ? bg(val) : '')+'">'+fmt(val)+'</td></tr>';
+  $('lineItems').innerHTML = [
+    line('全年商品经营利润','按含票价且已计清仓损益，月均 '+fmt(profit/12)+' 万',profit,'sub'),
+    line('公司固定费用','含团队、仓库、水电、AI 等',-fixed),
+    line('新增利息支出','按实际融资成本调整',-a.interest),
+    line('税前利润','',r.pretax,'sub'),
+    line('企业所得税预留','简化税率 '+fmt(a.tax)+'%',-r.tax),
+    line('税后利润','',r.after,'sub'),
+    line('生活费提取','税后提取，每月 '+fmt(a.life)+' 万',-r.life),
+    line('归还旧债本金','1—5 月每月 2 万',-r.principal),
+    line('新增成熟父体库存','含已下单，'+countFmt(last.mature)+' 个 × '+fmt(a.stock)+' 元',-last.matureStock),
+    line('在测父体净占款',countFmt(last.pending)+' 个 × '+fmt(a.trial)+' 元',-last.pilot),
+    line('其他净占款变化','含新增应收、存量库存变化等',-a.wc),
+    line('经营新增现金','剔除新增融资及注资',net,'total')
+  ].join('');
+  const yearEnd = a.opening+net+a.financing;
+  text('bank','期初 '+fmt(a.opening)+' 万 ＋ 经营新增 '+fmt(net)+' 万 ＋ 新增融资净流入 '+fmt(a.financing)+' 万 ＝ 期末银行现金 '+fmt(yearEnd)+' 万元。'+
+    (a.payout > 0
+      ? '年底分配 '+fmt(a.payout)+' 万后，公司余额 '+fmt(yearEnd-a.payout)+' 万，当年经营留存 '+fmt(net-a.payout)+' 万。'+
+        (a.payout > net+0.005 ? '分配超过当年经营新增现金，等于动用期初资金或借款。' : '')
+      : '年底分配从经营新增现金中出，次年结算后按实际定额，跨年留存底线待 13 周表确定。'));
+  text('baseNeed','当前情景对应存量月均利润 '+fmt(oldMonthly)+' 万元。要达到现金目标，存量月均利润需达到 '+fmt(minBase)+' 万元，全年商品利润月均需达到 '+fmt(needed/12)+' 万元。');
+  text('gap','2026 年 9 月 13 日至 12 月 11 日三店订单预估利润折合每 30 天 13.19 万元。'+
+    (Math.abs(gap)<0.005 ? '与所需水平相近。' : '所需存量月均利润比这一参考值'+(gap>0?'高 ':'低 ')+fmt(Math.abs(gap))+' 万元。')+
+    '历史 102 个店铺与子体组合中 34 个缺货代价，且含旺季，需用当期结算复验。');
+  const stressOld = (needed-r.matureProfit-r.loss)/12;
+  text('risk','退出压力测试 · 若所有已评未达标父体各亏 500 元，存量月均需贡献 '+fmt(stressOld)+' 万元才能达成现金目标。'+
+    (fromBase?'该损失情景下经营新增现金为 '+fmt(r.cash(a.existing*12+r.matureProfit+r.loss,fixed))+' 万元。':'全年利润输入已含清仓损益，未重复扣减。'));
+  // 单独替换其他净占款，避免应收在两处重复扣减。
+  const endProfit = (profit-r.matureProfit)/12 + last.profit;
+  const cashBeforeOther = net + a.wc;
+  const possible = profit>0 && endProfit>0;
+  const range = (x,y) => fmt(Math.min(x,y))+' 至 '+fmt(Math.max(x,y));
+  $('receiptRows').innerHTML = !possible ? '' : [15,18,20].map(rate=>{
+    const sales = endProfit*100/rate;
+    const delta = (sales-97.99)*19/30;
+    const left = delta*0.3167, right = delta*0.3611;
+    const low = cashBeforeOther-Math.max(left,right);
+    return '<tr><td>'+rate+'%</td><td>'+fmt(profit*100/rate)+'</td><td>'+fmt(sales)+'</td><td>'+range(left,right)+'</td><td class="'+bg(low-a.goal)+'">'+range(cashBeforeOther-left,cashBeforeOther-right)+'</td></tr>';
+  }).join('');
+  text('receiptNote',!possible ? '全年或年末商品利润为零或负数，无法用正利润率倒推销售。'
+    : '本表从扣除其他净占款前的 '+fmt(cashBeforeOther)+' 万元起算。'+
+      (a.wc!==0 ? '单独对照时已移除手填的 '+fmt(a.wc)+' 万元。' : '')+
+      '红色表示该情景的现金区间下限低于目标。若年末销售速度放慢，负的待回款增量表示可能释放现金。');
+  const budget = diff + last.matureStock;
+  const limit = last.mature ? budget * 10000 / last.mature : null;
+  text('stockLimit', last.mature === 0
+    ? '本情景年底没有成熟成功款。改变每款成熟占款不会影响现金。'
+    : budget < 0
+      ? '当前情景即使成熟款占款为零，离目标仍差 '+fmt(-budget)+' 万元。'
+      : '若要留足 '+fmt(a.goal)+' 万元，年底 '+countFmt(last.mature)+' 个成熟父体合计可占用约 '+fmt(budget)+' 万元，平均每个约 '+fmt(limit)+' 元。');
+  const cases = [
+    ['当前输入',a.stock],
+    ['23 个样本 · 含票模拟均值',18076.38],
+    ['15 个模拟后过线父体 · 均值',18496.56],
+    ['白卡牌运输套装 · 不另计税金',21628.44],
+    ['白卡牌运输套装 · 计待核税金',24133.50]
+  ];
+  $('stockCompare').innerHTML = cases.map(([label,stock],i) => {
+    const amount = last.mature * stock / 10000;
+    const result = net + last.matureStock - amount;
+    return '<tr class="'+(i===0?'current':'')+'"><td>'+label+'</td><td>'+fmt(stock)+'</td><td>'+fmt(amount)+'</td><td class="'+bg(result)+'">'+fmt(result)+'</td><td class="'+bg(result-a.goal)+'">'+signed(result-a.goal)+'</td></tr>';
+  }).join('');
+  const profits = [240,260,280,300,310,320,360].filter(p=>Math.abs(p-profit)>=0.005).concat(profit).sort((x,y)=>x-y);
+  $('compare').innerHTML = profits.map(p=>{
+    const result = r.cash(p,fixed);
+    return '<tr class="'+(p===profit?'current':'')+'"><td>'+fmt(p)+(p===profit?' · 当前':'')+'</td><td>'+fmt(p/12)+'</td><td>'+fmt(r.cash(p,r.five))+'</td><td>'+fmt(r.cash(p,r.six))+'</td><td>'+fmt(result)+'</td><td class="'+bg(result-a.goal)+'">'+signed(result-a.goal)+'</td></tr>';
+  }).join('');
+  text('cohortSummary','全年新增 '+countFmt(last.total)+' 个父体，年底预计 '+countFmt(last.mature)+' 个成功、'+countFmt(last.other)+' 个已评未达标、'+countFmt(last.pending)+' 个仍在验证。成功新品当年贡献 '+fmt(r.matureProfit)+' 万元，其他新品 '+signed(r.side)+' 万元，合计 '+fmt(r.newProfit)+' 万元。12 月成功新品贡献 '+fmt(last.profit)+' 万元。');
+  $('months').innerHTML = r.cohorts.map(c=>'<tr><td>'+c.month+' 月</td>'+[c.total,c.pending,c.mature,c.other].map(n=>'<td>'+countFmt(n)+'</td>').join('')+[c.profit,c.matureStock,c.pilot].map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr>').join('');
+}
+
+
+// 逐月推算：季节系数、春节停发、存量库存与待回款随销售变化
+const mForm = $('monthInputs');
+function monthRun(a, m, margin, endBase, label) {
+  const idx = Array.from({length:12}, (_,i) => m.season[i] * (i<3 ? 1-m.drop/100 : 1));
+  const base = Array.from({length:12}, (_,i) => m.base + (endBase-m.base)*(i+1)/12);
+  const S = idx.map((v,i) => base[i]*v);
+  const next = S.concat([0,1,2].map(i => base[11]*idx[i]));
+  const C = m.cost/100, arRate = m.days/30*m.pay/100;
+  const cover = (from, months) => {
+    let sum = 0, left = months, i = from;
+    while (left > 0 && i < next.length) { sum += next[i]*Math.min(1,left); left -= 1; i++; }
+    return C*sum;
+  };
+  const slow = Math.max(0, m.stock - cover(0, m.cover));
+  let cash = a.opening, stockPrev = m.stock, arPrev = m.base*m.season[11]*arRate, newPrev = 0;
+  const rows = [];
+  for (let i=0; i<12; i++) {
+    const month = i+1;
+    let st = m.cny && i===0 ? cover(1, m.cover+0.6) : m.cny && i===1 ? cover(2, m.cover-0.2) : cover(i+1, m.cover);
+    st += slow;
+    const pending = Math.min(month,a.lag)*a.count;
+    const mature = (month-Math.min(month,a.lag))*a.count*a.success/100;
+    const newp = mature*a.unitProfit/10000*idx[i];
+    const newSales = newp/(m.newMargin/100);
+    const newStock = mature*a.stock/10000 + pending*a.trial/10000;
+    const oldp = S[i]*margin/100;
+    const fixed = a.staff+a.ai+a.rent+a.otherFee + (month>=a.warehouse ? a.wm : 0) + (month>=a.buyer ? a.bm : 0) + a.interest/12;
+    const pretax = oldp+newp-fixed;
+    const tax = Math.max(0,pretax)*a.tax/100;
+    const ar = (S[i]+newSales)*arRate;
+    const out = fixed+tax+a.life+(month<=5 ? 2 : 0);
+    const dS = st-stockPrev, dA = ar-arPrev, dN = newStock-newPrev;
+    const flow = oldp+newp-out-dS-dA-dN;
+    cash += flow;
+    rows.push({month, sales:S[i]+newSales, oldp, newp, out, dS, dA, dN, flow, cash});
+    stockPrev = st; arPrev = ar; newPrev = newStock;
+  }
+  const low = rows.reduce((x,y) => y.cash<x.cash ? y : x);
+  return {label, rows, low, profit: rows.reduce((t,r)=>t+r.oldp+r.newp,0), net: cash-a.opening, jan: rows[0].cash};
+}
+function renderMonthly(a) {
+  if (!a || !mForm.checkValidity()) { text('monthSummary', a ? '请检查标红的逐月参数。' : ''); $('monthCases').innerHTML=''; $('monthRows').innerHTML=''; return; }
+  const v = id => Number($(id).value);
+  const m = {base:v('mBase'), drop:v('mDrop'), cny:$('mCny').value==='1', cost:v('mCost'), cover:v('mCover'), stock:v('mStock'),
+    days:v('mDays'), pay:v('mPay'), newMargin:v('mNewMargin'), season:Array.from({length:12},(_,i)=>v('si'+(i+1)))};
+  const cur = monthRun(a, m, v('mMargin'), v('mEnd'), '当前输入');
+  const flat = {...m, drop:0};
+  let lo = m.base, hi = m.base*6;
+  for (let k=0; k<60; k++) { const mid=(lo+hi)/2; if (monthRun(a, flat, 18, mid).profit < a.annual) lo=mid; else hi=mid; }
+  const cases = [
+    cur,
+    monthRun(a, flat, 13.96, m.base, 'A · 近 90 天利润率 13.96%，销量不增'),
+    monthRun(a, flat, 9.76, m.base, 'B · 最近 30 天利润率 9.76%，销量不增（含旺季临时因素，偏悲观）'),
+    monthRun(a, {...m, drop:15}, 13.96, m.base, 'A′ · 同 A，1—3 月再降 15%'),
+    monthRun(a, flat, 18, hi, 'C · 全年 '+fmt(a.annual)+' 万：利润率 18%，年底去季节月销售 '+fmt(hi)+' 万')
+  ];
+  $('monthCases').innerHTML = cases.map((r,i) => '<tr class="'+(i===0?'current':'')+'"><td>'+r.label+'</td><td>'+fmt(r.profit)+'</td><td class="'+bg(r.jan)+'">'+fmt(r.jan)+'</td><td class="'+bg(r.low.cash)+'">'+r.low.month+' 月末 '+fmt(r.low.cash)+'</td><td class="'+bg(r.net)+'">'+signed(r.net)+'</td></tr>').join('');
+  $('monthRows').innerHTML = cur.rows.map(r => '<tr><td>'+r.month+' 月</td><td>'+fmt(r.sales)+'</td><td>'+fmt(r.oldp)+'</td><td>'+fmt(r.newp)+'</td><td>'+fmt(-r.out)+'</td><td class="'+bg(-r.dS)+'">'+fmt(-r.dS)+'</td><td class="'+bg(-r.dA)+'">'+fmt(-r.dA)+'</td><td class="'+bg(-r.dN)+'">'+fmt(-r.dN)+'</td><td class="'+bg(r.flow)+'">'+fmt(r.flow)+'</td><td class="'+bg(r.cash)+'">'+fmt(r.cash)+'</td></tr>').join('');
+  text('monthSummary', '当前输入：全年商品利润 '+fmt(cur.profit)+' 万，经营新增现金 '+signed(cur.net)+' 万。1 月末余额 '+fmt(cur.jan)+' 万，全年最低在 '+cur.low.month+' 月末，'+fmt(cur.low.cash)+' 万。'+
+    (cur.low.cash < 0 ? '最低点之前要落实约 '+fmt(-cur.low.cash)+' 万的融资、账期或缩减开支。' : '全年余额不为负。'));
+}
+let lastInputs = null;
+mForm.oninput = () => renderMonthly(lastInputs);
+mForm.onchange = () => renderMonthly(lastInputs);
+mForm.onsubmit = event => event.preventDefault();
+mForm.onreset = () => queueMicrotask(() => renderMonthly(lastInputs));
+$('annualMode').onclick = () => {setMode(false); render();};
+$('baseMode').onclick = () => {setMode(true); render();};
+$('lossCase').onclick = () => {lossTest=true;render();};
+$('clearLoss').onclick = () => {lossTest=false;$('otherProfit').value='0';render();};
+form.oninput = render;
+form.onchange = render;
+form.onsubmit = event => event.preventDefault();
+form.onreset = () => {
+  lossTest=false;
+  setMode(false);
+  queueMicrotask(render);
+};
+setMode(false);
+render();
+</script>
+</body>
+</html>

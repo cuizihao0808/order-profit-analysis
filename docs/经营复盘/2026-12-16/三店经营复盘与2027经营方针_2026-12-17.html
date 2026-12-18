@@ -1,0 +1,2287 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三店经营复盘与 2027 经营方针 · 利润与现金</title>
+<style>
+  :root {
+    --bg: #eef3f4;
+    --card: #ffffff;
+    --surface: #f5f9f9;
+    --ink: #132f3e;
+    --muted: #526a78;
+    --line: #d7e4e6;
+    --brand: #0f3847;
+    --brand-2: #006d60;
+    --brand-soft: #e0f3ef;
+    --ok: #0d7a5f;
+    --ok-bg: #e3f6ef;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --bad: #b8332a;
+    --bad-bg: #fdecea;
+    --info: #1d5d8f;
+    --info-bg: #e6f1fa;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 14.5px/1.65 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  a { color: var(--brand-2); text-decoration: none; font-weight: 500; }
+  a:hover { text-decoration: underline; }
+  main { width: min(1320px, 95%); margin: 22px auto 48px; }
+
+  /* Header */
+  header.hero {
+    background: linear-gradient(135deg, #0e3342 0%, #164b5c 62%, #0e6358 100%);
+    color: #f4fbfb;
+    padding: clamp(20px, 3vw, 34px);
+    border-radius: 18px;
+    box-shadow: 0 10px 28px rgba(15, 56, 71, 0.14);
+  }
+  .eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    align-items: center;
+    font-size: 12.5px;
+    color: #9ee6db;
+    letter-spacing: 0.02em;
+  }
+  .badge-pill {
+    background: rgba(255, 255, 255, 0.13);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    padding: 2px 10px;
+    border-radius: 999px;
+    color: #e8fffb;
+    font-weight: 600;
+  }
+  header.hero h1 {
+    margin: 10px 0 10px;
+    font-size: clamp(21px, 2.35vw, 30px);
+    line-height: 1.32;
+    color: #ffffff;
+  }
+  header.hero p.lead {
+    margin: 0;
+    max-width: 1020px;
+    color: #d6ecee;
+    font-size: 14.5px;
+  }
+
+  /* Hero KPI Strip */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .kpi-card {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.17);
+    border-radius: 12px;
+    padding: 13px 15px;
+    backdrop-filter: blur(4px);
+  }
+  .kpi-card small { display: block; color: #b5dfe0; font-size: 12px; }
+  .kpi-card strong { display: block; font-size: 22px; color: #ffffff; margin: 3px 0 2px; line-height: 1.2; }
+  .kpi-card span { display: block; font-size: 12px; color: #cde7e7; }
+  .kpi-card.alert { background: rgba(239, 108, 77, 0.2); border-color: rgba(255, 168, 148, 0.4); }
+  .kpi-card.alert strong { color: #ffd7ce; }
+
+  /* Sticky Navigation Tabs */
+  nav.tabs {
+    position: sticky;
+    top: 10px;
+    z-index: 30;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    padding: 8px;
+    margin: 16px 0;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    box-shadow: 0 4px 16px rgba(19, 47, 62, 0.06);
+  }
+  nav.tabs a {
+    flex: 1 0 auto;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-weight: 650;
+    font-size: 14px;
+    padding: 9px 16px;
+    border-radius: 9px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.16s ease;
+  }
+  nav.tabs a:hover { background: var(--surface); color: var(--ink); }
+  nav.tabs a.active {
+    background: var(--brand);
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(15, 56, 71, 0.2);
+  }
+
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* Panels & Grid */
+  section.panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: clamp(16px, 2.2vw, 26px);
+    margin-bottom: 16px;
+  }
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px 16px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .panel-head h2 { margin: 0; font-size: 18.5px; color: var(--brand); }
+  .panel-head small { color: var(--muted); font-size: 12.5px; }
+  h3 { margin: 14px 0 8px; font-size: 15.5px; color: var(--brand); }
+
+  .grid-2 { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 16px; }
+  .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 960px) {
+    .grid-2, .grid-2-eq, .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  /* Tags & Callouts */
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .tag.ok { background: var(--ok-bg); color: var(--ok); }
+  .tag.warn { background: var(--warn-bg); color: var(--warn); }
+  .tag.bad { background: var(--bad-bg); color: var(--bad); }
+  .tag.info { background: var(--info-bg); color: var(--info); }
+  .tag.neutral { background: #eaeff2; color: #3d5564; }
+
+  .callout {
+    border-left: 4px solid var(--brand-2);
+    background: var(--surface);
+    padding: 12px 15px;
+    border-radius: 0 10px 10px 0;
+    margin: 12px 0;
+    font-size: 13.5px;
+  }
+  .callout.bad { border-left-color: var(--bad); background: var(--bad-bg); }
+  .callout.warn { border-left-color: var(--warn); background: #fff9eb; }
+  .callout strong { color: var(--ink); }
+
+  /* Tables */
+  .scroll-x { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    white-space: nowrap;
+    text-align: right;
+  }
+  th, td {
+    padding: 9px 11px;
+    border-bottom: 1px solid var(--line);
+  }
+  th {
+    background: #eaf1f3;
+    color: #214151;
+    font-weight: 650;
+    position: sticky;
+    top: 0;
+  }
+  th:first-child, td:first-child, td.left, th.left { text-align: left; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: #f4faf9; }
+  tr.sum-row { background: var(--brand-soft); font-weight: 700; }
+  .num-bad { color: var(--bad); font-weight: 650; }
+  .num-ok { color: var(--ok); font-weight: 650; }
+
+  /* Visual Bars */
+  .month-chart {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 6px;
+    align-items: end;
+    height: 178px;
+    padding: 22px 4px 6px;
+    background: var(--surface);
+    border-radius: 10px;
+    border: 1px solid var(--line);
+  }
+  .m-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+  .m-val { font-size: 11.5px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  .m-bar {
+    width: 72%;
+    background: linear-gradient(180deg, #138476 0%, #0f525f 100%);
+    border-radius: 5px 5px 2px 2px;
+    transition: opacity 0.15s;
+  }
+  .m-bar.partial {
+    background: repeating-linear-gradient(45deg, #2b8c80, #2b8c80 5px, #58ada2 5px, #58ada2 10px);
+  }
+  .m-lbl { font-size: 11.5px; color: var(--ink); margin-top: 6px; white-space: nowrap; }
+
+  /* Waterfall rows */
+  .wf-list { display: flex; flex-direction: column; gap: 8px; }
+  .wf-row {
+    display: grid;
+    grid-template-columns: 165px 1fr 92px;
+    gap: 10px;
+    align-items: center;
+    font-size: 13px;
+  }
+  .wf-track {
+    height: 20px;
+    background: #edf2f4;
+    border-radius: 6px;
+    position: relative;
+    overflow: hidden;
+  }
+  .wf-fill { height: 100%; border-radius: 6px; }
+  @media (max-width: 600px) {
+    .wf-row { grid-template-columns: 128px 1fr 78px; font-size: 12px; }
+    .month-chart { overflow-x: auto; min-width: 520px; }
+  }
+
+  /* Problem Cards */
+  .issue-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 920px) { .issue-grid { grid-template-columns: 1fr; } }
+  .issue-card {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 18px;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .issue-card.sev-high { border-top: 4px solid var(--bad); }
+  .issue-card.sev-med { border-top: 4px solid var(--warn); }
+  .issue-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .issue-head h3 { margin: 0; font-size: 16px; line-height: 1.35; }
+  .issue-card p { margin: 0; font-size: 13.5px; color: #2b4452; }
+  .issue-evidence {
+    background: var(--surface);
+    border: 1px dashed #bfd2d6;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 12.8px;
+    color: var(--muted);
+  }
+  .issue-action {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid #ecf2f3;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--brand-2);
+  }
+
+  .policy-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 15px 16px;
+  }
+  .policy-card h3 { margin: 0 0 6px; font-size: 15.5px; display: flex; align-items: center; gap: 8px; }
+  .policy-card ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.3px; color: #243f4e; }
+  .policy-card li { margin-bottom: 5px; }
+
+  /* Interactive Filter & Milestone Checklist */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .pill-btn {
+    border: 1px solid var(--line);
+    background: #ffffff;
+    color: var(--ink);
+    padding: 6px 13px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .pill-btn:hover { background: var(--surface); }
+  .pill-btn.active { background: var(--brand-2); border-color: var(--brand-2); color: #ffffff; }
+
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+  }
+  .progress-track { flex: 1; height: 10px; background: #dce8ea; border-radius: 999px; overflow: hidden; }
+  .progress-bar { height: 100%; background: var(--brand-2); width: 0%; transition: width 0.2s ease; }
+
+  .phase-block {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .phase-title {
+    background: #eaf2f4;
+    padding: 11px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    color: var(--brand);
+  }
+  .ms-list { padding: 6px 16px 12px; background: #ffffff; }
+  .ms-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid #eef3f4;
+    font-size: 13.8px;
+  }
+  .ms-item:last-child { border-bottom: 0; }
+  .ms-item input[type="checkbox"] {
+    margin-top: 4px;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--brand-2);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .ms-item.done label { text-decoration: line-through; color: var(--muted); }
+  .ms-item label { cursor: pointer; flex: 1; }
+  .ms-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+
+  footer {
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 26px;
+  }
+
+  main { max-width:1320px; }
+  .grid-2 > *, .grid-2-eq > *, .grid-3 > *, .issue-grid > * { min-width:0; }
+  .hero .lead b {color:#fff;}
+  .kpi-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .kpi-card strong {font-size:clamp(21px,2.1vw,30px);margin:6px 0}
+  .eyebrow span:last-child {margin-left:auto}
+  .policy-card, .panel p {font-size:14px}
+  .grid-2 p, .grid-2-eq p {margin:10px 0}
+  p.note, .answer small {color:var(--muted);font-size:13px}
+  .panel-head + .grid-2 h3:first-child,.panel-head + .grid-2-eq h3:first-child {margin-top:1px}
+  .panel p:last-child {margin-bottom:0}
+  .panel-head h2 {line-height:1.48}
+  .tabs a {text-align:center;}
+  .tabs a:hover {text-decoration:none}
+  .cta {background:var(--brand-2);color:white;font-weight:600;font-size:13px;padding:8px 15px;border-radius:8px}
+  .cta:hover {background:var(--brand);text-decoration:none}
+  .subhead {font-size:13px;color:var(--muted);font-weight:600}
+  .flow {display:grid;grid-template-columns:156px 1fr 70px;align-items:center;gap:12px;margin:9px 0;font-size:13.5px}
+  .flow div,.meter {background:#edf3f4;height:14px;border-radius:4px}
+  .flow i,.meter i {height:100%;display:block;border-radius:4px;background:#4c7a8c}
+  .flow:first-of-type + .flow i {background:var(--brand)}
+  .flow b {text-align:right}
+  .flow.final {color:var(--brand-2);font-weight:700}
+  .flow.final i,.meter.target i {background:#007667}
+  .answer {border:1px solid #bbdcd5;background:linear-gradient(135deg,#ecfaf5,#f6faf9);padding:18px 22px;border-radius:12px}
+  .answer .subhead {color:#175c54}
+  .large {margin:4px 0 12px;font-size:34px;line-height:1.25;letter-spacing:-.7px;color:var(--brand-2);font-weight:730}
+  .large small {letter-spacing:0;font-weight:500}
+  .compare {display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:13px;margin:10px 0 4px}
+  .compare b {font-size:16px;white-space:nowrap}
+  .meter {height:9px}
+  .parent-controls label {font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center}
+  .parent-controls select, .parent-controls input {background:white;color:var(--ink);font:inherit;font-weight:400;border-radius:7px;border:1px solid #b6cbd1;padding:7px 8px}
+  .parent-scroll {margin-top:10px;max-height:640px}
+  .parent-scroll summary {cursor:pointer;font-weight:600}
+  .parent-scroll summary span {display:block;color:var(--muted);font-weight:450;padding-left:14px;font-size:12px}
+  .parent-scroll details a {display:block;margin-left:14px;font-size:12px}
+  .parent-scroll details p {font-size:12px;white-space:normal;max-width:270px}
+  .parent-scroll th {z-index:1}
+  .parent-scroll td,.parent-scroll th {padding:8px}
+  .scroll-x table.wrap {white-space:normal;min-width:750px}
+  .wrap th,.wrap td {text-align:left;vertical-align:top}
+  .wrap th:first-child, .wrap td:first-child {width:24%}
+  #focus-prod-table td:last-child {white-space:normal;min-width:215px}
+  .recent td:last-child {white-space:normal;min-width:220px;text-align:left}
+  #tab-audit td:first-child a {font-weight:650}
+  .ms-item label {line-height:1.65}
+  .progress-wrap {flex-wrap:wrap}
+  .month-chart {min-width:495px; padding-top:12px}
+  .issue-head .tag {white-space:nowrap}
+  #ms-storage {font-size:12px;color:var(--muted)}
+  .sales-list {margin-top:14px}
+  a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible{outline:3px solid #ae7404;outline-offset:2px}
+  @media(max-width:960px) {
+    .kpi-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .eyebrow span:last-child {margin-left:0}
+    nav.tabs {display:grid;grid-template-columns:repeat(3,1fr);gap:3px;top:0}
+    nav.tabs a {padding:8px 1px;font-size:13px}
+  }
+  @media(max-width:580px) {
+    main {width:calc(100% - 20px);margin:10px auto 24px}
+    header.hero {padding:17px}
+    .eyebrow {font-size:11.5px;gap:4px 8px}
+    header.hero h1 {font-size:20px}
+    header.hero p.lead {font-size:13px}
+    .kpi-grid {gap:7px;margin-top:12px}
+    .kpi-card {padding:9px}
+    .kpi-card strong {font-size:19px}
+    .kpi-card small, .kpi-card span {font-size:11px}
+    .flow {grid-template-columns:133px 1fr 52px;font-size:12px;gap:6px}
+    .flow div {height:11px}
+    .panel-head h2 {font-size:17px}
+    .answer {padding:15px}
+    .parent-controls input, .parent-controls select {max-width:65vw}
+    .wf-row {grid-template-columns:124px 1fr 56px}
+    nav.tabs a {font-size:12px}
+  }
+  .evidence {border-top:1px solid var(--line);margin-top:15px;padding-top:12px}
+  .evidence summary {cursor:pointer;color:var(--brand-2);font-weight:600}
+  .evidence .scroll-x {margin:12px auto}
+  .tab-pane {scroll-margin-top:calc(var(--tabs-height, 68px) + 20px)}
+  .panel-head .tag {white-space:normal}
+  @media print {
+    .eyebrow,.badge-pill,.hero b {color:black!important}
+    .scroll-x, .parent-scroll {max-height:none;overflow:visible}
+    th {position:static}
+    tr,.issue-card,.phase-block {break-inside:avoid}
+    .grid-2-eq,.grid-2 {grid-template-columns:1fr}
+    .cta {color:var(--ink)}
+    .flow i,.meter i,.wf-fill,.m-bar {print-color-adjust:exact;-webkit-print-color-adjust:exact}
+    body { background: #ffffff; font-size: 11px; }
+    main { width: 100%; margin: 0; }
+    nav.tabs, .filter-bar, button.reset-btn { display: none !important; }
+    .tab-pane { display: block !important; }
+    .tab-pane + .tab-pane { break-before:page; }
+    header.hero { background: #ffffff !important; color: #000000 !important; border: 2px solid #132f3e; box-shadow: none; }
+    header.hero h1, header.hero p.lead, .kpi-card strong, .kpi-card small, .kpi-card span { color: #000000 !important; }
+    .kpi-card { border: 1px solid #999; }
+    section.panel { break-inside: auto; box-shadow: none; }
+    @page { size: A3 landscape; margin: 10mm; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div class="eyebrow"><span class="badge-pill">2026.12 经营复盘</span><span>美国站 · CZH / TZH / LPH · 三家独立公司</span><span>2027 年经营方针 · 方案 A</span></div>
+    <h1>三店经营复盘与 2027 经营方针</h1>
+    <p class="lead">首要目标是 2027 年健康经营。正常补货、持续开发新品，5 月底前还清原有外债。全年争取靠经营多留 <b>60 万元</b>，含年底分配，剔除新增借款和股东注资。按月推算，春节备货让 1 月先缺钱，按近期利润率全年现金还会减少。当前最大的缺口在存量业务的利润率。</p>
+    <div class="kpi-grid">
+      <div class="kpi-card"><small>经营新增现金目标</small><strong>60 万元</strong><span>含年底分配 · 扣生活费、旧债本金和新增占款后</span></div>
+      <div class="kpi-card"><small>建议全年含票商品经营利润</small><strong>310 万元</strong><span>月均 25.83 万，含退出损失</span></div>
+      <div class="kpi-card alert"><small>按近期利润率逐月推算</small><strong>−53.5 万元</strong><span>全年经营新增现金 · 1 月末即为负</span></div>
+      <div class="kpi-card alert"><small>争取 310 万所需月均增量</small><strong>约 9.27 万元</strong><span>22.46 万需求与 13.19 万历史估算之差</span></div>
+    </div>
+  </header>
+  <nav class="tabs" aria-label="报告章节">
+    <a href="#budget">01　利润与现金</a><a href="#parents">02　父体与补货</a><a href="#overview">03　2026 复盘</a>
+    <a href="#problems">04　风险与对策</a><a href="#roadmap">05　健康信号与行动</a><a href="#audit">06　底表与口径</a>
+  </nav>
+
+  <div id="tab-budget" class="tab-pane active">
+    <section class="panel">
+      <div class="panel-head"><h2>按月推算：淡季和春节停发之后，现金怎么走</h2><a class="cta" href="2027经营利润与现金测算_2026-12-17.html#monthly">调整利润率、季节和停发参数 →</a></div>
+      <div class="scroll-x">
+        <table><thead><tr><th>情景 · 六人全年 · 万元</th><th>全年商品利润</th><th>1 月末余额</th><th>全年最低余额</th><th>经营新增现金</th></tr></thead>
+          <tbody>
+            <tr><td>A · 维持近 90 天利润率 13.96%，销量不增</td><td>188.7</td><td class="num-bad">−3.9</td><td class="num-bad">11 月末 −48.6</td><td class="num-bad">−53.5</td></tr>
+            <tr><td>B · 维持最近 30 天利润率 9.76%，销量不增（含旺季临时因素，偏悲观）</td><td>144.5</td><td class="num-bad">−7.7</td><td class="num-bad">11 月末 −86.6</td><td class="num-bad">−95.9</td></tr>
+            <tr><td>A′ · 同 A，1—3 月销量再低 15%</td><td>183.2</td><td class="num-bad">−4.4</td><td class="num-bad">10 月末 −57.4</td><td class="num-bad">−58.8</td></tr>
+            <tr class="sum-row"><td>C · 做到 310 万：利润率 18%，销售逐月爬坡</td><td>310.0</td><td class="num-bad">−6.7</td><td class="num-bad">6 月末 −16.9</td><td>+9.2</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">利润率已扣普票加价约 1.04 个百分点。期初现金 10 万，团队、新品、生活费、还本和 5% 所得税与下方年度测算一致。另计存量销售变化带来的库存和待回款：月末备货按后 2.4 个月销量的采购加头程成本（占销售 24.95%），待回款按销售 × 19 ÷ 30 × 33.89%。约 21 万慢销库存按全年不动处理。</p>
+      <details class="evidence" open>
+        <summary>情景 A 逐月明细 · 销售相对最近 30 天的比例来自 ABA 季节系数</summary>
+        <div class="scroll-x"><table>
+          <thead><tr><th>万元</th><th>1 月</th><th>2 月</th><th>3 月</th><th>4 月</th><th>5 月</th><th>6 月</th><th>7 月</th><th>8 月</th><th>9 月</th><th>10 月</th><th>11 月</th><th>12 月</th></tr></thead>
+          <tbody>
+            <tr><td>销售相对最近 30 天</td><td>0.96</td><td>0.89</td><td>0.87</td><td>0.86</td><td>0.83</td><td>0.85</td><td>0.88</td><td>0.91</td><td>0.91</td><td>0.82</td><td>0.92</td><td>1.14</td></tr>
+            <tr><td>销售（含新品）</td><td>93.7</td><td>86.8</td><td>84.2</td><td>88.3</td><td>90.1</td><td>96.5</td><td>104.6</td><td>113.6</td><td>118.2</td><td>111.1</td><td>129.6</td><td>168.0</td></tr>
+            <tr><td>当月现金</td><td class="num-bad">−13.89</td><td>10.63</td><td class="num-bad">−11.60</td><td class="num-bad">−8.39</td><td class="num-bad">−8.89</td><td class="num-bad">−6.89</td><td class="num-bad">−4.36</td><td class="num-bad">−2.01</td><td class="num-bad">−3.99</td><td class="num-bad">−6.09</td><td class="num-bad">−3.11</td><td>5.13</td></tr>
+            <tr class="sum-row"><td>月末余额</td><td class="num-bad">−3.89</td><td>6.75</td><td class="num-bad">−4.86</td><td class="num-bad">−13.25</td><td class="num-bad">−22.13</td><td class="num-bad">−29.03</td><td class="num-bad">−33.39</td><td class="num-bad">−35.40</td><td class="num-bad">−39.39</td><td class="num-bad">−45.48</td><td class="num-bad">−48.59</td><td class="num-bad">−43.46</td></tr>
+          </tbody>
+        </table></div>
+        <p class="note">季节系数按 ABA 产品词搜索量、以各产品近 30 天销售额加权，覆盖 93% 销售额。3—6 月和 10 月最淡；1 月因新年收纳需求下降不多。春节按补货配置停发：末班 01/16、节后首班 02/27，头程 47 天，1 月要多备约 3 周货，2 月停发不采购，现金回流。</p>
+      </details>
+      <div class="grid-2-eq">
+        <div>
+          <h3>推算说明了什么</h3>
+          <p><b>1 月先缺钱。</b> 春节前要提前付约 3 周采购，四种情景 1 月末均为负。1 月中旬前要备好约 15—20 万周转资金，例如授信或供应商账期。</p>
+          <p><b>淡季拉长失血。</b> 3—6 月销量最低，新品 4 月才开始贡献利润，固定费和新品首批从 1 月起全额发生。按近期利润率，上半年每月净流出约 6—9 万。</p>
+        </div>
+        <div>
+          <h3>留钱要靠利润率，不靠放量</h3>
+          <p><b>做到 310 万也只多约 9 万。</b> 靠放量做到 310 万，去季节月销售要从约 88 万涨到约 154 万，新增库存约 35 万、待回款约 30 万，抵掉了年度测算 73.99 万的大半。</p>
+          <p><b>销量不变时：</b>存量利润率提到约 19.3%，全年现金持平；提到约 25.3%（全年利润约 308 万），才能多留 60 万。</p>
+        </div>
+      </div>
+      <div class="callout warn"><strong>推算的局限。</strong> 季节系数来自搜索量，不是本店历史销量；期初现金只到 12 月 16 日；停发区间按补货配置，比「春节前后 15 天」更长；慢销库存若能清掉，现金会好一些。用 13 周现金表按实际收付逐周校正。</div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>存量利润率为什么从 21% 掉到 11%？</h2><span class="tag warn">约一半是旺季临时因素 · 持续变差约 3 个点</span></div>
+      <div>
+        <div>
+          <h3>把最近一期逐项还原到第一期</h3>
+          <div class="scroll-x">
+            <table><thead><tr><th>依次还原</th><th>利润率</th><th>影响</th><th class="left">性质</th></tr></thead>
+              <tbody>
+                <tr><td>11/12—12/11 实际</td><td>10.80%</td><td>—</td><td class="left"></td></tr>
+                <tr><td>① 去掉 FBA 旺季附加费</td><td>13.79%</td><td>+3.0 点</td><td class="left">临时，1/14 后恢复</td></tr>
+                <tr><td>② 售价回到第一期</td><td>16.82%</td><td>+3.0 点</td><td class="left">约 2/3 是黑五网一，其余为清货降价</td></tr>
+                <tr><td>③ 广告占比回到第一期</td><td>18.63%</td><td>+1.8 点</td><td class="left">持续</td></tr>
+                <tr><td>④ 退款占比回到第一期</td><td>19.13%</td><td>+0.5 点</td><td class="left">持续，1 月可能更高</td></tr>
+                <tr class="sum-row"><td>剩余差距 → 9/13—10/12 的 21.32%</td><td></td><td>+2.2 点</td><td class="left">主要是第一期缺成本虚高</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">订单估算口径，未扣仓储费、秒杀和优惠券费用。按第一期每款利润率套最近一期的销售结构，利润率为 21.5%，说明不是产品结构变了，而是每款自身在变差。三店都在下降：TZH 27.2% → 15.9%，LPH 18.7% → 7.6%，CZH 1.0% → −16.8%。</p>
+        </div>
+        <div>
+          <h3>五个原因</h3>
+          <p><b>FBA 旺季附加费。</b> 10/15—1/14 加收，最近一期按淡季费率重算多付约 2.84 万，单件 FBA 从 3.93 升到 4.70 美元。</p>
+          <p><b>降价和清货。</b> 按第一期售价少收约 4.23 万，其中黑五网一 6 天约 2.79 万。CZH 三款清货品合计利润从 +2,947 变成 −15,501 元，单独拉低全店约 1.9 个点。</p>
+          <p><b>广告加码。</b> 每 30 天广告费 6.28 万 → 9.08 万，ACOS 稳定在 28%—30%，广告带来的销售占比从 26% 升到 32%，更多销量靠买广告换来。</p>
+          <p><b>退款上升。</b> 占销售 6.06% → 6.84%，件数 478 → 645。退款按退款日记账，12 月销售的退款会集中到 1 月。</p>
+          <p><b>第一期算高了。</b> 第一期 7.8% 的销售来自缺采购成本的商品，账面利润率约 60%。只看成本齐全的商品，第一期是 18.05%。</p>
+        </div>
+      </div>
+      <details class="evidence">
+        <summary>变化最大的子体 · 三期金额（元），每期 30 天</summary>
+        <div class="scroll-x"><table>
+          <thead><tr><th>子 ASIN · 品名</th><th>售价（美元）</th><th>广告费</th><th>退款</th><th>预估利润</th><th class="left">原因</th></tr></thead>
+          <tbody>
+            <tr><td><a href="https://www.amazon.com/dp/B0CYCGY6NM" target="_blank" rel="noopener">B0CYCGY6NM</a> 战术笔记本 A5</td><td>19.67 / 19.99 / 8.76</td><td>826 / 794 / 4,953</td><td>116 / 464 / 348</td><td>191 / −469 / −13,488</td><td class="left">CZH 清货降价并加广告</td></tr>
+            <tr><td><a href="https://www.amazon.com/dp/B0HCZT8BMB" target="_blank" rel="noopener">B0HCZT8BMB</a> 新版 Aroma 2L 内胆</td><td>23.63 / 23.99 / 18.21</td><td>0 / 0 / 0</td><td>1,761 / 1,051 / 5,674</td><td>7,295 / 6,870 / 2,793</td><td class="left">降价，退款猛增待查</td></tr>
+            <tr><td><a href="https://www.amazon.com/dp/B0G91V37GH" target="_blank" rel="noopener">B0G91V37GH</a> Momcozy 12 件过滤器</td><td>25.99 / 25.99 / 22.77</td><td>0 / 4,532 / 4,774</td><td>302 / 427 / 724</td><td>7,406 / 1,700 / 2,278</td><td class="left">新开广告并降价</td></tr>
+            <tr><td><a href="https://www.amazon.com/dp/B0GYFDQ2CG" target="_blank" rel="noopener">B0GYFDQ2CG</a> Premier 黑白过滤套装 18 件</td><td>15.90 / 15.92 / 15.45</td><td>0 / 2,087 / 6,209</td><td>396 / 384 / 186</td><td>12,997 / 11,180 / 6,332</td><td class="left">广告从零加到 6 千</td></tr>
+            <tr><td><a href="https://www.amazon.com/dp/B0H5QCYCV4" target="_blank" rel="noopener">B0H5QCYCV4</a> 粉色 HDJ 瓶盖 2 件</td><td>12.66 / 12.86 / 12.77</td><td>41 / 4,771 / 8,225</td><td>1,282 / 1,584 / 3,243</td><td>1,329 / −264 / −2,714</td><td class="left">广告与退款同升</td></tr>
+            <tr><td><a href="https://www.amazon.com/dp/B0H4GQMV11" target="_blank" rel="noopener">B0H4GQMV11</a> 黑色三合一垫高块 2 件</td><td>9.96 / 9.90 / 9.86</td><td>3,447 / 3,190 / 8,488</td><td>522 / 585 / 1,102</td><td>3,429 / 490 / 445</td><td class="left">销量增，广告吃掉利润</td></tr>
+            <tr><td><a href="https://www.amazon.com/dp/B0GY94BD4W" target="_blank" rel="noopener">B0GY94BD4W</a> Zo3L 锅</td><td>25.85 / 25.63 / 25.20</td><td>0 / 0 / 128</td><td>2,425 / 5,434 / 3,886</td><td>11,024 / 4,427 / 2,365</td><td class="left">销量减半，退款偏高</td></tr>
+            <tr><td><a href="https://www.amazon.com/dp/B0GWDQVFQ2" target="_blank" rel="noopener">B0GWDQVFQ2</a> 旧版 AM2L 锅</td><td>22.28 / 21.95 / 11.49</td><td>190 / 0 / 0</td><td>7,568 / 4,406 / 771</td><td>8,364 / −1,698 / −513</td><td class="left">已停售，第一期缺成本虚高</td></tr>
+          </tbody>
+        </table></div>
+        <p class="note">粉色 HDJ 瓶盖、垫高块等在 12 月 9—11 日已调降出价，统计截至 12 月 11 日尚未反映。</p>
+      </details>
+      <div class="callout"><strong>对推算的影响。</strong> 第一期按完整成本约 18%，最近一期去掉旺季附加费和大促降价后约 15.8%，扣普票加价约 14.8%。逐月推算情景 A（13.96%）接近这一水平；情景 B（9.76%）把旺季临时因素当成常态，偏悲观。需要主动修的是广告、清货降价和退款，约 3 个点。</div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>年度测算：达到 60 万元现金目标，需要赚多少？</h2><a class="cta" href="2027经营利润与现金测算_2026-12-17.html">调整利润、人员和占款试算 →</a></div>
+      <div class="grid-2">
+        <div class="cash-bridge">
+          <div class="subhead">六人全年情景 · 人民币万元</div>
+          <div class="flow"><span>含票商品经营利润</span><div><i style="width:100%"></i></div><b>310.00</b></div>
+          <div class="flow"><span>扣固定费 126.00</span><div><i style="width:59.35%"></i></div><b>184.00</b></div>
+          <div class="flow"><span>预留所得税 9.20</span><div><i style="width:56.39%"></i></div><b>174.80</b></div>
+          <div class="flow"><span>提取 24、还本 10</span><div><i style="width:45.42%"></i></div><b>140.80</b></div>
+          <div class="flow"><span>扣成熟新品占款 48.81</span><div><i style="width:29.67%"></i></div><b>91.99</b></div>
+          <div class="flow final"><span>再扣在测占款 18.00</span><div><i style="width:23.87%"></i></div><b>73.99</b></div>
+          <p class="note">横条显示每步剩余金额。按正利润的 5% 简化预留所得税，实际需分主体核算。生活费、归还本金单列，均不冲减商品利润。</p>
+        </div>
+        <div class="answer">
+          <div class="subhead">六人全年 · 反推所需商品经营利润</div>
+          <div class="large">295.27 <small>万元 / 年</small></div>
+          <p>月均约需 <b>24.61 万元</b>。这一门槛假设存量销售不增、库存和待回款不变，即利润主要来自提高利润率。若靠放量做到 310 万，按月推算新增库存和待回款约 65 万，现金只多约 9 万。</p>
+          <p>若不增聘采购专员，五人预算下门槛约 <b>283.27 万元</b>，同样赚 310 万可多留 85.39 万。两种情景均含一名东莞仓管。</p>
+          <small>310 万是建议争取值。73.99 万未计存量增长占用的库存和回款，实际收支按银行流水核对。</small>
+        </div>
+      </div>
+      <div class="callout"><strong>商品经营利润怎么算？</strong> 销售收入扣除采购、包材、打包人工、头程、配送、佣金、广告、退货、仓储等全部商品直接成本，计入清仓损益。2027 年按实际含普票采购价，未拿到报价时才用未含票采购价 × 1.05。公司工资、场地、AI、利息、所得税另算。</div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>除当年成功新品外，还需要赚多少？</h2><span class="tag warn">达成现金目标每月差 8.04 万 · 争取 310 万每月差 9.27 万</span></div>
+      <div class="grid-2-eq">
+        <div>
+          <h3>月均利润对照</h3>
+          <div class="compare"><span>三店近 90 天月均估算</span><b>13.19 万</b></div>
+          <div class="meter"><i style="width:58.73%"></i></div>
+          <div class="compare"><span>达到新增现金 60 万所需月均净贡献</span><b>21.23 万</b></div>
+          <div class="meter"><i style="width:94.53%"></i></div>
+          <div class="compare"><span>达到全年商品利润 310 万所需月均净贡献</span><b>22.46 万</b></div>
+          <div class="meter target"><i style="width:100%"></i></div>
+          <p>全年 310 万减去新开发成功款贡献 40.50 万，剩余 <b>269.50 万</b>由其他商品承担，已包含普通盈利款贡献及失败款损失。若 81 个其余项目均各亏 500 元，其他商品扣这笔损失前应月均贡献 <b>22.80 万</b>。</p>
+          <p class="note">三店近 90 天订单估算利润 39.58 万，按三个 30 天折算。含旺季、缺价及部分仓储和促销等费用缺项。与含票结算的差距仅供识别风险。</p>
+        </div>
+        <div>
+          <h3>其他业务盈利不同，现金会差多少？</h3>
+          <div class="scroll-x">
+            <table><thead><tr><th>其他业务月均净贡献</th><th>全年商品利润</th><th>经营新增现金</th></tr></thead>
+              <tbody>
+                <tr><td>13.19 万</td><td>198.78 万</td><td class="num-bad">−31.67 万</td></tr>
+                <tr><td>18.00 万</td><td>256.50 万</td><td>23.17 万</td></tr>
+                <tr><td>20.00 万</td><td>280.50 万</td><td>45.97 万</td></tr>
+                <tr><td>约 21.23 万</td><td>295.27 万</td><td>60.00 万</td></tr>
+                <tr class="sum-row"><td>约 22.46 万</td><td>310.00 万</td><td>73.99 万</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">各行加上成功新品 40.50 万。末两行从目标倒推，先算后取整。其他资金变化暂按零，负数表示现金减少，实际还要检查何时缺钱。</p>
+          <p><b>先做利润拆解。</b>按父体核对销量、售价、退款与含票单件利润，单列可修复贡献、储备品增量和衰退损失。没有产品数据支撑的部分继续列作缺口。</p>
+        </div>
+      </div>
+      <details class="evidence">
+        <summary>查看近 90 天依据 · 最近三期每 30 天估算利润 18.28 → 11.02 → 10.28 万</summary>
+        <div class="scroll-x"><table>
+          <thead><tr><th>三店订单期间（2026 年）</th><th>销售额</th><th>扣已知货代后预估利润</th><th>缺货代价行数 / 组合数</th></tr></thead>
+          <tbody>
+            <tr><td>09-13 至 10-12</td><td>85.73 万</td><td>18.28 万</td><td>29 / 92</td></tr>
+            <tr><td>10-13 至 11-11</td><td>83.43 万</td><td>11.02 万</td><td>22 / 91</td></tr>
+            <tr><td>11-12 至 12-11</td><td>95.18 万</td><td>10.28 万</td><td>24 / 89</td></tr>
+            <tr class="sum-row"><td>90 天单独汇总</td><td>264.34 万</td><td>39.58 万</td><td>34 / 102</td></tr>
+          </tbody>
+        </table></div>
+        <p class="note">按店铺与子 ASIN 去重，34 个缺货代价的组合中另有 33 个缺其他成本，涉及预估利润约 7.16 万。实际少扣金额待补单据。团队尚未观察到稳定的衰退周期，按同一批父体逐月跟踪。若存量月均净贡献减少 1 万，按 5% 税率且仍盈利，全年现金约少 11.40 万。</p>
+      </details>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>销售增长后，平台待回款会占用多少现金？</h2><a href="2027经营利润与现金测算_2026-12-17.html#receivables">按输入参数复算 →</a></div>
+      <div class="grid-2-eq">
+        <div>
+          <h3>若全店综合利润率为 18%，还需留意回款时间</h3>
+          <p>全年商品利润 310 万，假设其他业务每月均匀贡献 22.46 万，12 月再加成功新品 8.10 万，月末对应的 30 天销售额约 169.77 万。</p>
+          <p>按原店铺 30 天销售 97.99 万、19 天到账和净回款比例 31.67%—36.11% 估算，年底待回款可能增加 <b>14.40—16.42 万</b>，已超过默认预算的 13.99 万余量。</p>
+        </div>
+        <div>
+          <div class="scroll-x"><table><thead><tr><th>综合利润率</th><th>需全年销售</th><th>新增待回款</th><th>经营新增现金</th></tr></thead>
+            <tbody>
+              <tr><td>15%</td><td>2,066.67 万</td><td>21.21—24.18 万</td><td>49.81—52.79 万</td></tr>
+              <tr class="sum-row"><td>18%</td><td>1,722.22 万</td><td>14.40—16.42 万</td><td>57.58—59.60 万</td></tr>
+              <tr><td>20%</td><td>1,550.00 万</td><td>10.99—12.53 万</td><td>61.46—63.00 万</td></tr>
+            </tbody></table></div>
+          <p class="note">各行是全店利润率假设，父体成功标准另算。固定利润及其他占款，只改变对应的销售规模及待回款。实际还需核对订单与结算差额、客户预留、供应商账期、存量扩仓等。</p>
+        </div>
+      </div>
+      <div class="callout warn"><b>先拿三家公司付款报表和银行到账记录核销。</b> 19 天和回款比例沿用历史估算。表内只扣年末相对年初新增的待回款，不整笔扣平台余额。已填入其他净占款的金额不再叠加。</div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>团队和费用预算</h2><small>当前四人 · 五人含必配仓管 · 六人再加可选采购专员</small></div>
+      <div class="grid-2">
+        <div class="scroll-x">
+          <table><thead><tr><th>人民币万元</th><th>五人全年</th><th>六人全年</th></tr></thead>
+            <tbody>
+              <tr><td>现有四人工资 / 月</td><td>4.50</td><td>4.50</td></tr>
+              <tr><td>东莞仓管 / 月</td><td>1.00</td><td>1.00</td></tr>
+              <tr><td>采购专员 / 月</td><td>—</td><td>1.00</td></tr>
+              <tr><td>AI 技术 / 月</td><td>1.50</td><td>1.50</td></tr>
+              <tr><td>房租水电含新增仓库 / 月</td><td>2.50</td><td>2.50</td></tr>
+              <tr class="sum-row"><td>月固定费用 / 年固定费用</td><td>9.50 / 114</td><td>10.50 / 126</td></tr>
+              <tr><td>1—5 月每月含提取及还本</td><td>13.50</td><td>14.50</td></tr>
+              <tr><td>6—12 月每月含提取</td><td>11.50</td><td>12.50</td></tr>
+              <tr class="sum-row"><td>全年固定费、提取及还本</td><td>148.00</td><td>160.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h3>人员安排与现金支出</h3>
+          <p>老板兼运营，现有 3 名运营、1 名技术。四人月工资合计按 4.5 万预算，不从工资中扣社保。单位另付的社保等如有发生需另列。打包人工计入商品采购成本，先核实 ERP 有无足额归集。</p>
+          <p>东莞新仓至少配 1 名仓管，采购专员视业务需要增聘。两岗各按月综合成本上限 1 万元计，均含五险一金。按实际到岗月重算。AI 与场地按当前预算，额外增长单列。</p>
+          <p>每月生活费提取 2 万。2027 年 1—5 月每月还旧债本金 2 万，5 月底前还清 10 万。左表未含采购、头程、税款和利息。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>每月 12 个新父体，何时贡献利润？</h2><small>按开发批次跟踪，父体去重 · 第四个月起按成熟水平模拟</small></div>
+      <div class="grid-2">
+        <div class="scroll-x">
+          <table><thead><tr><th>截至季末</th><th>累计开发</th><th>预计已成熟成功</th><th>当季利润</th><th>季末月利润</th></tr></thead>
+          <tbody>
+            <tr><td>一季度</td><td>36</td><td>0</td><td>0.00 万</td><td>0.00 万</td></tr>
+            <tr><td>二季度</td><td>72</td><td>9</td><td>5.40 万</td><td>2.70 万</td></tr>
+            <tr><td>三季度</td><td>108</td><td>18</td><td>13.50 万</td><td>5.40 万</td></tr>
+            <tr class="sum-row"><td>四季度</td><td>144</td><td>27</td><td>21.60 万</td><td>8.10 万</td></tr>
+          </tbody></table>
+          <p class="note">按团队经验，成功率至少 25%，成功父体平均月赚 3,000 元。每批预计 3 个成功，每批月贡献 0.90 万。全年各批成熟后约 36 个成功，合计年化 129.60 万。当年只计 40.50 万。</p>
+        </div>
+        <div>
+          <h3>把成熟利润和在测投入分开</h3>
+          <p>从零开发到正常出单通常 2—3 个月。假设正常出单当月即达到平均盈利水平，滞后 2 / 3 / 4 个月时，当年成功款利润分别为 <b>49.50 / 40.50 / 32.40 万</b>。若仍需爬坡，利润还会推迟。</p>
+          <p>年底 27 个成熟成功父体按约 1.81 万元 / 个占用 48.81 万。另 36 个在测父体，按每个 5,000 元已付未回收测算 18 万。合计 <b>66.81 万</b>。成熟款首批投入已包含其中。</p>
+          <p class="note">按每月恰好 12 个父体、平均每个首批投入 5,000 元，月投入 6 万、全年 72 万。开发量增加时另计。年度现金测算只扣净占款增量，费用化支出已进利润。其他可补款及退出款剩余库存、平台应收和供应商账期另计。</p>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div id="tab-parents" class="tab-pane">
+    <section class="panel">
+      <div class="panel-head"><h2>父体考核开发结果，子体决定下一笔补货</h2><a href="父体经营与资金复核_2026-12-17.csv" download>下载 23 个父体的核算表 ↓</a></div>
+      <div class="grid-3">
+        <div class="policy-card"><span class="subhead">年内结算 · 扩大核算范围</span><h3>26 个子体 → 23 个父体</h3>纳入同父体下其他变体，共 36 个子体，含放弃款。销售 315.28 万，调整毛利 66.47 万，合计毛利率 21.08%。</div>
+        <div class="policy-card"><span class="subhead">按父体合计金额判定</span><h3>19 个过线 · 3 个未过 · 1 个待核</h3>年内调整毛利率严格超过 18% 且有货代价。样本从已达标子体筛出，不能据此推算全公司新品成功率。</div>
+        <div class="policy-card"><span class="subhead">采购成本增加 5% 的压力测试</span><h3>仍过线 15 个 · 4 个跌破</h3>按库存采购单价 × 年内销量估算加价，其余项目不变。2026 年只按实际已开票批次入账，单独核查 1 个缺价父体。</div>
+      </div>
+      <div class="callout"><strong>为什么合并变体？</strong> HDJ 瓶盖父体 <a href="https://www.amazon.com/dp/B0H4B7HPX4" target="_blank" rel="noopener">B0H4B7HPX4</a> 的米白款赚 8,076 元，粉色款亏 8,322 元。四款合计只赚 1,640 元，利润率 1.58%。复盘整项投入，补货时分别核算每个颜色。</div>
+      <div class="filter-bar parent-controls">
+        <label>检索 <input id="parent-search" type="search" placeholder="中文名、父或子 ASIN" autocomplete="off"></label>
+        <label>店铺 <select id="parent-shop"><option value="">全部</option><option>TZH</option><option>LPH</option></select></label>
+        <label>范围 <select id="parent-status"><option value="">全部父体</option><option value="passed">年内过线</option><option value="lost">加价后跌破</option><option value="keep">加价后仍过线</option><option value="below">年内未过</option><option value="missing">年内缺价</option><option value="recent">近期缺项</option></select></label>
+        <label>排序 <select id="parent-order"><option value="profit">年内毛利从高到低</option><option value="invoicedStock">含票占用从高到低</option><option value="monthlyProfit">近 90 天月均利润从高到低</option><option value="margin">年内利润率从高到低</option></select></label>
+        <button class="pill-btn" id="parent-reset">清除筛选</button>
+      </div>
+      <div id="parent-summary" class="subhead" aria-live="polite"></div>
+      <div class="scroll-x parent-scroll"><table id="parent-table">
+        <thead><tr><th>父体与变体 · 点击展开</th><th>年内销售</th><th>调整毛利</th><th>年内利润率</th><th>采购 +5%</th><th>近 90 天<br>每 30 天利润</th><th>平均占款</th><th>含票占款</th><th>年内与模拟</th></tr></thead>
+        <tbody id="parent-rows"></tbody></table></div>
+      <p class="note">表内金额单位为元。用金额合计后相除，不对各款利润率做算术平均。4 个父体近期订单费用有缺项，利润留待核对。年内缺价行保留已知毛利，不列入过线统计。<a href="父体复核子体明细_2026-12-17.csv" download>下载全部 36 个子体明细 ↓</a></p>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>按历史样本估算，每个成熟父体约占用 1.81 万元</h2><small>2026-09-13 至 12-11 · 库存和订单同窗观察</small></div>
+      <div class="grid-2-eq">
+        <div>
+          <div class="scroll-x"><table><thead><tr><th>每父体日均金额（元）</th><th>原成本</th><th>全含票模拟</th></tr></thead>
+            <tbody><tr><td>国内、在途及在仓采购</td><td>14,191.21</td><td>14,900.77</td></tr>
+            <tr><td>已下单采购</td><td>925.02</td><td>971.27</td></tr>
+            <tr><td>在途及在仓头程</td><td>2,204.34</td><td>2,204.34</td></tr>
+            <tr class="sum-row"><td>合计</td><td>17,320.57</td><td>18,076.38</td></tr></tbody>
+          </table></div>
+          <p class="note">用 27 个历史版本补齐 90 天，缺日沿用前值，按 12 月 16 日参考成本重估。已下单按全部占款模拟，未核付款状态。国内库存不计头程。在途、预留、可售等已含在 FBA 总数，不能再加一次。</p>
+        </div>
+        <div>
+          <h3>同时看利润率、月利润和占款</h3>
+          <p>库存资金月回报率＝同期每 30 天商品经营利润 ÷ 平均库存资金占用。假设每月赚 3,000 元、占用 18,076 元，回报率约 <b>16.60%</b>。这项指标不含应收回款、公司固定费或所得税。</p>
+          <p>样本含票占款中位数为 13,480.67 元。仅取模拟后仍过线的 15 个父体，均值为 18,496.56 元。用历史日均占款估计年末数，需按实际库存更新。</p><p>用最近两期结算加最新含票补货价重算。超过 10% 才有补货资格，再比较回款速度、加急费、退货和断货损失。资金紧张时优先保障利润贡献可靠、回款快的款。</p>
+        </div>
+      </div>
+      <div class="callout warn"><strong>白卡牌运输套装 <a href="https://www.amazon.com/dp/B0GYF9RK5Y" target="_blank" rel="noopener">B0GYF9RK5Y</a> · 较重占款案例，单独列示。</strong> 90 天含已下单平均占款 2.16—2.41 万，区间来自头程另列的待核税金。三个 30 天销量 166 → 245 → 274 件，预估利润率 24.23% → 15.95% → 12.38%。若每件 3.56 元税金另付，末期约 9.67%。核实税单后再判断是否补货，普票加价和进口税分开核算。</div>
+      <p><strong>库存占款的临界值。</strong> 若全年利润 310 万，六人配置及其他假设不变，27 个成熟父体平均占款超过 <b>23,259 元</b>就难以留足 60 万。把白卡牌运输套装的历史高值 24,133.50 元代入，全年经营新增现金约 <b>57.64 万</b>。<a href="2027经营利润与现金测算_2026-12-17.html#stockCases">对照不同占款情景 →</a></p>
+    </section>
+  </div>
+  <div id="tab-overview" class="tab-pane">
+    <div class="grid-2">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>1. 年内订单销售额 731.75 万元</h2>
+          <small>店铺订单快照 · 截至美西 12 月 11 日，末月仅前 11 天</small>
+        </div>
+        <div class="scroll-x">
+          <div class="month-chart" id="sales-chart"></div>
+        </div>
+        <div class="callout" style="margin-top:12px">
+          <strong>1 月 34.25 万，11 月 96.44 万。</strong> 原店铺快照近 30 天销售 97.99 万，本地逐日订单为 95.18 万，差约 2.81 万，待核刷新时间及订单状态。订单和结算截止日、收入确认方式不同，差额不能当作待回款。
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>2. 结算毛利能覆盖多少提取？</h2>
+          <small>12 月 16 日历史测算 · 万元 · 固定费按 11 + 16/31 个月</small>
+        </div>
+        <div class="wf-list">
+          <div class="wf-row">
+            <span>结算原表毛利润</span>
+            <div class="wf-track"><div class="wf-fill" style="width:93%;background:#1b6e7a"></div></div>
+            <strong>+107.94</strong>
+          </div>
+          <div class="wf-row">
+            <span>+ 加回 FBA 国际物流</span>
+            <div class="wf-track"><div class="wf-fill" style="width:8%;background:#2a9d8f"></div></div>
+            <strong class="num-ok">+8.09</strong>
+          </div>
+          <div class="wf-row">
+            <span>− 扣除已知单品货代费</span>
+            <div class="wf-track"><div class="wf-fill" style="width:24%;background:#d97706"></div></div>
+            <strong class="num-bad">−25.98</strong>
+          </div>
+          <div class="wf-row" style="font-weight:700">
+            <span>= 调整后毛利（12.27%）</span>
+            <div class="wf-track"><div class="wf-fill" style="width:78%;background:#0d7a5f"></div></div>
+            <strong class="num-ok">90.05</strong>
+          </div>
+          <div class="wf-row">
+            <span>− 旧估固定费（7 万/月）</span>
+            <div class="wf-track"><div class="wf-fill" style="width:70%;background:#64748b"></div></div>
+            <strong>−80.61</strong>
+          </div>
+          <div class="wf-row">
+            <span>− 三公司独立所得税准备</span>
+            <div class="wf-track"><div class="wf-fill" style="width:3%;background:#64748b"></div></div>
+            <strong>−1.25</strong>
+          </div>
+          <div class="wf-row" style="font-weight:700">
+            <span>= 估算税后净利润</span>
+            <div class="wf-track"><div class="wf-fill" style="width:8%;background:#0f3847"></div></div>
+            <strong>8.19</strong>
+          </div>
+          <div class="wf-row">
+            <span>− 老板生活费提取（2万/月）</span>
+            <div class="wf-track"><div class="wf-fill" style="width:21%;background:#b8332a"></div></div>
+            <strong class="num-bad">−23.03</strong>
+          </div>
+          <div class="wf-row" style="font-weight:700">
+            <span>= 利润与提取之差</span>
+            <div class="wf-track"><div class="wf-fill" style="width:14%;background:#b8332a"></div></div>
+            <strong class="num-bad">−14.84</strong>
+          </div>
+        </div>
+        <p style="margin:10px 0 0;font-size:12.5px;color:var(--muted)">
+          以上沿用 12 月 16 日费用估计，<strong>−14.84 万是利润覆盖差额</strong>。实际现金还取决于存货、应收应付、注资及还款。2027 年人员和普票预算不倒推全年。
+        </p>
+      </section>
+    </div>
+
+    <div class="callout warn"><b>结算仍需补证。</b> 47 款 1,396 件未扣缺失货代费，另列税金约 3.12 万待核。历史结算按最新货代参考价扣减。2026 年普票仅按实际执行批次调整，打包人工核实是否入账，不将成本差额重复扣除。</div>
+    <section class="panel">
+      <div class="panel-head">
+        <h2>3. 227 行年内结算明细的利润分布</h2>
+        <small>110 个低于 10% 的有销量子体合计贡献约 3,881 元 · 四舍五入后分项或有尾差</small>
+      </div>
+      <div class="scroll-x">
+        <table class="recent">
+          <thead>
+            <tr>
+              <th>商品分层（子 ASIN 口径）</th>
+              <th>款数/行数</th>
+              <th>结算销售额（万元）</th>
+              <th>占总销售</th>
+              <th>调整后毛利（万元）</th>
+              <th>占总毛利</th>
+              <th>层内加权毛利率</th>
+              <th class="left">经营定性与实况说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="sum-row">
+              <td>A 层｜在售未放弃达标款（≥18%）</td>
+              <td>26 款</td>
+              <td>272.52</td>
+              <td>37.12%</td>
+              <td class="num-ok">+62.73</td>
+              <td>69.66%</td>
+              <td class="num-ok">23.02%</td>
+              <td class="left">TZH 19 款、LPH 7 款。组内前十毛利 47.26 万，占三店 52.47%。</td>
+            </tr>
+            <tr>
+              <td>B 层｜已停售/标放弃的历史达标款</td>
+              <td>19 款</td>
+              <td>18.32</td>
+              <td>2.50%</td>
+              <td class="num-ok">+5.12</td>
+              <td>5.69%</td>
+              <td>27.96%</td>
+              <td class="left">含 14 款停售（其中 CZH 两款沙蜡木碗为正常款断货在途，各 150 件）+ 5 款在售标放弃尾货</td>
+            </tr>
+            <tr>
+              <td>C 层｜中腰部（10%—18%）及缺价待核正利款</td>
+              <td>39 款</td>
+              <td>156.28</td>
+              <td>21.29%</td>
+              <td>+21.99</td>
+              <td>24.42%</td>
+              <td>14.07%</td>
+              <td class="left">含 4 款距 18% 不足 2 个百分点的近线主力款（合计毛利 9.28 万）及缺货代待补价款</td>
+            </tr>
+            <tr>
+              <td>D 层｜微利款（0% ≤ 毛利率 &lt; 10%）</td>
+              <td>31 款</td>
+              <td>154.89</td>
+              <td>21.10%</td>
+              <td>+9.06</td>
+              <td>10.06%</td>
+              <td>5.85%</td>
+              <td class="left">其中 20 款仍在库存表，占用约 15.90 万。</td>
+            </tr>
+            <tr>
+              <td>E 层｜有销量亏损款（调整后 &lt; 0%）</td>
+              <td>79 款</td>
+              <td>132.06</td>
+              <td>17.99%</td>
+              <td class="num-bad">−8.68</td>
+              <td class="num-bad">−9.64%</td>
+              <td class="num-bad">−6.57%</td>
+              <td class="left">其中 24 款仍在库存表，占用约 12.09 万。先查继续销售可回收的现金。</td>
+            </tr>
+            <tr>
+              <td>F 层｜年内零销量净费用行</td>
+              <td>33 行</td>
+              <td>0.00</td>
+              <td>0.00%</td>
+              <td class="num-bad">−0.18</td>
+              <td class="num-bad">−0.20%</td>
+              <td>—</td>
+              <td class="left">仓储、退款尾差或历史残留费用（合计 −¥1,831.50）</td>
+            </tr>
+            <tr class="sum-row">
+              <td>三店合计</td>
+              <td>227 行</td>
+              <td>734.07</td>
+              <td>100.00%</td>
+              <td>90.05</td>
+              <td>100.00%</td>
+              <td>12.27%</td>
+              <td class="left">D+E+F 共 143 行合计流水 286.95 万（占 39.1%），正负相抵约余 +0.20 万元毛利</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 三店对比 + 资金盘点 -->
+    <div class="grid-2-eq">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>4. 三家公司年内利润对比</h2>
+          <small>旧预算按销售额分摊 80.61 万共同费用，税务不跨主体抵亏</small>
+        </div>
+        <div class="scroll-x">
+          <table>
+            <thead>
+              <tr>
+                <th>店铺/主体</th>
+                <th>结算销售</th>
+                <th>调整毛利</th>
+                <th>调整毛利率</th>
+                <th>估算税前利润</th>
+                <th>原达标子体</th>
+                <th>近30天日销</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>CZH（一号店）</strong></td>
+                <td>182.00 万</td>
+                <td>4.47 万</td>
+                <td class="num-bad">2.46%</td>
+                <td class="num-bad">−15.52 万</td>
+                <td class="num-bad">0 款</td>
+                <td>$390</td>
+              </tr>
+              <tr>
+                <td><strong>TZH（二号店）</strong></td>
+                <td>252.11 万</td>
+                <td>39.89 万</td>
+                <td class="num-ok">15.82%</td>
+                <td class="num-ok">+12.20 万</td>
+                <td class="num-ok">19 款</td>
+                <td>$2,879</td>
+              </tr>
+              <tr>
+                <td><strong>LPH（三号店）</strong></td>
+                <td>299.96 万</td>
+                <td>45.70 万</td>
+                <td class="num-ok">15.23%</td>
+                <td class="num-ok">+12.76 万</td>
+                <td class="num-ok">7 款</td>
+                <td>$1,680</td>
+              </tr>
+              <tr class="sum-row">
+                <td>合计</td>
+                <td>734.07 万</td>
+                <td>90.05 万</td>
+                <td>12.27%</td>
+                <td>+9.44 万</td>
+                <td>26 款</td>
+                <td>$4,949</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin:10px 0 0;font-size:12.8px;color:var(--muted)">
+          TZH、LPH 分别预留所得税约 0.61 万和 0.64 万。CZH 分摊后为负，停止经营能省多少需另核可避免费用。日销取原店铺订单快照，单位为美元。
+        </p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>5. 12 月 16 日库存与回款估算</h2>
+          <small>91 款 30,032 件｜近 30 天覆盖约 87 天，近 90 天约 96 天</small>
+        </div>
+        <div class="scroll-x">
+          <table>
+            <thead>
+              <tr>
+                <th>店铺</th>
+                <th>国内仓</th>
+                <th>在途/接收中</th>
+                <th>FBA 在仓</th>
+                <th>库存合计</th>
+                <th>另列已下单</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>CZH</strong></td>
+                <td>0.81 万</td>
+                <td>3.59 万</td>
+                <td>7.65 万</td>
+                <td>12.05 万</td>
+                <td>0.00 万</td>
+              </tr>
+              <tr>
+                <td><strong>TZH</strong></td>
+                <td>6.73 万</td>
+                <td>9.48 万</td>
+                <td>18.07 万</td>
+                <td>34.28 万</td>
+                <td>0.86 万</td>
+              </tr>
+              <tr>
+                <td><strong>LPH</strong></td>
+                <td>2.10 万</td>
+                <td>18.16 万</td>
+                <td>8.15 万</td>
+                <td>28.41 万</td>
+                <td>2.40 万</td>
+              </tr>
+              <tr class="sum-row">
+                <td>合计</td>
+                <td>9.64 万</td>
+                <td>31.23 万</td>
+                <td>33.87 万</td>
+                <td>74.74 万</td>
+                <td>3.26 万</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin:10px 0 0;font-size:12.8px;color:var(--muted)">
+          采购约 65.26 万、已知头程约 9.48 万。48 款超过 90 天用量，占 39.13 万，超出部分约 17.31 万含春节备货。按 19 天估待到账 19.65—22.41 万，尚未核销。约 95 万经营净资产受未核应付及跌价影响。
+        </p>
+      </section>
+    </div>
+
+    <!-- 重点商品交互速查 -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>6. 重点子体与全店毛利排名</h2>
+        <small>12 月 16 日快照 · 近 30 天销量截至 12 月 11 日，执行前刷新</small>
+      </div>
+      <div class="filter-bar" id="prod-filters">
+        <button class="pill-btn active" data-pfilter="urgent">5 款优先核上架</button>
+        <button class="pill-btn" data-pfilter="freeze">3 款暂缓新采购 · 占用 10.22 万</button>
+        <button class="pill-btn" data-pfilter="near">4 款接近 18%</button>
+        <button class="pill-btn" data-pfilter="rank">全店毛利前十 · 占 59.12%</button>
+        <button class="pill-btn" data-pfilter="top">原达标组前十 · 占 52.47%</button>
+      </div>
+      <div class="scroll-x">
+        <table id="focus-prod-table">
+          <thead>
+            <tr>
+              <th>店铺</th>
+              <th class="left">商品中文名与子 ASIN</th>
+              <th>标签</th>
+              <th>年内调整毛利率</th>
+              <th>年内调整毛利</th>
+              <th>近30天销量</th>
+              <th>可售 / 在途 / 国内</th>
+              <th class="left">建议核对事项</th>
+            </tr>
+          </thead>
+          <tbody id="focus-prod-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="tab-problems" class="tab-pane">
+    <section class="panel">
+      <div class="panel-head"><h2>六项优先复核事项</h2><small>金额和库存有截止日，执行前先刷新</small></div>
+      <div class="issue-grid">
+        <article class="issue-card sev-high">
+          <div class="issue-head"><h3>01　存量利润能否持续？</h3><span class="tag bad">月结</span></div>
+          <p>原 26 款子体在两个连续 30 天窗口，订单估算销售额从 41.24 万升到 49.91 万，预估利润却从 8.41 万降到 8.33 万，利润率从 20.40% 降到 16.69%。</p>
+          <div class="issue-evidence">10 月 13 日至 11 月 11 日对比 11 月 12 日至 12 月 11 日。退款净支出从 3.02 万增至 4.09 万。退款日期可能晚于下单日，不能据此认定质量原因。</div>
+          <div class="issue-action">三店整体拆解见「利润与现金」页：约一半是 FBA 旺季附加费和黑五降价，持续变差约 3 个点来自广告、清货降价和退款。运营逐父体复核广告增量、退款原因与售价，用最近两期正式结算验证。</div>
+        </article>
+        <article class="issue-card sev-high">
+          <div class="issue-head"><h3>02　公司的钱够不够付下一笔款？</h3><span class="tag bad">每周</span></div>
+          <p>12 月 16 日银行现金 10 万，原外债 10 万分五期到期。净现金为零仍有流动资金，能否周转取决于每家公司的收付款时间。</p>
+          <div class="issue-evidence">额外已下单 1,380 件约 3.26 万，已付和尾款日期待核。六人情景前五个月每月已知支出 14.5 万，还要支付采购、货代等费用。春节末班 01/16 前多备约 3 周货，按月推算 1 月末余额约 −4 至 −7 万。</div>
+          <div class="issue-action">按主体滚动预测 13 周，未来四周看逐日最低余额。回款晚一轮仍有缺口时，先谈账期、调批量、延后额外扩量，提前审查融资。</div>
+        </article>
+        <article class="issue-card sev-med">
+          <div class="issue-head"><h3>03　哪些库存值得继续投入？</h3><span class="tag warn">每两周</span></div>
+          <p>110 个年内微利或亏损子体中，44 个仍在库存表，成本约 28 万。若静态剔除全部 110 个，综合毛利率会升至 20.05%，毛利额却从 90.05 万降到 89.67 万。</p>
+          <div class="issue-evidence">六件装 Kee 垫 <a href="https://www.amazon.com/dp/B0G2BL89SH">B0G2BL89SH</a> 年内毛利率 16.93%，贡献 6.18 万，排全店第三。盘点可售仅约 5.9 天，应核 720 件在途衔接。</div>
+          <div class="issue-action">新采购必须先过含票后 &gt;10% 门槛，再按预期利润与占款排序。存货按未来净回收额决策，账面成本无法直接变成现金。</div>
+        </article>
+        <article class="issue-card sev-med">
+          <div class="issue-head"><h3>04　CZH 的新品储备有多少尚未验证？</h3><span class="tag warn">首批前</span></div>
+          <p>30 个储备父体、39 个子体中有 10 个子体已在库存表。9 个已有结算销量，合计售出 379 件、销售 2.89 万、调整毛利约 −5,622 元，另有两款缺货代价。</p>
+          <div class="issue-evidence">织物收纳盒套装 <a href="https://www.amazon.com/dp/B0HSVNK28F">B0HSVNK28F</a> 项目参考成本 83 元 / 套，100 套仅采购就需 8,300 元，需重核组件报价及批量。储备项目不能一律按 100—200 件下单。</div>
+          <div class="issue-action">按已售、已发、待发、重做、退出登记。保持每月采购连续，用合格项目补足计划，同一父体不重复计数。</div>
+        </article>
+        <article class="issue-card sev-high">
+          <div class="issue-head"><h3>05　含票成本会不会重复扣？</h3><span class="tag bad">逐批核单</span></div>
+          <p>采购占历史销售 20.87%，若未含票采购全部加价 5%，同等结构下整体利润率约降 1.04 个百分点。2026 年近期才开始执行，实际影响必须逐批确定。</p>
+          <div class="issue-evidence">第 48 周 69 款有销量商品的 ERP 采购成本约 4.38 万，参考采购价乘销量约 5.10 万。退货冲回、历史采购价、包材及人工都可能造成差额。</div>
+          <div class="issue-action">2027 年优先用含票成交价，无价时暂按未含票采购 × 1.05。普票加价、进口税、企业所得税分开核算，人工及包材只扣一次。</div>
+        </article>
+        <article class="issue-card sev-med">
+          <div class="issue-head"><h3>06　增加人员和融资能创造多少收益？</h3><span class="tag warn">决策前</span></div>
+          <p>东莞仓至少配 1 名仓管。采购专员按上限全年增加 12 万元，在其余条件不变且利润可抵税时，年度现金测算减少 11.40 万元。</p>
+          <div class="issue-evidence">供应商按含票总价、质量、最小起订量、账期和交期比较。开票调查表记录的是供应条件，最终以合同、发票和付款为准。</div>
+          <div class="issue-action">增聘前量化降本、质量损失、释放工时和账期收益。借款前核新增经营收益、息费和压力下偿还来源。三公司分开核税和验收。</div>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <div id="tab-roadmap" class="tab-pane">
+    <section class="panel">
+      <div class="panel-head"><h2>健康经营 · 每月看六个信号</h2><small>全部来自已确认的规则 · 连续两个月不达标先查因再扩量</small></div>
+      <div class="scroll-x">
+        <table class="wrap">
+          <thead><tr><th class="left">看什么</th><th class="left">健康的信号</th><th class="left">怎么查</th></tr></thead>
+          <tbody>
+            <tr><td><b>利润够不够</b></td><td>商品经营利润月均达到 <b>24.61 万</b>（达标线），争取 <b>25.83 万</b>，且不连续下滑；增量优先来自利润率。近期订单估算约 13.19 万，最先盯</td><td>月结拆成存量销量、单件利润、退出损失、储备转入和新品贡献</td></tr>
+            <tr><td><b>现金会不会断</b></td><td>1 月中旬前备好约 15—20 万周转；13 周表无未安排的缺口日，按月推算的余额走势不比计划差</td><td>每周滚动，月底对银行实际余额</td></tr>
+            <tr><td><b>钱压在哪里</b></td><td>成熟父体平均占款：利润 295 万时不超过约 <b>1.81 万元</b>，310 万时约 2.33 万元；存量库存和待回款增速不明显快于销售</td><td>每月看库存、在途、已下单和平台待回款</td></tr>
+            <tr><td><b>产品守不守规则</b></td><td>父体 &gt;18% 才算成功，子体 &gt;10% 才补货，失败父体亏损争取 ≤500 元</td><td>每两周复查子体，按批次验收父体</td></tr>
+            <tr><td><b>新品有没有效</b></td><td>每月至少 12 个父体，同批到期成功率 ≥25%，成功款月均约 3,000 元</td><td>同批到期父体一起统计，在测单列</td></tr>
+            <tr><td><b>债务是否按时还</b></td><td>1—5 月每月还本 2 万，5 月底旧债清零，新债按合同还本付息</td><td>每次还款留回单</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout"><strong>年底分配含在 60 万内。</strong> 不另加利润目标。可分金额不超过当年经营新增现金，并先扣公司跨年需留存的现金；留存底线等 13 周表积累几个月实际收付后再定。三家公司分别核可分配利润，有累计亏损的先弥补，分红的个人所得税另核。</div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>2027 年执行规则</h2><a href="三店经营与还款行动清单_2026-12-16.md">查看负责人、核销方法与货件档案 →</a></div>
+      <div class="grid-3">
+        <div class="policy-card"><h3>开发持续 · 每月 ≥12 个父体</h3><ul>
+          <li>全年至少 144 个。优先非季节、长期稳定需求，核对产品真实吸引力、同质化、侵权及合规风险。</li>
+          <li>首批全费用按平均每父体 5,000 元以内编预算，含全部变体。按报价、最低起订量和现金周期调整件数。</li>
+          <li>开发到正常出单通常 2—3 个月。建议从首次可售起第 60 天复查，缺货或样本不足时注明复验日。</li>
+        </ul></div>
+        <div class="policy-card"><h3>成功与补货分开判断</h3><ul>
+          <li>父体含票商品经营利润率 <b>&gt;18%</b> 才算成功。含所有变体损益，按同批到期项目统计成功率。</li>
+          <li>子体含票经营利润率 <b>&gt;10%</b> 才评估补货。恰好 10% 不补，恰好 18% 仍未达成功标准。</li>
+          <li>按未舍入数据判断。立项时分别列出正常和不利情景的利润率、单件利润及占款，月结时复验。</li>
+        </ul></div>
+        <div class="policy-card"><h3>失败项目 · 争取损失 ≤500 元</h3><ul>
+          <li>预计最终损益＝已发生损益＋剩余库存处置净回款－剩余账面成本。净回款扣除后续仓储和处置费。每个父体合计判断。</li>
+          <li>建议在 200 / 300 / 400 元分别查因、拟退出方案、比较处置净回收额，达到 500 元立即复盘。</li>
+          <li>未达成功线的普通盈利款单列。不得把所有未达标款都记亏，也不得把实际超额亏损截成 500 元。</li>
+        </ul></div>
+        <div class="policy-card"><h3>现金优先 · 正常运转</h3><ul>
+          <li>按三家公司分别排 13 周，比较正常回款与延后一轮，不预设固定银行余额下限。</li>
+          <li>保障成熟款正常补货和新品连续采购。资金偏紧先缩批、分期付款、谈账期，推迟额外扩张。</li>
+          <li>春节末班 01/16 前要多付约 3 周采购，1 月中旬前落实约 15—20 万周转资金。</li>
+          <li>验收看银行余额增量，扣新债净流入和新增股东注资，保留原 10 万元还本影响。</li>
+          <li>年底分配从 60 万里出，次年结算和银行对账齐备后定额，三家公司分别核可分配利润。</li>
+        </ul></div>
+        <div class="policy-card"><h3>有回报才融资</h3><ul>
+          <li>允许合理融资。逐笔列明借款主体、用途、额度、综合费率、最迟回款日及还款来源。</li>
+          <li>比较有无融资两种情景的增量利润和最低余额，测算延迟回款及需求下降风险。</li>
+          <li>只将已落实资金纳入排款，不靠贷款粉饰留存现金。利息、手续费等照实扣除。</li>
+        </ul></div>
+        <div class="policy-card"><h3>双仓与财税管理</h3><ul>
+          <li>建议现有场地处理首发和前 1—2 次补货，稳定复购后移交东莞仓，仓管负责验收、账实及调拨。</li>
+          <li>各主体跟踪滚动申报销售，建议 350 万提醒、400 万做准备。按实际登记及出口业务核实 500 万标准与 9810 适用条件。</li>
+          <li>全面按含普票采购经营。是否转专票、能否退税须单独核凭证，未核实的退税不进预算。</li>
+        </ul></div>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-head">
+        <h2>分阶段行动清单 · 22 项</h2>
+        <small><span id="ms-storage">勾选仅保存在本机浏览器，与历史清单分开。以业务凭证验收。</span></small>
+      </div>
+
+      <div class="progress-wrap">
+        <strong id="ms-stat" style="font-size:13.5px;white-space:nowrap">已完成 0 / 22 项（0%）</strong>
+        <div class="progress-track"><div class="progress-bar" id="ms-bar"></div></div>
+        <button class="pill-btn reset-btn" id="ms-reset" style="padding:4px 10px;font-size:12px">重置勾选</button>
+      </div>
+
+      <div class="filter-bar" id="ms-filters">
+        <button class="pill-btn active" data-mfilter="all">全部阶段（22 项）</button>
+        <button class="pill-btn" data-mfilter="p0">12 月下旬（5 项）</button>
+        <button class="pill-btn" data-mfilter="q1">2027 Q1｜1—3 月（5 项）</button>
+        <button class="pill-btn" data-mfilter="q2">2027 Q2｜4—6 月（4 项）</button>
+        <button class="pill-btn" data-mfilter="q3">2027 Q3｜7—9 月（4 项）</button>
+        <button class="pill-btn" data-mfilter="q4">2027 Q4｜10—12 月（4 项）</button>
+      </div>
+
+      <div id="milestone-container"></div>
+    </section>
+  </div>
+
+  <div id="tab-audit" class="tab-pane">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>1. 预算、行动和底表</h2>
+        <small>原始结算与盘点截至 2026 年 12 月 16 日</small>
+      </div>
+      <div class="scroll-x">
+        <table class="wrap">
+          <thead>
+            <tr>
+              <th class="left">文件</th>
+              <th class="left">核心内容与用途</th>
+              <th class="left">使用时需注意的口径边界</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><a href="README.md">经营决策记录</a></td><td>2027 年经营规则、假设与复算方法</td><td>区分已确认的条件和待验证的目标</td></tr>
+            <tr><td><a href="2027经营利润与现金测算_2026-12-17.html">2027 经营利润与现金测算</a></td><td>调整全年利润、人员、研发、营运占款和融资</td><td>默认六人全年，未录入实际银行流水</td></tr>
+            <tr><td><a href="三店经营与还款行动清单_2026-12-16.md">经营与还款行动清单</a></td><td>负责人、清仓、货件、核销凭证</td><td>历史库存和签收情况须刷新</td></tr>
+            <tr><td><a href="13周现金滚动模板.csv" download>13 周现金模板 ↓</a></td><td>三公司 × 两种回款情景，按周填表</td><td>空白代表未知，CSV 无公式，按清单核算</td></tr>
+            <tr><td><a href="父体经营与资金复核_2026-12-17.csv" download>23 个父体汇总 ↓</a></td><td>年内、全含票模拟、近期估算、长期库存</td><td>原 26 个子体关联的父体，不能外推成功率</td></tr>
+            <tr><td><a href="父体复核子体明细_2026-12-17.csv" download>36 个变体明细 ↓</a></td><td>采购价、销量、利润和库存</td><td>缺项按核对事项追溯</td></tr>
+            <tr><td><a href="年初至今结算利润复核_2026-12-16.html">年内 227 行结算复核</a></td><td>查原始毛利、国际物流、已知货代</td><td>旧现金推演未计足费用</td></tr>
+            <tr><td><a href="毛利率18pct达标商品_2026-12-16.html">原 18% 达标子体</a></td><td>历史年内 ≥18% 筛选及子 ASIN 复制</td><td>新标准按父体严格超过 18%</td></tr>
+            <tr><td><a href="三店库存与现金测算_2026-12-16.html">三店库存盘点</a></td><td>91 款库存、已下单及慢销</td><td>见下表头程和税金差异</td></tr>
+            <tr><td><a href="2026-12-16决策底稿.md">12 月 16 日讨论底稿</a></td><td>早期现金、日销、三年目标等假设</td><td>保留当日记录，执行看本版</td></tr>
+            <tr><td><a href="三家公司费用税金与还款测算_2026-12-16.html">原 24 个月扩张模型</a></td><td>回看 2027—2028 扩张情景</td><td>历史固定费假设，合并现金、按销售同步扩大占用</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>2. 历史底稿的口径差异</h2>
+        <small>阅读原文件夹时请结合以下 6 条核验结论，避免决策误判</small>
+      </div>
+      <div class="scroll-x">
+        <table class="wrap">
+          <thead>
+            <tr>
+              <th class="left">核对项</th>
+              <th class="left">历史口径</th>
+              <th class="left">交叉核验结果与订正说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="left"><strong>1. 三公司资金池假设</strong></td>
+              <td class="left">原版还款测算页曾写“未假设三家公司可自由调拨资金”</td>
+              <td class="left"><span class="tag bad">口径冲突</span> 旧模型分公司估税、合计现金，可能掩盖单一主体的资金缺口。历史页已标明限制，实操分账户排款。</td>
+            </tr>
+            <tr>
+              <td class="left"><strong>2. 2027 年最大资金缺口</strong></td>
+              <td class="left">旧底稿 §8 写“2027 年 4 月缺约 53.85 万元，2028 年 4 月缺约 100.37 万元”</td>
+              <td class="left"><span class="tag warn">易误导</span> −53.85 万仅为 1—5 月还本期低点。同一模型下 2027-07 为 −71.66 万，<strong>2027-10 达当年峰值缺口 −92.52 万</strong></td>
+            </tr>
+            <tr>
+              <td class="left"><strong>3. 库存表 vs 结算表头程口径</strong></td>
+              <td class="left">库存表写“7 款共 1,679 件头程缺失”，总库存 74.74 万</td>
+              <td class="left"><span class="tag bad">跨表不一致</span> Premier 活性炭过滤片 <a href="https://www.amazon.com/dp/B0GYF7WK58" target="_blank" rel="noopener">B0GYF7WK58</a>（1,029 件）利润表已有货代费 ¥1.44 但库存表按 0 计（漏 ¥1,482，按参考价补齐后仍有 6 款 650 件待核）。而 四件装手柄绳 <a href="https://www.amazon.com/dp/B0GCCRNMHK" target="_blank" rel="noopener">B0GCCRNMHK</a> 与 白卡牌运输套装 <a href="https://www.amazon.com/dp/B0GYF9RK5Y" target="_blank" rel="noopener">B0GYF9RK5Y</a> 的待核税金（约 1.23 万）被计入库存成本却未扣主口径毛利</td>
+            </tr>
+            <tr>
+              <td class="left"><strong>4. 第 48 周回款差额 $8,552.58</strong></td>
+              <td class="left">旧底稿 §3 写“第 48 周两者差 8,552.58 美元，原因待核”</td>
+              <td class="left"><span class="tag warn">待核销</span> 第 43—47 周可见项目差为零。第 48 周有 44 款出现差额，TZH $6,908.22、LPH $1,644.36。周表缺独立国际物流列，费用归因及常态回款率需核对付款报表和银行实收。</td>
+            </tr>
+            <tr>
+              <td class="left"><strong>5. CZH 最早可见订单日</strong></td>
+              <td class="left">旧底稿 §1 写“CZH 可见订单最早到 2025 年 7 月 25 日”</td>
+              <td class="left"><span class="tag info">细节修正</span> 2025-07-25 仅为 get_asin_sales 的 earliest 标记。get_store_sales 中 CZH 最早可见订单为 <strong>2025-06-26</strong>（完整同步自 2025-12-22 起）</td>
+            </tr>
+            <tr>
+              <td class="left"><strong>6. §1 早期粗算 11.39% / 673.33 万</strong></td>
+              <td class="left">按 30% 成本、90 天周转、60% 回款、15 天粗算得 11.39% / 673.33 万</td>
+              <td class="left"><span class="tag warn">算式不自洽</span> 按句中参数标准 360 天均摊应为 10.83% / 740 万（按 Q4=2,600 万算为 12.83% / 500 万），原数隐含 866.67 万占用，已被新模型替代无需再引用</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <footer>水东三店 · 2026 年 12 月经营复盘　｜　历史金额按 1 美元折 6.6 元　｜　<a href="README.md">核算说明</a></footer>
+</main>
+<script id="parent-data" type="application/json">
+[
+  {
+    "shop": "LPH",
+    "parent": "B0H4YNP2PK",
+    "name": "Gra 收纳包",
+    "children": [
+      "B0G2BR58FK",
+      "B0H4Z1VCGS"
+    ],
+    "childNames": [
+      "Gra收纳包",
+      "Gra收纳包 两件装"
+    ],
+    "flags": [
+      "缺成本",
+      "近90天缺货代单价"
+    ],
+    "revenue": 486328.45800000004,
+    "profit": 112277.274,
+    "margin": 0.23086716837779622,
+    "missing": false,
+    "soldCost": 92975.51,
+    "stressedMargin": 0.22130824698726553,
+    "purchaseStock": 24794.631444444447,
+    "orderedStock": 143.14666666666665,
+    "freightStock": 4270.488888888889,
+    "stock": 29208.267000000003,
+    "invoicedStock": 30455.15590555556,
+    "recentRevenue": 104716.85399999999,
+    "recentProfit": null,
+    "recentMissing": true,
+    "recentMargin": null,
+    "monthlyProfit": null
+  },
+  {
+    "shop": "TZH",
+    "parent": "B0H73PHRYM",
+    "name": "玩偶支架",
+    "children": [
+      "B0FL2BPTB5",
+      "B0FL2CZBH4"
+    ],
+    "childNames": [
+      "TZH-6PCS玩偶支架",
+      "TZH-12PCS玩偶支架"
+    ],
+    "flags": [
+      "缺成本",
+      "近90天缺货代单价"
+    ],
+    "revenue": 469263.366,
+    "profit": 88460.216,
+    "margin": 0.18850867638365787,
+    "missing": false,
+    "soldCost": 134899.88,
+    "stressedMargin": 0.17413509751792558,
+    "purchaseStock": 22029.973555555556,
+    "orderedStock": 0,
+    "freightStock": 993.5190222222224,
+    "stock": 23023.49257777778,
+    "invoicedStock": 24124.991255555557,
+    "recentRevenue": 60248.49599999999,
+    "recentProfit": null,
+    "recentMissing": true,
+    "recentMargin": null,
+    "monthlyProfit": null
+  },
+  {
+    "shop": "LPH",
+    "parent": "B0H8KLF3MM",
+    "name": "Premier 过滤套装及过滤片",
+    "children": [
+      "B0GYF5796P",
+      "B0GYF5YXXG",
+      "B0GYF7WK58",
+      "B0GYFDQ2CG"
+    ],
+    "childNames": [
+      "18PcsPremier活性炭过滤片",
+      "18PcsPremier黑方块海绵",
+      "12PcsPremier活性炭过滤片",
+      "18PcsPremier黑白过滤套装"
+    ],
+    "flags": [
+      "库存缺头程，补用已发布货代价"
+    ],
+    "revenue": 298849.45200000005,
+    "profit": 75821.416,
+    "margin": 0.2537110759031942,
+    "missing": false,
+    "soldCost": 80251.48000000001,
+    "stressedMargin": 0.2402843355389522,
+    "purchaseStock": 54094.879555555555,
+    "orderedStock": 7081.937777777777,
+    "freightStock": 5213.7219000000005,
+    "stock": 66390.53923333334,
+    "invoicedStock": 69449.38010000001,
+    "recentRevenue": 221476.86,
+    "recentProfit": 44342.674,
+    "recentMissing": false,
+    "recentMargin": 0.20021357535952064,
+    "monthlyProfit": 14780.891333333333
+  },
+  {
+    "shop": "TZH",
+    "parent": "B0GWFHTRCX",
+    "name": "Aroma 5L锅",
+    "children": [
+      "B0GWFHTRCX"
+    ],
+    "childNames": [
+      "Aroma 5L锅"
+    ],
+    "flags": [],
+    "revenue": 229523.184,
+    "profit": 51795.516,
+    "margin": 0.22566572621265135,
+    "missing": false,
+    "soldCost": 37396.8,
+    "stressedMargin": 0.21751909820142615,
+    "purchaseStock": 22969.493333333336,
+    "orderedStock": 1441.6000000000001,
+    "freightStock": 7675.9039999999995,
+    "stock": 32086.997333333333,
+    "invoicedStock": 33307.551999999996,
+    "recentRevenue": 155576.12399999998,
+    "recentProfit": 37172.274,
+    "recentMissing": false,
+    "recentMargin": 0.23893302548146786,
+    "monthlyProfit": 12390.758
+  },
+  {
+    "shop": "LPH",
+    "parent": "B0G91V37GH",
+    "name": "12pcs过滤器momcozy",
+    "children": [
+      "B0G91V37GH"
+    ],
+    "childNames": [
+      "12pcs过滤器momcozy"
+    ],
+    "flags": [],
+    "revenue": 244502.544,
+    "profit": 48232.408,
+    "margin": 0.19726750982190192,
+    "missing": false,
+    "soldCost": 96532.8,
+    "stressedMargin": 0.1775268563258794,
+    "purchaseStock": 55177.806666666664,
+    "orderedStock": 1841.6666666666667,
+    "freightStock": 2663.182222222222,
+    "stock": 59682.65555555555,
+    "invoicedStock": 62533.62922222222,
+    "recentRevenue": 96571.59599999999,
+    "recentProfit": 11383.617999999999,
+    "recentMissing": false,
+    "recentMargin": 0.11787749681593747,
+    "monthlyProfit": 3794.5393333333327
+  },
+  {
+    "shop": "LPH",
+    "parent": "B0FY2WZLGG",
+    "name": "10PcsB硅胶嘴",
+    "children": [
+      "B0FY2WZLGG"
+    ],
+    "childNames": [
+      "10PcsB硅胶嘴"
+    ],
+    "flags": [],
+    "revenue": 183889.926,
+    "profit": 39235.27,
+    "margin": 0.21336280270187283,
+    "missing": false,
+    "soldCost": 46018.5,
+    "stressedMargin": 0.2008502901893603,
+    "purchaseStock": 12966.983333333334,
+    "orderedStock": 825,
+    "freightStock": 823.2594444444443,
+    "stock": 14615.242777777778,
+    "invoicedStock": 15304.841944444444,
+    "recentRevenue": 53934.011999999995,
+    "recentProfit": 6700.508000000001,
+    "recentMissing": false,
+    "recentMargin": 0.12423529701443314,
+    "monthlyProfit": 2233.5026666666668
+  },
+  {
+    "shop": "LPH",
+    "parent": "B0G8Z3K3WZ",
+    "name": "沙拉罐收纳袋",
+    "children": [
+      "B0FWC7WNCB",
+      "B0G8XXCJ2X"
+    ],
+    "childNames": [
+      "沙拉罐收纳袋",
+      "2pcs沙拉罐收纳袋"
+    ],
+    "flags": [],
+    "revenue": 209305.14,
+    "profit": 39209.42600000001,
+    "margin": 0.18733140523925979,
+    "missing": false,
+    "soldCost": 33597,
+    "stressedMargin": 0.17930556316008295,
+    "purchaseStock": 7085.7411111111105,
+    "orderedStock": 493.06666666666666,
+    "freightStock": 1494.6656666666668,
+    "stock": 9073.473444444446,
+    "invoicedStock": 9452.413833333334,
+    "recentRevenue": 47808.09,
+    "recentProfit": -1408.0600000000004,
+    "recentMissing": false,
+    "recentMargin": -0.029452337460040768,
+    "monthlyProfit": -469.35333333333347
+  },
+  {
+    "shop": "TZH",
+    "parent": "B0H36KW9N8",
+    "name": "2Pcs洗洁精瓶",
+    "children": [
+      "B0H36KW9N8"
+    ],
+    "childNames": [
+      "2Pcs洗洁精瓶"
+    ],
+    "flags": [],
+    "revenue": 109120.77,
+    "profit": 27913.684,
+    "margin": 0.255805416329082,
+    "missing": false,
+    "soldCost": 14729.5,
+    "stressedMargin": 0.2490562429132419,
+    "purchaseStock": 11787.852222222224,
+    "orderedStock": 1592.111111111111,
+    "freightStock": 3544.758011111111,
+    "stock": 16924.721344444446,
+    "invoicedStock": 17593.719511111114,
+    "recentRevenue": 79780.14,
+    "recentProfit": 21364.416,
+    "recentMissing": false,
+    "recentMargin": 0.2677911570473554,
+    "monthlyProfit": 7121.472000000001
+  },
+  {
+    "shop": "TZH",
+    "parent": "B0GY94BD4W",
+    "name": "Zo3L锅",
+    "children": [
+      "B0GY94BD4W"
+    ],
+    "childNames": [
+      "Zo3L锅"
+    ],
+    "flags": [],
+    "revenue": 109438.692,
+    "profit": 23304.468,
+    "margin": 0.21294541787834967,
+    "missing": false,
+    "soldCost": 17806.58,
+    "stressedMargin": 0.20481000449091624,
+    "purchaseStock": 11584.510666666667,
+    "orderedStock": 992.3555555555556,
+    "freightStock": 2962.88,
+    "stock": 15539.746222222222,
+    "invoicedStock": 16168.589533333334,
+    "recentRevenue": 72901.95,
+    "recentProfit": 17815.829999999998,
+    "recentMissing": false,
+    "recentMargin": 0.24438070586589247,
+    "monthlyProfit": 5938.61
+  },
+  {
+    "shop": "TZH",
+    "parent": "B0HCZT8BMB",
+    "name": "新-Aroma 2L",
+    "children": [
+      "B0HCZT8BMB"
+    ],
+    "childNames": [
+      "新-Aroma 2L"
+    ],
+    "flags": [],
+    "revenue": 72041.97,
+    "profit": 20674.374,
+    "margin": 0.28697679977379853,
+    "missing": false,
+    "soldCost": 10146.5,
+    "stressedMargin": 0.2799347241614853,
+    "purchaseStock": 9376.15888888889,
+    "orderedStock": 872.1777777777779,
+    "freightStock": 1932.8533333333335,
+    "stock": 12181.190000000002,
+    "invoicedStock": 12693.606833333335,
+    "recentRevenue": 68875.29,
+    "recentProfit": 16958.586,
+    "recentMissing": false,
+    "recentMargin": 0.24622162752418175,
+    "monthlyProfit": 5652.862
+  },
+  {
+    "shop": "TZH",
+    "parent": "B0H7JQCJ61",
+    "name": "TG3L内胆",
+    "children": [
+      "B0H7JQCJ61"
+    ],
+    "childNames": [
+      "TG3L内胆"
+    ],
+    "flags": [],
+    "revenue": 84385.422,
+    "profit": 18975.036,
+    "margin": 0.22486154065805347,
+    "missing": false,
+    "soldCost": 13698.1,
+    "stressedMargin": 0.21674515060196062,
+    "purchaseStock": 11268.307777777778,
+    "orderedStock": 913.7777777777778,
+    "freightStock": 3028.88,
+    "stock": 15210.965555555555,
+    "invoicedStock": 15820.069833333333,
+    "recentRevenue": 82967.016,
+    "recentProfit": 19888.841999999997,
+    "recentMissing": false,
+    "recentMargin": 0.23971986650695012,
+    "monthlyProfit": 6629.613999999999
+  },
+  {
+    "shop": "TZH",
+    "parent": "B0H7SJHR4W",
+    "name": "100个键盘轴",
+    "children": [
+      "B0H7SJHR4W"
+    ],
+    "childNames": [
+      "100个键盘轴"
+    ],
+    "flags": [
+      "订单估算与库存采购单价不同"
+    ],
+    "revenue": 74373.552,
+    "profit": 17651.784,
+    "margin": 0.23733953166577282,
+    "missing": false,
+    "soldCost": 20992.079999999998,
+    "stressedMargin": 0.22322693421984205,
+    "purchaseStock": 24395.435444444443,
+    "orderedStock": 0,
+    "freightStock": 3285.966666666667,
+    "stock": 27681.40211111111,
+    "invoicedStock": 28901.173883333333,
+    "recentRevenue": 70747.182,
+    "recentProfit": 13628.022,
+    "recentMissing": false,
+    "recentMargin": 0.19262989160472851,
+    "monthlyProfit": 4542.674
+  },
+  {
+    "shop": "TZH",
+    "parent": "B0H45JL95Q",
+    "name": "4色风扇叶",
+    "children": [
+      "B0H45JL95Q"
+    ],
+    "childNames": [
+      "4色风扇叶"
+    ],
+    "flags": [],
+    "revenue": 31955.682,
+    "profit": 15433.62,
+    "margin": 0.4829695075824074,
+    "missing": false,
+    "soldCost": 1421.2,
+    "stressedMargin": 0.48074580289039054,
+    "purchaseStock": 1188.3422222222223,
+    "orderedStock": 78.22222222222223,
+    "freightStock": 117.535,
+    "stock": 1384.0994444444445,
+    "invoicedStock": 1447.4276666666667,
+    "recentRevenue": 23249.489999999998,
+    "recentProfit": 12149.946,
+    "recentMissing": false,
+    "recentMargin": 0.5225897858404637,
+    "monthlyProfit": 4049.982
+  },
+  {
+    "shop": "TZH",
+    "parent": "B0H8P8FNRP",
+    "name": "黑色垫高块（两种高度）",
+    "children": [
+      "B0H4GQMV11",
+      "B0H4GRQNW5",
+      "B0H4GSWH3T"
+    ],
+    "childNames": [
+      "2Pcs3IN黑垫高块",
+      "4Pcs3IN黑垫高块",
+      "4Pcs2IN黑垫高块"
+    ],
+    "flags": [],
+    "revenue": 110121.264,
+    "profit": 12343.974,
+    "margin": 0.11209437261817119,
+    "missing": false,
+    "soldCost": 15995.84,
+    "stressedMargin": 0.10483154279812844,
+    "purchaseStock": 12870.589333333335,
+    "orderedStock": 898.8666666666666,
+    "freightStock": 2325.6293333333333,
+    "stock": 16095.085333333334,
+    "invoicedStock": 16783.558133333336,
+    "recentRevenue": 97695.18000000001,
+    "recentProfit": 8817.338,
+    "recentMissing": false,
+    "recentMargin": 0.09025356215117265,
+    "monthlyProfit": 2939.1126666666664
+  },
+  {
+    "shop": "TZH",
+    "parent": "B0H8M2M3PP",
+    "name": "ebike链条",
+    "children": [
+      "B0H8M2M3PP"
+    ],
+    "childNames": [
+      "ebike链条"
+    ],
+    "flags": [],
+    "revenue": 32513.184,
+    "profit": 11762.388,
+    "margin": 0.361772873428822,
+    "missing": false,
+    "soldCost": 5341.6,
+    "stressedMargin": 0.35355835958729853,
+    "purchaseStock": 6159.701111111112,
+    "orderedStock": 971.2,
+    "freightStock": 2389.2400000000002,
+    "stock": 9520.141111111114,
+    "invoicedStock": 9876.68616666667,
+    "recentRevenue": 28818.503999999997,
+    "recentProfit": 8748.786,
+    "recentMissing": false,
+    "recentMargin": 0.30358224007741696,
+    "monthlyProfit": 2916.262
+  },
+  {
+    "shop": "TZH",
+    "parent": "B0FQNYHWP1",
+    "name": "6PcsKpop支架",
+    "children": [
+      "B0FQNYHWP1"
+    ],
+    "childNames": [
+      "6PcsKpop支架"
+    ],
+    "flags": [],
+    "revenue": 58219.722,
+    "profit": 11575.992,
+    "margin": 0.19883282850440268,
+    "missing": false,
+    "soldCost": 13403.94,
+    "stressedMargin": 0.18732131699289117,
+    "purchaseStock": 3757.556,
+    "orderedStock": 269.8666666666667,
+    "freightStock": 198.59466666666665,
+    "stock": 4226.017333333333,
+    "invoicedStock": 4427.388466666666,
+    "recentRevenue": 17604.377999999997,
+    "recentProfit": 1638.786,
+    "recentMissing": false,
+    "recentMargin": 0.09308968484998449,
+    "monthlyProfit": 546.2620000000001
+  },
+  {
+    "shop": "TZH",
+    "parent": "B0H7JL7WTR",
+    "name": "CO3L内胆",
+    "children": [
+      "B0H7JL7WTR"
+    ],
+    "childNames": [
+      "CO3L内胆"
+    ],
+    "flags": [],
+    "revenue": 52656.45,
+    "profit": 11472.45,
+    "margin": 0.21787359383323412,
+    "missing": false,
+    "soldCost": 7617.5,
+    "stressedMargin": 0.21064038688517744,
+    "purchaseStock": 7470.074444444445,
+    "orderedStock": 492.44444444444446,
+    "freightStock": 1877.68,
+    "stock": 9840.19888888889,
+    "invoicedStock": 10238.324833333334,
+    "recentRevenue": 42753.744,
+    "recentProfit": 11259.474,
+    "recentMissing": false,
+    "recentMargin": 0.2633564442917561,
+    "monthlyProfit": 3753.158
+  },
+  {
+    "shop": "TZH",
+    "parent": "B0H6V2TXYM",
+    "name": "VPP斜挎带",
+    "children": [
+      "B0H6V2TXYM"
+    ],
+    "childNames": [
+      "VPP斜挎带"
+    ],
+    "flags": [],
+    "revenue": 48081.924,
+    "profit": 10579.386,
+    "margin": 0.22002834162792656,
+    "missing": false,
+    "soldCost": 7955.820000000001,
+    "stressedMargin": 0.2117551493987637,
+    "purchaseStock": 7111.855555555556,
+    "orderedStock": 200.07777777777778,
+    "freightStock": 812,
+    "stock": 8123.933333333333,
+    "invoicedStock": 8489.53,
+    "recentRevenue": 38287.458,
+    "recentProfit": 9333.154,
+    "recentMissing": false,
+    "recentMargin": 0.24376530821137304,
+    "monthlyProfit": 3111.0513333333333
+  },
+  {
+    "shop": "TZH",
+    "parent": "B0H5RKCN5B",
+    "name": "HD扭盖器",
+    "children": [
+      "B0H5RKCN5B"
+    ],
+    "childNames": [
+      "HD扭盖器"
+    ],
+    "flags": [],
+    "revenue": 44817.102,
+    "profit": 9348.486,
+    "margin": 0.20859193439147405,
+    "missing": false,
+    "soldCost": 2790.48,
+    "stressedMargin": 0.2054787478226504,
+    "purchaseStock": 2101.2444444444445,
+    "orderedStock": 82.13333333333334,
+    "freightStock": 982.3999999999999,
+    "stock": 3165.7777777777774,
+    "invoicedStock": 3274.9466666666663,
+    "recentRevenue": 27305.783999999996,
+    "recentProfit": 7531.2,
+    "recentMissing": false,
+    "recentMargin": 0.2758096965829658,
+    "monthlyProfit": 2510.4
+  },
+  {
+    "shop": "TZH",
+    "parent": "B0H6XHGMTD",
+    "name": "毛毡抽屉收纳套装",
+    "children": [
+      "B0H6XH6KNV",
+      "B0H6XH6RLN"
+    ],
+    "childNames": [
+      "浅灰毛毡套",
+      "深灰毛毡套"
+    ],
+    "flags": [
+      "缺头程，库存仅计采购",
+      "库存采购价按ERP暂估",
+      "订单估算与库存采购单价不同",
+      "近90天缺货代单价"
+    ],
+    "revenue": 43395.858,
+    "profit": 8692.202,
+    "margin": 0.20030026828827763,
+    "missing": true,
+    "soldCost": 3241.6099999999997,
+    "stressedMargin": null,
+    "purchaseStock": 3405.3473111111107,
+    "orderedStock": 193.93555555555554,
+    "freightStock": 1067.36,
+    "stock": 4666.642866666666,
+    "invoicedStock": 4846.60701,
+    "recentRevenue": 32406.726,
+    "recentProfit": null,
+    "recentMissing": true,
+    "recentMargin": null,
+    "monthlyProfit": null
+  },
+  {
+    "shop": "TZH",
+    "parent": "B0H4GWP6S4",
+    "name": "黑色垫高块（两种件数）",
+    "children": [
+      "B0H4GTCBH2",
+      "B0H4GWDVHD"
+    ],
+    "childNames": [
+      "4Pcs黑垫高块",
+      "8Pcs黑垫高块"
+    ],
+    "flags": [],
+    "revenue": 50616.918,
+    "profit": 7228.692,
+    "margin": 0.14281177688455865,
+    "missing": false,
+    "soldCost": 5101.200000000001,
+    "stressedMargin": 0.13777275020972238,
+    "purchaseStock": 3925.684444444445,
+    "orderedStock": 421.7777777777778,
+    "freightStock": 1283.0600000000002,
+    "stock": 5630.522222222224,
+    "invoicedStock": 5847.895333333335,
+    "recentRevenue": 42836.838,
+    "recentProfit": 7930.75,
+    "recentMissing": false,
+    "recentMargin": 0.18513854827473492,
+    "monthlyProfit": 2643.5833333333335
+  },
+  {
+    "shop": "TZH",
+    "parent": "B0H4B7HPX4",
+    "name": "HDJ 瓶盖",
+    "children": [
+      "B0H4BBYVR9",
+      "B0H5QB58R6",
+      "B0H5QCYCV4",
+      "B0H5W4HJGM"
+    ],
+    "childNames": [
+      "2Pcs黑HDJ瓶盖",
+      "2Pcs深蓝HDJ瓶盖",
+      "2Pcs粉HDJ瓶盖",
+      "2Pcs米白HDJ瓶盖"
+    ],
+    "flags": [
+      "缺成本",
+      "近90天缺货代单价"
+    ],
+    "revenue": 103480.938,
+    "profit": 1639.525999999999,
+    "margin": 0.015843748923110836,
+    "missing": false,
+    "soldCost": 12673.5,
+    "stressedMargin": 0.009720157349172838,
+    "purchaseStock": 9800.466666666667,
+    "orderedStock": 1470,
+    "freightStock": 1646.677333333333,
+    "stock": 12917.144,
+    "invoicedStock": 13480.667333333333,
+    "recentRevenue": 80418.492,
+    "recentProfit": null,
+    "recentMissing": true,
+    "recentMargin": null,
+    "monthlyProfit": null
+  },
+  {
+    "shop": "TZH",
+    "parent": "B0H25MK5M8",
+    "name": "4PcsEBIKE避震罩",
+    "children": [
+      "B0H25MK5M8"
+    ],
+    "childNames": [
+      "4PcsEBIKE避震罩"
+    ],
+    "flags": [],
+    "revenue": 5934.06,
+    "profit": 1116.936,
+    "margin": 0.1882245882245882,
+    "missing": false,
+    "soldCost": 1440,
+    "stressedMargin": 0.1760912427579094,
+    "purchaseStock": 1075.2,
+    "orderedStock": 0,
+    "freightStock": 109.6704,
+    "stock": 1184.8704,
+    "invoicedStock": 1238.6304,
+    "recentRevenue": 2307.6899999999996,
+    "recentProfit": 321.5919999999999,
+    "recentMissing": false,
+    "recentMargin": 0.139356672690006,
+    "monthlyProfit": 107.1973333333333
+  }
+]
+</script>
+<script>
+  const $ = id => document.getElementById(id);
+  const nav = document.querySelector("nav.tabs");
+  function showChapter(jump) {
+    const tab = document.querySelector('nav.tabs a[href="#' + (location.hash.slice(1).match(/^[a-z]+$/)?.[0] || 'budget') + '"]') || nav.querySelector('a');
+    for (const link of nav.querySelectorAll('a')) {
+      link.classList.toggle('active', link === tab);
+      if (link === tab) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
+    }
+    for (const pane of document.querySelectorAll('.tab-pane')) pane.classList.toggle('active', pane.id === 'tab-' + tab.hash.slice(1));
+    if (jump) {
+      const active = document.querySelector('.tab-pane.active');
+      active.style.setProperty('--tabs-height', nav.offsetHeight + 'px');
+      active.scrollIntoView?.({block:'start'});
+    }
+  }
+  nav.addEventListener('click', event => {
+    if (event.target.closest('a')?.hash === location.hash) showChapter(true);
+  });
+  window.addEventListener('hashchange', () => showChapter(true));
+  showChapter(Boolean(location.hash));
+
+  const parents = JSON.parse($('parent-data').textContent);
+  const num = value => value == null ? '待核' : value.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const pct = value => value == null ? '待核' : num(value*100)+'%';
+  const passed = row => !row.missing && row.margin > .18;
+  const tests = {
+    passed,
+    below: row => !row.missing && !passed(row),
+    keep: row => row.stressedMargin > .18,
+    lost: row => passed(row) && row.stressedMargin != null && row.stressedMargin <= .18,
+    missing: row => row.missing,
+    recent: row => row.recentMissing
+  };
+  function showParents() {
+    const shop = $('parent-shop').value, status = $('parent-status').value;
+    const q = $('parent-search').value.trim().toLowerCase(), field = $('parent-order').value;
+    const chosen = parents.filter(row => (!shop || shop === row.shop) && (!status || tests[status](row))
+      && [row.name, row.parent, ...row.children, ...row.childNames].join(' ').toLowerCase().includes(q));
+    chosen.sort((a,b) => (b[field] ?? -Infinity) - (a[field] ?? -Infinity));
+    const total = key => chosen.reduce((v, row) => v + row[key], 0);
+    const n = chosen.length;
+    $('parent-summary').textContent = n ? n+' 个父体 · 年内已知毛利 ¥'+num(total('profit'))+
+      ' · 加权 '+pct(total('profit')/total('revenue'))+' · 含票后每父体平均占用 ¥'+num(total('invoicedStock')/n) : '没有匹配的父体，请调整筛选条件。';
+    const body = $('parent-rows');
+    body.replaceChildren();
+    for (const row of chosen) {
+      const tr = body.insertRow();
+      const cell = value => { const td = tr.insertCell(); td.textContent = value; return td; };
+      const details = document.createElement('details');
+      const summary = document.createElement('summary');
+      summary.textContent = row.name + '（' + row.children.length + '）';
+      const caption = document.createElement('span');
+      caption.textContent = row.shop + ' · ' + row.parent;
+      summary.append(caption);
+      details.append(summary);
+      row.children.forEach((asin,i) => {
+        const link = document.createElement('a');
+        link.href = 'https://www.amazon.com/dp/' + asin;
+        link.target = '_blank'; link.rel = 'noopener';
+        link.textContent = row.childNames[i] + ' ' + asin + ' ↗';
+        details.append(link);
+      });
+      const note = document.createElement('p');
+      note.textContent = '日均已下单采购 ¥'+num(row.orderedStock)+'。'+row.flags.join('、');
+      details.append(note);
+      cell('').append(details);
+      cell(num(row.revenue));cell(num(row.profit));cell(pct(row.margin)+(row.missing?' *':''));
+      cell(pct(row.stressedMargin));cell(num(row.monthlyProfit));cell(num(row.stock));cell(num(row.invoicedStock));
+      const tag = document.createElement('span');
+      const [style,label] = row.missing ? ['neutral','缺价待核'] : tests.lost(row) ? ['warn','加价后跌破']
+        : passed(row) ? ['ok','仍过线'] : ['bad','年内未过'];
+      tag.className = 'tag '+style;
+      tag.textContent = label;
+      cell('').append(tag);
+    }
+  }
+  $('parent-search').oninput = showParents;
+  for (const id of ['shop','order','status']) $('parent-'+id).onchange = showParents;
+  $('parent-reset').onclick = () => {
+    for (const select of document.querySelectorAll('.parent-controls select')) select.selectedIndex=0;
+    $('parent-search').value='';
+    showParents();
+  };
+  showParents();
+
+  // 2026 年订单月度销售额
+  const monthsData = [
+    ['1月', 34.25, false], ['2月', 42.88, false], ['3月', 50.40, false], ['4月', 49.88, false],
+    ['5月', 52.47, false], ['6月', 56.50, false], ['7月', 71.02, false], ['8月', 73.62, false],
+    ['9月', 83.46, false], ['10月', 85.60, false], ['11月', 96.44, false], ['12月前11天', 35.23, true]
+  ];
+  const maxSale = 100;
+  document.getElementById('sales-chart').innerHTML = monthsData.map(([m, v, part]) => {
+    const h = Math.max(8, Math.round((v / maxSale) * 120));
+    return `<div class="m-col" title="${m}：${v.toFixed(2)} 万元">
+      <div class="m-val">${v.toFixed(1)}</div>
+      <div class="m-bar ${part ? 'partial' : ''}" style="height:${h}px"></div>
+      <div class="m-lbl">${m === '12月前11天' ? '12.1-11' : m}</div>
+    </div>`;
+  }).join('');
+
+  // 3. Focus Products Table
+  const focusProducts = [
+    // Urgent 4
+    { g: 'urgent', shop: 'TZH', name: '新版 Aroma 2L 内胆', asin: 'B0HCZT8BMB', tag: '约 2 天可售', tagCls: 'bad', mar: '28.70%', net: '¥20,674', s30: 244, stock: '16 / 321 / 160', act: '盯 SMF3 FBA19WWNVMQZ（12.20-26 送仓 32 件）及转仓 16 件、处理中 6 件上架时间' },
+    { g: 'urgent', shop: 'LPH', name: 'Premier 黑白过滤套装 18 件', asin: 'B0GYFDQ2CG', tag: '约 5 天可售', tagCls: 'bad', mar: '27.66%', net: '¥41,486', s30: 448, stock: '75 / 1,261 / 420', act: '优先追 CLT2 FBA19V5GLKJH（168 件已送达 0 接收），跟进 SMF3 168/252、LAX9 167/168 尾数调查' },
+    { g: 'urgent', shop: 'TZH', name: 'TG 3L 内胆', asin: 'B0H7JQCJ61', tag: '约 6 天可售', tagCls: 'warn', mar: '22.49%', net: '¥18,975', s30: 261, stock: '53 / 100 / 160', act: '核查 76 件转仓上架进度，紧盯 TEB9、SMF3 两票各 30 件（窗口 12.13-19）签收' },
+    { g: 'urgent', shop: 'LPH', name: 'Premier 活性炭过滤片 12 件', asin: 'B0GYF7WK58', tag: '约 8 天可售', tagCls: 'warn', mar: '23.99%', net: '¥23,787', s30: 466, stock: '124 / 880 / 0（另已下单300）', act: '盯 SMF3 FBA19X0NLN69（111 件窗口 12.20-26），并在库存底表补录已知货代价 ¥1.44/件' },
+    // Freeze 3
+    { g: 'freeze', shop: 'CZH', name: '梅森罐盖无日期 24W+24R', asin: 'B0D3HJPD2P', tag: '压货 4.37 万', tagCls: 'bad', mar: '−0.34%', net: '−¥2,530', s30: 430, stock: '1,488 / 1,054 / 0（预留54）', act: '暂停新增采购。复核最新利润并比较自然销售和清仓的净回收额' },
+    { g: 'freeze', shop: 'TZH', name: 'Eufy 白收纳手提盒', asin: 'B0GZW586ZF', tag: '压货 2.62 万', tagCls: 'warn', mar: '1.41%', net: '¥1,694', s30: 363, stock: '103 / 121 / 600（预留54）', act: '冻结新增采购。国内 600 件先算清扣退货与头程后的真实单件净回款，再决定分批发货量' },
+    { g: 'freeze', shop: 'TZH', name: 'Eufy 配件套装', asin: 'B0H36NTQY2', tag: '压货 3.23 万', tagCls: 'warn', mar: '5.63%', net: '¥6,418', s30: 223, stock: '338 / 115 / 300（预留95）', act: '冻结新增采购。先消化 FBA 在仓与在途 548 件，国内 300 件视毛利修复情况分批出运' },
+    // Near 4
+    { g: 'near', shop: 'LPH', name: '18PcsPremier 黑过滤海绵', asin: 'B0GYF5YXXG', tag: '差 0.29 pct 过线', tagCls: 'info', mar: '17.71%', net: '¥5,266', s30: 103, stock: '78 / 62 / 0（已下单200）', act: '复核包材、实收售价和实际运费。待两期结算验证利润修复幅度' },
+    { g: 'near', shop: 'TZH', name: '2Pcs 黑 HDJ 瓶盖', asin: 'B0H4BBYVR9', tag: '差 0.98 pct 过线', tagCls: 'info', mar: '17.02%', net: '¥1,474', s30: 41, stock: '95 / 0 / 0', act: '对照同系列米白款（24.03%）与粉款（−14.07%）排查退货原因与退款率差异，再定去留' },
+    { g: 'near', shop: 'LPH', name: '6Pcs Kee 垫', asin: 'B0G2BL89SH', tag: '差 1.07 pct 过线', tagCls: 'info', mar: '16.93%', net: '¥61,759', s30: 499, stock: '98 / 720 / 0（已下单360）', act: '全店年内毛利第 3。核实 720 件在途的上架时间，比较含票采购价和装箱成本' },
+    { g: 'near', shop: 'TZH', name: '白卡牌运输套装', asin: 'B0GYF9RK5Y', tag: '含待核税金 ¥3.56', tagCls: 'warn', mar: '16.23%', net: '¥24,330', s30: 274, stock: '180 / 256 / 0（已下单320）', act: '先查清利润表另列的 ¥3.56/件税金是否真实发生，同步核对多组件合包人工成本' },
+    // 历史达标组内前十，另补全全店排名
+    { g: 'top', shop: 'LPH', name: 'Gra 收纳包', asin: 'B0G2BR58FK', tag: '毛利第 1', tagCls: 'ok', mar: '22.89%', net: '¥110,006', s30: 268, stock: '518 / 440 / 0', act: '核实退款原因、近期净售价和含票采购价，按最新利润决定补货' },
+    { g: 'top', shop: 'TZH', name: '玩偶支架 12 件装', asin: 'B0FL2CZBH4', tag: '毛利第 2（观望）', tagCls: 'ok', mar: '20.54%', net: '¥85,781', s30: 167, stock: '341 / 72 / 80', act: '在库充足，按近两期实际流速控制补货批次，防热度回落积压' },
+    { g: 'top', shop: 'TZH', name: 'Aroma 5L 内胆', asin: 'B0GWFHTRCX', tag: '毛利第 3', tagCls: 'ok', mar: '22.57%', net: '¥51,796', s30: 326, stock: '141 / 552 / 120', act: '一级保供主力款。内胆赛道标杆，围绕同工艺拓展相近型号替换内胆' },
+    { g: 'top', shop: 'LPH', name: 'Momcozy 过滤器 12 件装', asin: 'B0G91V37GH', tag: '毛利第 4（观望）', tagCls: 'ok', mar: '19.73%', net: '¥48,232', s30: 283, stock: '461 / 300 / 0', act: '单件采购价高（¥66.3），严格采取小批高频发货减少资金占用，严查兼容合规描述' },
+    { g: 'top', shop: 'LPH', name: 'Premier 黑白过滤套装 18 件', asin: 'B0GYFDQ2CG', tag: '毛利第 5', tagCls: 'ok', mar: '27.66%', net: '¥41,486', s30: 448, stock: '75 / 1,261 / 420', act: '高频耗材主力，跟紧 CLT2/SMF3 货件上架，防断货断权重' },
+    { g: 'top', shop: 'LPH', name: 'B 硅胶嘴 10 件装', asin: 'B0FY2WZLGG', tag: '毛利第 6', tagCls: 'ok', mar: '21.34%', net: '¥39,235', s30: 259, stock: '86 / 480 / 300', act: '轻小件耗材典范（货代仅 ¥1.15），盯紧可售 86 件与在途衔接' },
+    { g: 'top', shop: 'TZH', name: '洗洁精瓶 2 件装', asin: 'B0H36KW9N8', tag: '毛利第 7', tagCls: 'ok', mar: '25.58%', net: '¥27,914', s30: 377, stock: '702 / 483 / 0', act: '在仓与在途充足，可围绕厨房水槽分配器延展同系列小批试单' },
+    { g: 'top', shop: 'LPH', name: 'Premier 活性炭过滤片 12 件', asin: 'B0GYF7WK58', tag: '毛利第 8', tagCls: 'ok', mar: '23.99%', net: '¥23,787', s30: 466, stock: '124 / 880 / 0', act: '紧盯 12.20-26 首票 111 件入仓，核清 300 件已下单付款节点' },
+    { g: 'top', shop: 'TZH', name: 'Zo 3L 内胆', asin: 'B0GY94BD4W', tag: '毛利第 9', tagCls: 'ok', mar: '21.29%', net: '¥23,304', s30: 99, stock: '202 / 192 / 0', act: '库存够卖约 4 个月，暂不加单，正常周转回笼现金' },
+    { g: 'top', shop: 'LPH', name: '沙拉罐收纳袋 2 件装', asin: 'B0G8XXCJ2X', tag: '毛利第 10', tagCls: 'ok', mar: '24.06%', net: '¥21,010', s30: 150, stock: '130 / 94 / 200', act: '两件装历史毛利率高于单件装，复核近期退款与成本，不能仅凭组合数量判断原因' }
+  ];
+
+  const findProduct = asin => focusProducts.find(p => p.asin === asin);
+  const allTop = ['B0G2BR58FK','B0FL2CZBH4','B0G2BL89SH','B0GWFHTRCX','B0G91V37GH','B0FMY8F3ST','B0GYFDQ2CG','B0FY2WZLGG','B0H36KW9N8','B0GYF9RK5Y'];
+  const shark = {shop:'CZH',name:'蓝色鲨鱼吸管装饰',asin:'B0FMY8F3ST',tagCls:'warn',mar:'10.03%',net:'¥41,862',s30:30,stock:'0 / 0 / 0（预留2）',act:'原利润率接近补货线，先核当前含票成本和需求，再决定是否补货'};
+  function productGroup(group) {
+    if (group === 'rank') return allTop.map((asin,i) => ({...(asin === shark.asin ? shark : findProduct(asin)),tag:'全店第 '+(i+1)}));
+    const rows=focusProducts.filter(p => p.g === group);
+    if (group === 'urgent') rows.push({...findProduct('B0G2BL89SH'), tag:'约 5.9 天可售', tagCls:'warn'});
+    return rows;
+  }
+  function renderProducts(group) {
+    const tbody = document.getElementById('focus-prod-body');
+    tbody.innerHTML = productGroup(group).map(p => `
+      <tr>
+        <td><strong>${p.shop}</strong></td>
+        <td class="left">${p.name} <a href="https://www.amazon.com/dp/${p.asin}" target="_blank" rel="noopener">${p.asin} ↗</a></td>
+        <td><span class="tag ${p.tagCls}">${p.tag}</span></td>
+        <td class="${p.mar.startsWith('−') ? 'num-bad' : 'num-ok'}">${p.mar}</td>
+        <td class="${p.net.startsWith('−') ? 'num-bad' : ''}">${p.net}</td>
+        <td>${p.s30} 件</td>
+        <td>${p.stock}</td>
+        <td class="left" style="white-space:normal;min-width:220px">${p.act}</td>
+      </tr>
+    `).join('');
+  }
+  document.querySelectorAll('#prod-filters button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#prod-filters button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderProducts(btn.dataset.pfilter);
+    });
+  });
+  renderProducts('urgent');
+
+  const phases = [
+    ['p0', '2026 年 12 月下旬 · 确认期初数', [
+      ['老板', '分主体核银行、亚马逊可提现金额、应付、已承诺采购和旧债还款日，做首份 13 周预测及晚一轮回款测试。1 月中旬前落实约 15—20 万周转资金。'],
+      ['运营', '刷新四个临近断货商品与六件装 Kee 垫的可售、转仓、接收和已下单情况，记录下一次复查时间。'],
+      ['技术与运营', '逐批核对含票起始日期、打包人工、缺失货代及两款另列税金，列出对单品利润的影响。'],
+      ['运营', '给 CZH 30 个储备父体逐一标注已售、已发、待发、重做或退出，核首单投入，排 1 月新开发计划。'],
+      ['老板与仓管', '确认东莞仓管到岗与替岗，签收两仓实物交接清单，确定已下单转入库的登记节点。']
+    ]],
+    ['q1', '一季度 · 保持新品采购，核对利润来源', [
+      ['老板', '1—3 月各还旧债 2 万，逐笔留回单。3 月底核对原债余额 4 万。'],
+      ['运营', '每月开发至少 12 个父体，季度至少 36 个。记录开发日、付款、首发、可售与正常出单，已有储备单列。'],
+      ['技术', '核对在售款利润表版本和包装规格，统一库存与结算头程口径，补齐 ERP 暂估采购价。'],
+      ['运营与技术', '每两周按父体复算全部变体利润，按子体记录补货或退出。逐月列出与 22.46 万所需净贡献之间的差额及来源。'],
+      ['仓管', '每周核两仓库存和调拨，每月核发货差异、人工、包材及慢销货处置净回收额。']
+    ]],
+    ['q2', '二季度 · 核验首批新品和还款结果', [
+      ['老板', '4、5 月各还旧债 2 万，5 月底核销原 10 万外债。新增借款单独列本金、息费和到期日。'],
+      ['运营', '每月继续至少 12 个父体，上半年至少 72 个。按已具备观察期的批次核成功率、月均利润、回本天数及实际退出损失。'],
+      ['老板与采购', '评估增聘采购专员的收益，核含票降本、供应质量、账期和运营工时。按实际入职月重排预算。'],
+      ['财务与运营', '按主体核供应商票据和滚动应税销售额。核实出口单证、申报方式及实际付款条款。']
+    ]],
+    ['q3', '三季度 · 核查资金和旺季备货', [
+      ['运营', '每月继续至少 12 个父体，前三季至少 108 个。把普通盈利款、退出项目和阶段性待核数分开。'],
+      ['老板', '做销售放缓、回款晚一轮与采购付款提前的压力测试。融资项目先验增量回报及还款来源。'],
+      ['仓管与运营', '按最新结算、补货价和可售时间排货，比较加急费用与可挽回利润，分批交接稳定品。'],
+      ['技术与运营', '复核存量父体利润保留率、售价、退款、单件履约费与新增占款，更新全年可留现金预测。']
+    ]],
+    ['q4', '四季度至次年关账 · 验收现金和研发', [
+      ['运营', '每月继续至少 12 个新父体，全年至少 144 个。统计成熟批次与在测批次，年底未满观察期的延续追踪。'],
+      ['仓管与运营', '盘点在仓、在途、不可售及尾货，按预计净回收额评估跌价，复核失败项目是否超过 500 元。'],
+      ['老板', '12 月先做预估。年末分主体核银行及融资净流入，核实现金增长和税费，说明与 60 万目标的差额。按经营新增现金扣跨年留存后确定年底分配额。'],
+      ['全员', '次年结算齐备后核全年含票商品利润、固定费用及实际现金增量，复盘各开发批次并编制下一年预算。']
+    ]]
+  ].map(([id, title, tasks]) => ({
+    id, title, items: tasks.map(([owner, text], i) => ({id: id + '-' + i, text, tags: [owner]}))
+  }));
+  const STORAGE_KEY = 'opa_2027_parent_milestones_v2';
+  let checkedMap = {};
+  function warnStorage() { $('ms-storage').textContent = '浏览器未提供本地存储，勾选仅在本次页面有效。'; }
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    if (saved && typeof saved === 'object' && !Array.isArray(saved)) checkedMap = saved;
+  } catch (e) { warnStorage(); }
+  let currentPhaseFilter = 'all';
+
+  function updateProgress() {
+    const total = phases.reduce((acc, p) => acc + p.items.length, 0);
+    const done = phases.reduce((acc, p) => acc + p.items.filter(i => checkedMap[i.id]).length, 0);
+    const pct = Math.round((done / total) * 100);
+    document.getElementById('ms-stat').textContent = `已完成 ${done} / ${total} 项（${pct}%）`;
+    document.getElementById('ms-bar').style.width = pct + '%';
+  }
+
+  function renderMilestones() {
+    const box = document.getElementById('milestone-container');
+    box.innerHTML = phases
+      .filter(p => currentPhaseFilter === 'all' || p.id === currentPhaseFilter)
+      .map(p => {
+        const doneCnt = p.items.filter(i => checkedMap[i.id]).length;
+        return `<div class="phase-block">
+          <div class="phase-title">
+            <span>${p.title}</span>
+            <span class="tag ok">${doneCnt}/${p.items.length} 项</span>
+          </div>
+          <div class="ms-list">
+            ${p.items.map(it => `
+              <div class="ms-item ${checkedMap[it.id] ? 'done' : ''}">
+                <input type="checkbox" id="${it.id}" ${checkedMap[it.id] ? 'checked' : ''} data-mid="${it.id}">
+                <label for="${it.id}">
+                  ${it.text}
+                  <div class="ms-meta">${it.tags.map(t => `<span class="tag neutral">${t}</span>`).join('')}</div>
+                </label>
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+      }).join('');
+
+    box.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        checkedMap[cb.dataset.mid] = cb.checked;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedMap)); } catch (e) { warnStorage(); }
+        cb.closest('.ms-item').classList.toggle('done', cb.checked);
+        const block = cb.closest('.phase-block');
+        block.querySelector('.phase-title .tag').textContent =
+          block.querySelectorAll('input:checked').length + '/' + block.querySelectorAll('input').length + ' 项';
+        updateProgress();
+      });
+    });
+    updateProgress();
+  }
+
+  document.querySelectorAll('#ms-filters button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#ms-filters button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentPhaseFilter = btn.dataset.mfilter;
+      renderMilestones();
+    });
+  });
+
+  document.getElementById('ms-reset').addEventListener('click', () => {
+    if (!window.confirm('清空本版 22 项行动的勾选记录？')) return;
+    checkedMap = {};
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) { warnStorage(); }
+    renderMilestones();
+  });
+
+  renderMilestones();
+</script>
+</body>
+</html>
