@@ -9,6 +9,10 @@
  * 每周六交货，落地 = 交货日 + 47 天；春节停发区间里没有班次。
  * 每一班补到「下一班落地日 + 15 天安全线」：本班量 = 截至那天的累计需求 − 起算库存 − 前面各班已安排量。
  * 有箱规按箱取整（小数 ≥ 0.3 进一箱）；混装取 5 的倍数，不足 15 件并入下一班。
+ * 起订量（2026-12-18 定，只管「正常」分类里 正常补 / 补不加量 两档，由调用方传 moq）：
+ *   每一班只要要发，整箱至少 5 箱、混装至少 200 套，不够就往上补到起订量，不等下一班（卖得好的不能断货）。
+ *   整箱 / 混装认「装箱方式」按钮；整箱没填箱规时按混装 200 套算，并提示缺箱规。
+ *   因起订量多发、这一班够卖超过 120 天，提示「起订量偏多」。
  * 第一班就是「本周发」：页面只展示它，后面几班放在展开行里参考。
  */
 import { addDays } from './dailySnapshot.js'
@@ -28,6 +32,9 @@ export const DEFAULT_DYNAMIC_CONFIG = {
   cartonRoundUp: 0.3,
   mixedMultiple: 5,
   mixedMinQty: 15,
+  moqBoxes: 5, // 起订量：整箱至少几箱
+  moqLoose: 200, // 起订量：混装至少几套
+  overstockDays: 120, // 起订量多发后，这一班够卖超过几天算偏多
   horizonBatches: 10,
   staleDays: 8, // 季节系数超过几天没更新就提示
 }
@@ -126,34 +133,49 @@ export function deliveryDates(firstDate, count, config) {
   return out
 }
 
-/** 发货量取整：有箱规按整箱（小数 ≥ 0.3 进一箱）；混装取 5 的倍数，不足 15 件返回 0（并入下一班） */
-export function roundBatchQty(qty, cartonQty, config) {
+/**
+ * 发货量取整：有箱规按整箱（小数 ≥ 0.3 进一箱）；混装取 5 的倍数，不足 15 件返回 0（并入下一班）。
+ * moq（'full' 整箱 / 'mixed' 混装 / 空 = 不管起订量）：取整后只要要发，就补到起订量——整箱至少 moqBoxes 箱、混装至少 moqLoose 套。
+ * moq 是 'full' 但没有箱规：按混装起订量算（调用方另外提示缺箱规）。
+ */
+export function roundBatchQty(qty, cartonQty, config, moq = null) {
   const cfg = resolveDynamicConfig(config)
   if (!(qty > 0)) return 0
   const carton = num(cartonQty)
-  if (carton > 0) {
+  if (carton > 0 && moq !== 'mixed') {
     const boxes = qty / carton
     let n = Math.floor(boxes)
     if (boxes - n >= cfg.cartonRoundUp - 1e-9) n += 1
+    if (n > 0 && moq === 'full') n = Math.max(n, cfg.moqBoxes)
     return n * carton
   }
   // 混装不足 15 件（按取整前的需求算）这班先不发，累计到下一班
   if (qty < cfg.mixedMinQty) return 0
   const m = cfg.mixedMultiple > 0 ? cfg.mixedMultiple : 1
-  return Math.ceil(qty / m - 1e-9) * m
+  const q = Math.ceil(qty / m - 1e-9) * m
+  return moq ? Math.max(q, Math.ceil(cfg.moqLoose / m - 1e-9) * m) : q
+}
+
+/** 起订量（件）：整箱 = 箱数 × 箱规；混装 / 缺箱规 = 套数；不管起订量返回 0 */
+export function moqUnits(moq, cartonQty, config) {
+  const cfg = resolveDynamicConfig(config)
+  const carton = num(cartonQty)
+  if (moq === 'full' && carton > 0) return cfg.moqBoxes * carton
+  return moq ? cfg.moqLoose : 0
 }
 
 /**
  * 逐班模拟。
  * 输入：today（本地日期）、product（主数据：sellable / reserved / inbound / localWarehouse / orderedQty / maxCartonQty1 / category）、
- *      base（baselineDaily 的结果）、season（seasonality.json 里这个 ASIN 的条目，可空）、config
+ *      base（baselineDaily 的结果）、season（seasonality.json 里这个 ASIN 的条目，可空）、config、
+ *      moq（'full' / 'mixed' / 空：这个 ASIN 要不要按起订量发，调用方按分类 + 档位 + 装箱方式定）
  * 返回 state：
  *   'none'     — 放弃 / 没有数据，不显示
  *   'no-sales' — 基线 0，没法算
  *   'ship'     — 本周要发 qty 件
  *   'hold'     — 本周不用发
  */
-export function simulateRestock({ today, product, base, season, config }) {
+export function simulateRestock({ today, product, base, season, config, moq = null }) {
   const cfg = resolveDynamicConfig(config)
   if (!product || product.category === '放弃' || !base) return { state: 'none' }
   const manual = num(season?.baseline?.daily)
@@ -194,6 +216,12 @@ export function simulateRestock({ today, product, base, season, config }) {
     return null
   }
 
+  const carton = num(product.maxCartonQty1)
+  const mode = moq === 'full' || moq === 'mixed' ? moq : null
+  // 整箱没填箱规：按混装起订量算，另外提示
+  const missingCarton = mode === 'full' && !(carton > 0)
+  const roundMode = missingCarton ? 'mixed' : mode
+
   // 至少模拟一班；交货日不够（停发期太长）时只算到有下一班的那班
   const horizon = Math.max(1, Math.floor(cfg.horizonBatches) || 1)
   const dates = deliveryDates(today, horizon + 1, cfg)
@@ -204,7 +232,7 @@ export function simulateRestock({ today, product, base, season, config }) {
     const landing = addDays(date, cfg.landingDays)
     const coverTo = addDays(addDays(dates[i + 1], cfg.landingDays), cfg.safetyDays)
     const need = cumulative(coverTo) - stock - planned
-    const qty = roundBatchQty(need, product.maxCartonQty1, cfg)
+    const qty = roundBatchQty(need, product.maxCartonQty1, cfg, roundMode)
     // 本班落地前一天的库存（不含本班）
     const beforeLanding = stock + planned - cumulative(landing)
     planned += qty
@@ -212,6 +240,22 @@ export function simulateRestock({ today, product, base, season, config }) {
   }
 
   const first = batches[0]
+  // 起订量：第一班不按起订量时本来发多少；多发了多少；这一班够卖几天（按落地时的日需求）
+  let moqInfo = null
+  if (mode) {
+    const plain = roundBatchQty(first.need, roundMode === 'mixed' ? null : product.maxCartonQty1, cfg)
+    const atLanding = demand(first.landing)
+    moqInfo = {
+      mode,
+      missingCarton,
+      carton: carton > 0 ? carton : null,
+      min: moqUnits(roundMode, product.maxCartonQty1, cfg),
+      plain,
+      raised: first.qty > plain,
+      coverDays: first.qty > 0 && atLanding > 0 ? first.qty / atLanding : null,
+    }
+    moqInfo.overstock = moqInfo.raised && moqInfo.coverDays != null && moqInfo.coverDays > cfg.overstockDays
+  }
   const runOut = stockoutDate(stock)
   // 第一班落地前就断货：海运来不及
   const gapFrom = first.beforeLanding < 0 ? runOut : null
@@ -232,11 +276,60 @@ export function simulateRestock({ today, product, base, season, config }) {
     base: baseInfo,
     factorNow: factor(today),
     factorAtLanding: first.factor,
+    moq: moqInfo,
     batches,
   }
 }
 
 const mmdd = (date) => (date ? `${date.slice(5, 7)}/${date.slice(8, 10)}` : '')
+
+/**
+ * 停发前要发多少、其中多少要新采购（2026-12-18 定）：
+ *   合计 = 从本周起到停发前末班（含）的各班之和；前 maxBatches 班里没有停发就取前 maxBatches 班
+ *   存货发 = min(合计, 本地仓 + 已下单)；需新采购 = 合计 − 存货
+ *   「不补」档（blockBuy）不新采购：newBuy 记 0，缺口放在 blocked
+ *   采购金额 = 新采购 × 采购单价 × invoiceUp（含票）
+ * 没有模拟结果（none / no-sales）返回 null。
+ */
+export function restockSplit(sim, { unitCostCny = 0, invoiceUp = 1.05, blockBuy = false, maxBatches = 5 } = {}) {
+  if (!sim?.batches?.length) return null
+  const cut = sim.batches.findIndex((b) => b.lastBeforeBlackout)
+  const span = cut >= 0 && cut < maxBatches ? sim.batches.slice(0, cut + 1) : sim.batches.slice(0, maxBatches)
+  const total = span.reduce((a, b) => a + (Number(b.qty) || 0), 0)
+  const have = orZero(sim.local) + orZero(sim.ordered)
+  const fromStock = Math.min(total, have)
+  const gap = total - fromStock
+  const newBuy = blockBuy ? 0 : gap
+  const unit = orZero(unitCostCny)
+  return {
+    total,
+    fromStock,
+    newBuy,
+    blocked: blockBuy ? gap : 0,
+    amount: unit > 0 ? Math.round(newBuy * unit * invoiceUp) : null,
+    lastDate: span.at(-1).date,
+    beforeBlackout: cut >= 0 && cut < maxBatches,
+    batches: span.length,
+  }
+}
+
+/**
+ * 节前补货单元格：从上往下读就是算式——共需多少、存货能发多少、还要买多少（或为什么不买）。
+ * 每行 { text, tone }：tone 'muted' 普通说明 / 'buy' 要采购 / 'ok' 不用采购 / 'bad' 缺货但不采购
+ */
+export function restockSplitView(split) {
+  if (!split) return null
+  const scope = split.beforeBlackout ? '春节前' : `后 ${split.batches} 班`
+  if (!split.total) return { lines: [{ text: `${scope}不用发货`, tone: 'muted' }] }
+  const lines = [
+    { text: `${scope}共需 ${split.total}`, tone: 'muted' },
+    { text: `存货可发 ${split.fromStock}`, tone: 'muted' },
+  ]
+  if (split.newBuy > 0) lines.push({ text: `需新采购 ${split.newBuy}`, tone: 'buy' })
+  else if (split.blocked > 0) lines.push({ text: '利润低，不采购', tone: 'bad' }, { text: `会缺 ${split.blocked} 件`, tone: 'bad' })
+  else lines.push({ text: '不用采购', tone: 'ok' })
+  return { lines }
+}
 
 /** 季节系数距今天数，超过 staleDays 算过期 */
 export function seasonAge(updatedAt, today) {
@@ -308,8 +401,50 @@ export function dynamicSuggestedTitle(sim, { season, seasonUpdatedAt, today, con
   const first = s.batches[0]
   lines.push(`${mmdd(first.date)} 交货 → ${mmdd(first.landing)} 落地，要补到 ${mmdd(first.coverTo)}（下一班落地 + ${cfg.safetyDays} 天）`)
   if (s.lastBeforeBlackout) lines.push('这是春节前末班，要撑到节后首班落地')
+  const m = s.moq
+  if (m) {
+    const rule = m.mode === 'full' && m.carton ? `整箱至少 ${cfg.moqBoxes} 箱（${fmt(m.min)} 件）` : `混装至少 ${fmt(m.min)} 套`
+    lines.push(`起订量：${rule}${m.missingCarton ? '；装箱方式是整箱但没填箱规，先按混装算' : ''}`)
+    if (m.raised) lines.push(`按需本来发 ${fmt(m.plain)} 件，补到起订量发 ${fmt(s.qty)} 件${m.coverDays != null ? `，够卖约 ${fmt(m.coverDays)} 天` : ''}${m.overstock ? `（超过 ${cfg.overstockDays} 天，偏多）` : ''}`)
+  }
   if (s.gapFrom) lines.push(`不补的话 ${mmdd(s.gapFrom)} 断货，比本班落地早，海运救不了`)
   const later = s.batches.slice(1, 5).filter((x) => x.qty > 0)
   if (later.length) lines.push(`之后几班：${later.map((x) => `${mmdd(x.date)} ${x.qty}`).join('、')}`)
   return lines.join('\n')
+}
+
+/**
+ * 「补货结论」单元格（2026-12-18 定 6A：建议补货 + 节前补货合成一格，从上往下读）：
+ *   第一行 做什么：本周发 N 件（整箱带箱数）/ 本周不用发 / 没销量 / 缺数据
+ *   第二行起 为什么：落地日 · 货源够 / 还差 M 未下单；按起订量发；起订量偏多够卖 X 天；缺箱规；落地前断货海运来不及
+ *   最后一行 春节前要不要采购：还要买 N 件 / 不用买 / 不补会缺 N 件
+ * 每行 { text, tone }：tone 'muted' 普通 / 'buy' 要采购或要处理 / 'ok' 不用处理 / 'bad' 会断货、缺货 / 'warn' 提醒
+ * sim 为空（父体合计行）时只出春节前采购那一行。
+ */
+export function restockConclusion(sim, split) {
+  const s = sim || null
+  const lines = []
+  let head = null
+  if (s && s.state !== 'none') {
+    const view = dynamicSuggestedView(s)
+    if (s.state === 'no-sales') return { head: { label: view.head, qty: '' }, tone: 'dim', lines: [{ text: view.lines[0], tone: 'muted' }], blackout: false }
+    const m = s.moq
+    const boxes = s.state === 'ship' && m?.carton && m.mode === 'full' && s.qty % m.carton === 0 ? s.qty / m.carton : null
+    head = { label: view.head, qty: view.qty, boxes: boxes ? `${boxes} 箱` : '' }
+    for (const text of view.lines) lines.push({ text, tone: s.gapFrom ? 'bad' : text.includes('未下单') ? 'buy' : 'muted' })
+    if (m?.raised) lines.push({ text: `按起订量 ${m.mode === 'full' && m.carton ? `${m.min / m.carton} 箱` : `${m.min} 套`}`, tone: 'muted' })
+    if (m?.overstock) lines.push({ text: `起订量偏多，够卖 ${Math.round(m.coverDays)} 天`, tone: 'warn' })
+    if (m?.missingCarton) lines.push({ text: '缺箱规，按 200 套算', tone: 'warn' })
+  }
+  const sp = split || null
+  if (sp) {
+    const scope = sp.beforeBlackout ? '春节前' : `后 ${sp.batches} 班`
+    // 列宽约 125px：一行一件事，免得挤出格子
+    if (sp.blocked > 0) lines.push({ text: '不新采购', tone: 'bad' }, { text: `${scope}会缺 ${sp.blocked} 件`, tone: 'bad' })
+    else if (sp.newBuy > 0) lines.push({ text: `${scope}要买 ${sp.newBuy} 件`, tone: 'buy' })
+    else if (sp.total > 0) lines.push({ text: `${scope}不用买`, tone: 'ok' })
+  }
+  if (!head && !lines.length) return null
+  const tone = !s ? 'dim' : s.gapFrom ? 'bad' : s.state === 'ship' ? 'ship' : 'dim'
+  return { head, tone, lines, blackout: !!(s && s.state === 'ship' && s.lastBeforeBlackout) }
 }

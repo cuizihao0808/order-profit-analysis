@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { buildProductPatchTargets } from '../src/lib/productUpdates.js'
 import { toNum } from '../src/lib/weekSnapshot.js'
 import { normalizeNumber, normalizeInventoryProduct } from '../src/lib/dataPipeline.js'
-import { buildRoiTierTip, decideRoiTier } from '../src/lib/roiTier.js'
+import { buildTierTip, decideMarginTier } from '../src/lib/marginTier.js'
 import {
   buildClipboardTableHtml,
   buildClipboardTableText,
@@ -61,21 +61,20 @@ describe('空白单元格不当 0', () => {
   })
 })
 
-describe('ROI 档位和提示里的百分比一致', () => {
-  const tierOf = (profit, purchase) => decideRoiTier({ members: [{ units: 1, profit, purchase, flags: [] }], category: '正常' })
+describe('补货档位和提示里的百分比一致', () => {
+  const row = (profit, revenue) => ({ key: 'TZH::X', units: 1, profit, purchase: 0, revenue, flags: [] })
+  const tierOf = (profit90, profit30 = profit90) => decideMarginTier({ members90: [row(profit90, 100)], members30: [row(profit30, 100)], category: '正常' })
 
-  it('59.96% 是 40~60 档，提示显示 59%（之前四舍五入成 60%）', () => {
-    const d = tierOf(59.96, 100)
-    expect(d.id).toBe('keep')
-    expect(buildRoiTierTip(d).join('\n')).toContain('ROI 59%')
+  it('正好 10% 不补；10.04% 是 B，提示截断成 10.0%', () => {
+    expect(tierOf(10).id).toBe('c')
+    const d = tierOf(10.04)
+    expect(d.id).toBe('b')
+    expect(buildTierTip(d).join('\n')).toContain('90 天 10.0%')
   })
 
-  it('39.6% 是 25~40 档，提示显示 39%；负数朝 0 截断', () => {
-    const d = tierOf(39.6, 100)
-    expect(d.id).toBe('careful')
-    expect(buildRoiTierTip(d).join('\n')).toContain('ROI 39%')
-    expect(buildRoiTierTip(tierOf(-12.7, 100)).join('\n')).toContain('ROI -12%')
-    expect(buildRoiTierTip(tierOf(-0.4, 100)).join('\n')).toContain('ROI 0%')
+  it('负数朝 0 截断，-0 显示 0.0%', () => {
+    expect(buildTierTip(tierOf(-12.77)).join('\n')).toContain('90 天 -12.7%')
+    expect(buildTierTip(tierOf(-0.04)).join('\n')).toContain('90 天 0.0%')
   })
 })
 

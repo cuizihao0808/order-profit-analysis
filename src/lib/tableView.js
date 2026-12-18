@@ -376,6 +376,16 @@ export const COMPACT_COL_SPECS = [
     },
   },
   {
+    id: 'tier-combo',
+    kind: 'tier-combo',
+    label: '补货档位',
+    dataLabel: '补货档位',
+    group: '补货',
+    numeric: true,
+    colClass: 'col-tier',
+    members: ['补货档位', '占款'],
+  },
+  {
     id: 'plan-combo',
     kind: 'plan-combo',
     label: '建议 / 进度',
@@ -383,11 +393,18 @@ export const COMPACT_COL_SPECS = [
     group: '补货',
     numeric: true,
     colClass: 'col-plan',
-    members: ['建议补货', '批次进度'],
+    // 节前补货 / 采购金额 叠在建议补货下面（行有五个窗口高，竖向有空间；单开列会挤掉产品列）
+    members: ['建议补货', '批次进度', '节前补货', '采购金额'],
   },
 ]
 
 const GROUPED_SPEC_GROUPS = new Set(['销售', '运营'])
+/** 主表自带的单列（不算「手动打开的额外列」，不影响 fit-table） */
+const SINGLE_COL_CLASS = {
+  静态补货: 'col-restock',
+  补货档位: 'col-tier',
+  备注: 'col-note',
+}
 const WINDOW_EXTRA_SPEC = COMPACT_COL_SPECS.find((s) => s.kind === 'window-extra')
 
 function specMembers(spec) {
@@ -428,16 +445,28 @@ function materializeSpec(spec, visibleSet) {
     const dataLabel = parts.length === spec.parts.length ? spec.dataLabel : parts.map((p) => p.label).join('/')
     return { ...spec, parts, dataLabel, slots, sourceCols }
   }
+  if (spec.kind === 'tier-combo') {
+    const hasTier = visibleSet.has('补货档位')
+    const hasCapital = visibleSet.has('占款')
+    if (!hasTier && !hasCapital) return null
+    const label = hasTier ? '补货档位' : '占款'
+    return { ...spec, label, dataLabel: hasTier && hasCapital ? '补货档位/占款' : label, hasTier, hasCapital, sourceCols: spec.members.filter((m) => visibleSet.has(m)) }
+  }
   const hasSuggested = visibleSet.has('建议补货')
   const hasProgress = visibleSet.has('批次进度')
-  if (!hasSuggested && !hasProgress) return null
-  const label = hasSuggested && hasProgress ? '建议 / 进度' : hasSuggested ? '建议补货' : '批次进度'
+  const hasSplit = visibleSet.has('节前补货')
+  const hasAmount = visibleSet.has('采购金额')
+  if (!hasSuggested && !hasProgress && !hasSplit && !hasAmount) return null
+  // 建议补货 + 节前补货合成一格叫「补货结论」（2026-12-18）
+  const label = hasSuggested && hasProgress ? '建议 / 进度' : hasSuggested ? '补货结论' : hasProgress ? '批次进度' : '节前补货'
   return {
     ...spec,
     label,
-    dataLabel: hasSuggested && hasProgress ? spec.dataLabel : label,
+    dataLabel: hasSuggested && hasProgress ? '建议补货/批次进度' : label,
     hasSuggested,
     hasProgress,
+    hasSplit,
+    hasAmount,
     sourceCols: spec.members.filter((m) => visibleSet.has(m)),
   }
 }
@@ -490,7 +519,7 @@ export function buildCompactTableColumns(visibleColNames, groupOf = {}) {
       }
       continue
     }
-    const colClass = name === '静态补货' ? 'col-restock' : name === '补货档位' ? 'col-tier' : name === '备注' ? 'col-note' : 'col-extra'
+    const colClass = SINGLE_COL_CLASS[name] || 'col-extra'
     columns.push({
       id: name,
       kind: 'single',

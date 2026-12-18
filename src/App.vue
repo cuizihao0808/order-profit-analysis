@@ -23,8 +23,8 @@ import ProductProfitStack from './components/ProductProfitStack.vue'
 import { productProfit } from './lib/productProfit.js'
 import focusConfig from './data/focusProducts.json'
 import { decideRestock } from './lib/restockRules.js'
-import { addDays, estimateProfit, referencePrices } from './lib/dailyFacts.js'
-import { ROI_TIER_STATES, buildRoiTierTip, countRoiTiers, decideRoiTier, restockConflictTone, roiTierSummary } from './lib/roiTier.js'
+import { RATE_CNY, addDays, estimateProfit, referencePrices } from './lib/dailyFacts.js'
+import { INVOICE_UP, TIER_STATES, adjustedProfit, buildTierTip, countTiers, decideMarginTier, restockConflictTone, tierSummary } from './lib/marginTier.js'
 import { buildProductPatchTargets } from './lib/productUpdates.js'
 import {
   buildClipboardTableHtml,
@@ -47,7 +47,7 @@ import {
   sortGroupsBy,
 } from './lib/tableView.js'
 import { findShopByCode } from './lib/replenishmentPlan.js'
-import { baselineDaily, dynamicSuggestedTitle, dynamicSuggestedView, simulateRestock } from './lib/dynamicRestock.js'
+import { baselineDaily, dynamicSuggestedTitle, dynamicSuggestedView, restockConclusion, restockSplit, restockSplitView, simulateRestock } from './lib/dynamicRestock.js'
 import { buildSeries, fmtNum } from './lib/trendMetrics.js'
 import {
   formatRoi,
@@ -70,7 +70,7 @@ import AdPerformanceBoard from './components/AdPerformanceBoard.vue'
 
 /* ================= 常量 ================= */
 const FIXED_COLS = ['品名', 'ASIN'] // 品名列里带主图
-const COL_CONFIG_KEY = 'opa:column-config:v13'
+const COL_CONFIG_KEY = 'opa:column-config:v14'
 /**
  * 旧版列配置沿用列顺序，只改几列的显隐：
  * - v6 → v7：销量 / 销售额改成近 7 天，把近 7 天销售额打开
@@ -80,18 +80,21 @@ const COL_CONFIG_KEY = 'opa:column-config:v13'
  * - v10 → v11：默认隐藏「批次进度」，主表补货区只保留「静态补货」与「建议补货」
  * - v11 → v12：加「补货档位」，插在「静态补货」前面（所有旧版配置都补，见 loadStoredConfig）
  * - v12 → v13：「补充明细」改成五个窗口的广告花费 / 广告单 / 自然单，隐藏月订单数 / 日均销量（新列默认可见，不用列）
+ * - v13 → v14：建议补货 + 节前补货合成「补货结论」，「静态补货」只是预警，默认隐藏（字段设置里能再打开）
  */
 const SHOW_WINDOWED = ['7天ACOS', '30天退货率', '30天退款率', '30天ACOS', '30天TACOS']
 const SHOW_YESTERDAY = ['昨日销量', '昨日广告花费', '昨日广告订单', '昨日ACOS', ...SHOW_WINDOWED]
 const HIDE_V13 = ['月订单数', '日均销量']
+const HIDE_V14 = ['静态补货']
 const LEGACY_COL_CONFIGS = [
-  { key: 'opa:column-config:v12', show: [], hide: HIDE_V13 },
-  { key: 'opa:column-config:v11', show: [], hide: HIDE_V13 },
-  { key: 'opa:column-config:v10', show: [], hide: ['批次进度', ...HIDE_V13] },
-  { key: 'opa:column-config:v9', show: SHOW_WINDOWED, hide: ['批次进度', ...HIDE_V13] },
-  { key: 'opa:column-config:v8', show: SHOW_YESTERDAY, hide: ['批次进度', ...HIDE_V13] },
-  { key: 'opa:column-config:v7', show: SHOW_YESTERDAY, hide: ['Vine赠品销量', '批次进度', ...HIDE_V13] },
-  { key: 'opa:column-config:v6', show: ['销售额', ...SHOW_YESTERDAY], hide: ['Vine赠品销量', '批次进度', ...HIDE_V13] },
+  { key: 'opa:column-config:v13', show: [], hide: HIDE_V14 },
+  { key: 'opa:column-config:v12', show: [], hide: [...HIDE_V13, ...HIDE_V14] },
+  { key: 'opa:column-config:v11', show: [], hide: [...HIDE_V13, ...HIDE_V14] },
+  { key: 'opa:column-config:v10', show: [], hide: ['批次进度', ...HIDE_V13, ...HIDE_V14] },
+  { key: 'opa:column-config:v9', show: SHOW_WINDOWED, hide: ['批次进度', ...HIDE_V13, ...HIDE_V14] },
+  { key: 'opa:column-config:v8', show: SHOW_YESTERDAY, hide: ['批次进度', ...HIDE_V13, ...HIDE_V14] },
+  { key: 'opa:column-config:v7', show: SHOW_YESTERDAY, hide: ['Vine赠品销量', '批次进度', ...HIDE_V13, ...HIDE_V14] },
+  { key: 'opa:column-config:v6', show: ['销售额', ...SHOW_YESTERDAY], hide: ['Vine赠品销量', '批次进度', ...HIDE_V13, ...HIDE_V14] },
 ]
 /** 商品利润与广告订单共用的五个时间窗口 */
 const METRIC_WINDOWS = [
@@ -127,7 +130,7 @@ const COL_GROUPS = {
   利润: ['采购成本', '毛利润', '毛利率', 'ROI', '净毛利率', '平均毛利润', '合计成本', '头程成本', '采购均价', '头程均价'],
   运营: ['广告费率', '广告花费', '退货率', '退款率', '昨日广告花费', '昨日广告订单', ...AD_ORDER_COL_NAMES, '昨日ACOS', '昨日TACOS', '昨日退货率', '昨日退款率', '7天ACOS', '30天退货率', '30天退款率', '30天ACOS', '30天TACOS', '60天ACOS', '60天TACOS', '60天退货率', '60天退款率', '90天ACOS', '90天TACOS', '90天退货率', '90天退款率', '退货量', '退款量', '退款金额', '推广费', '平台费', 'FBA发货费'],
   库存: ['可售', '入库中', '不可售', '预留', 'FBA总量', '本地仓库', '已下单', '补货用时'],
-  补货: ['补货档位', '静态补货', '建议补货', '批次进度'],
+  补货: ['补货档位', '静态补货', '建议补货', '批次进度', '节前补货', '采购金额', '占款'],
 }
 /** 利润类列只按周看，放在展开行「周利润」里，主表不出现 */
 const PROFIT_ONLY_COLS = new Set(COL_GROUPS.利润)
@@ -161,7 +164,7 @@ const ATTENTION_FILTER = 'attention'
 const ATTENTION_KINDS = [
   { id: 'stockout-risk', label: '断货风险' },
   { id: 'need-unordered', label: '需补未下单' },
-  { id: 'tier-conflict', label: '慎补/不补却有待发' },
+  { id: 'tier-conflict', label: '利润低不补但会缺货' },
 ]
 
 /**
@@ -283,6 +286,9 @@ const EXTRA_COLS = [
   { name: '静态补货', key: 'restockQty', type: 'calc' },
   { name: '建议补货', key: 'suggestedQty', type: 'calc' },
   { name: '批次进度', key: 'batchProgress', type: 'calc' },
+  { name: '节前补货', key: 'restockSplit', type: 'calc' },
+  { name: '采购金额', key: 'purchaseAmount', type: 'calc' },
+  { name: '占款', key: 'capital', type: 'calc' },
 ]
 
 /** 顶部视图：按产品分类的四个 Tab（正常 / 观望 / 新品 / 放弃）。重点关注 / 有补货计划 / 区间利润三个视图 2026-12-09 去掉 */
@@ -416,7 +422,10 @@ function displayColName(name) {
 /** 表头拆成两半，中间放 <wbr>：空间够时一行，屏幕窄时折成两行，不会逐字断开 */
 /** 表头悬停说明：两列补货口径不同，要说清楚 */
 const HEADER_TITLES = {
-  补货档位: '按前 90 天估算 ROI（父体汇总，不含头程）定档：≥60% 加量 / 40%~60% 正常补 / 25%~40% 慎补 / <25% 不补；新品不定档',
+  补货档位: '看近 90 天利润率（采购价按含票 ×1.05、扣货代费）：\n正常补 = 90 天 >18% 且 30 天 >10%\n补不加量 = 90 天 10%~18%\n不补 = 90 天 ≤10%：不再采购，已有存货照发\n下面一行是这个产品的 90 天利润率；父体合计行按全部变体加总；新品不定档',
+  节前补货: '从本周到春节前末班（没有停发就取 5 班）一共要发多少：先用本地仓 + 已下单，不够的才是新采购；档位是「不补」的不新采购，会缺多少标红',
+  采购金额: '节前补货里「新采购」件数 × 采购单价 × 1.05（含票），人民币；父体合计行是全部变体之和',
+  占款: '（FBA总量 + 本地仓 + 已下单）×（采购单价 × 1.05 + 单件货代费），人民币；父体合计超过 2.33 万标红',
   静态补货: '库存位置（FBA总量+本地仓+已下单）覆盖不到 3 个月 → 补 1 个月，否则显示「够用」；只做预警，实际发货以「建议补货」为准',
   建议补货: '本周要发多少：前 21 天日均 × 季节系数（每周按 ABA 产品词 + 主体词更新），逐周模拟到下一班落地 + 15 天；含春节停发，按它发货',
 }
@@ -468,7 +477,7 @@ function compactHeaderTitle(col) {
     if (!dailyMeta.value) return ''
     return activeWindows.value.map((w) => `${w}：${windowRangeText(w)}`).join('\n')
   }
-  if (col.kind === 'plan-combo') return HEADER_TITLES['建议补货']
+  if (col.kind === 'plan-combo' || col.kind === 'tier-combo') return (col.sourceCols || []).map((n) => `${n}：${HEADER_TITLES[n] || ''}`).join('\n')
   if (col.kind === 'single') return headerTitle(col.name)
   const seen = new Set()
   const lines = []
@@ -607,8 +616,10 @@ const DEFAULT_VISIBLE_ORDER = [
   '90天退货率',
   '90天退款率',
   '补货档位',
-  '静态补货',
   '建议补货',
+  '节前补货',
+  '采购金额',
+  '占款',
   '备注',
 ]
 
@@ -1002,7 +1013,19 @@ function computeRowSim(row) {
   if (!row || row._parent || !factsThrough.value) return { state: 'none' }
   const config = suggestedConfig.value
   const base = baselineDaily({ daysByDate: factDaysByDate.value, key: rowFactKey(row), salesThrough: factsThrough.value, config })
-  return simulateRestock({ today: today.value, product: rowProduct(row), base, season: rowSeason(row), config })
+  return simulateRestock({ today: today.value, product: rowProduct(row), base, season: rowSeason(row), config, moq: rowMoq(row) })
+}
+
+/**
+ * 起订量（2026-12-18 定）：「正常」分类里档位是 正常补 / 补不加量 的 ASIN，每班至少整箱 5 箱 / 混装 200 套；
+ * 整箱还是混装认「装箱方式」。其它（不补、缺成本、观望、新品）不管起订量，返回 null。
+ */
+function rowMoq(row) {
+  const product = rowProduct(row)
+  if (product?.category !== '正常') return null
+  const tier = rowTier(row).id
+  if (tier !== 'a' && tier !== 'b') return null
+  return product.packingMode === 'full' ? 'full' : 'mixed'
 }
 
 const simByRow = computed(() => new Map(allRows.value.map((row) => [row, computeRowSim(row)])))
@@ -1017,7 +1040,9 @@ function supplyStatusClass(row) {
   return status === 'ok' ? 'inventory-health-good' : status === 'overstock' ? 'inventory-health-over' : 'inventory-health-low'
 }
 
-const allRows = computed(() => currentWeek.value?.rows ?? [])
+const allRows = computed(() =>
+  (currentWeek.value?.rows ?? []).filter((r) => rowProduct(r)?.category !== '忽略'),
+)
 
 function rowMatchesSupplyFilter(row) {
   if (supplyFilter.value === ATTENTION_FILTER) return rowAttentionKinds(row).length > 0
@@ -1027,12 +1052,18 @@ function rowMatchesSupplyFilter(row) {
 /** 补货 / 搜索：单行是否命中（店铺不在这里，店铺仍按行筛） */
 function rowMatchesRowFilters(row) {
   if (!rowMatchesSupplyFilter(row)) return false
-  const q = asinSearch.value.trim().toLowerCase()
-  if (!q) return true
-  return [getCell(row, 'ASIN'), getCell(row, 'FNSKU'), getCell(row, '品名')].some((v) =>
-    String(v || '').toLowerCase().includes(q),
-  )
+  const terms = searchTerms.value
+  if (!terms.length) return true
+  const fields = [getCell(row, 'ASIN'), getCell(row, 'FNSKU'), getCell(row, '品名')].map((v) => String(v || '').toLowerCase())
+  return terms.some((q) => fields.some((v) => v.includes(q)))
 }
+/** 搜索词：空格 / 逗号 / 分号分开可以一次搜多个 ASIN，命中任意一个就显示 */
+const searchTerms = computed(() =>
+  asinSearch.value
+    .toLowerCase()
+    .split(/[\s,，;；、]+/)
+    .filter(Boolean),
+)
 
 const rowFiltersActive = computed(
   () => supplyFilter.value !== '__all__' || !!asinSearch.value.trim(),
@@ -1122,6 +1153,12 @@ async function patchWeekNote(asin, note) {
 function getCell(row, colName) {
   if (!row) return ''
   if (colName === '补货档位') return rowTier(row).label
+  if (colName === '节前补货') {
+    const v = splitView(row)
+    return v ? [v.head, ...v.lines].join(' · ') : ''
+  }
+  if (colName === '采购金额') return splitAmountText(row)
+  if (colName === '占款') return capitalText(row)
   if (PROFIT_WINDOWS[colName]) {
     const v = rowProductProfit(row, colName)
     return v?.reason || (v ? `${v.amount} / ${v.percent}` : '')
@@ -1549,6 +1586,7 @@ function cellAlertClass(row, colName) {
     return isWeekFieldAlert(alertName, getCell(row, colName)) ? 'alert-red' : ''
   }
   if (colName === '静态补货') return hasRestockNeed(row) ? 'alert-yellow' : ''
+  if (colName === '占款') return capitalAlert(row) ? 'alert-red' : ''
   if (colName === '建议补货') {
     const s = rowSuggested(row)
     if (s.gapFrom) return 'alert-red'
@@ -1567,7 +1605,7 @@ function suggestedTitle(row) {
     config: suggestedConfig.value,
   })
   const tone = suggestedConflictTone(row)
-  const conflict = tone ? `\n补货档位是「${rowTier(row).label}」，这批货${tone === 'red' ? '建议先别发' : '发之前再看一下'}` : ''
+  const conflict = tone ? `\n利润率太低（档位「不补」），不新采购：发完存货后会缺 ${rowSplit(row)?.blocked} 件` : ''
   return tip + conflict + (s.batches ? '\n点开看之后几班' : '')
 }
 
@@ -1648,7 +1686,7 @@ const CATEGORY_PRIORITY = ['正常', '新品', '观望', '放弃']
 function groupCategory(g) {
   const cats = new Set([g.header, ...g.children].map(rowCategory))
   for (const m of familyByParent.value.get(g.key) || []) cats.add(m.product.category || '正常')
-  return CATEGORY_PRIORITY.find((c) => cats.has(c)) || '正常'
+  return CATEGORY_PRIORITY.find((c) => cats.has(c)) || (cats.has('忽略') ? '忽略' : '正常')
 }
 
 /**
@@ -1688,72 +1726,373 @@ const supplyOptions = computed(() => {
   ]
 })
 
-/* ---------- 补货档位：前 90 天估算 ROI 定档（规则见 lib/roiTier.js） ---------- */
+/* ---------- 补货档位：补货利润率定档（规则见 lib/marginTier.js） ---------- */
 function rowFactKey(row) {
   return `${shopCodeOf(rowShopName(row))}::${String(row?.asin || '').trim()}`
 }
-/** 每行自己的档位：变体行看这个变体，单品行就是它本身 */
-const tierByRow = computed(() => {
-  const rows = windowProfit.value.d90
-  const map = new Map()
-  for (const row of allRows.value) {
-    map.set(row, decideRoiTier({ members: rows ? [rows.get(rowFactKey(row))] : [], category: rowProduct(row)?.category, windowReady: !!rows }))
-  }
-  return map
-})
-/** 父组的档位：主数据里全部变体（含「放弃」、含本周表里没有的）的利润 / 采购成本加总后再算；筛选和父体合计行用它 */
+const costItems = computed(() => dailyFacts.value?.costs?.items || {})
+const costRate = computed(() => Number(dailyFacts.value?.costs?.rateCny) || undefined)
+function tierFor(keys, category) {
+  const r90 = windowProfit.value.d90
+  const r30 = windowProfit.value.sales30
+  return decideMarginTier({
+    members90: r90 ? keys.map((k) => r90.get(k)) : [],
+    members30: r30 ? keys.map((k) => r30.get(k)) : [],
+    costs: costItems.value,
+    category,
+    windowReady: !!r90,
+    rate: costRate.value,
+  })
+}
+/** 每行自己的档位：变体行看这个变体（子体 >10% 才新采购），单品行就是它本身 */
+const tierByRow = computed(() => new Map(allRows.value.map((row) => [row, tierFor([rowFactKey(row)], rowProduct(row)?.category)])))
+/** 父组的档位：主数据里全部变体（含「放弃」、含本周表里没有的）的金额加总后再算；筛选和父体合计行用它 */
 const tierByGroup = computed(() => {
-  const rows = windowProfit.value.d90
   const map = new Map()
-  for (const g of categoryGroups.value) {
-    const family = familyByParent.value.get(g.key)
-    const keys = family?.length ? family.map((m) => m.factKey) : [g.header, ...g.children].map(rowFactKey)
-    map.set(g.key, decideRoiTier({ members: rows ? keys.map((k) => rows.get(k)) : [], category: groupCategory(g), windowReady: !!rows }))
-  }
+  for (const g of categoryGroups.value) map.set(g.key, tierFor(groupFactKeys(g), groupCategory(g)))
   return map
 })
-const NO_TIER = decideRoiTier({ members: [] })
+function groupFactKeys(g) {
+  const family = familyByParent.value.get(g.key)
+  return family?.length ? family.map((m) => m.factKey) : [g.header, ...g.children].filter(Boolean).map(rowFactKey)
+}
+const NO_TIER = decideMarginTier({ members90: [] })
 function rowTier(row) {
   if (!row) return NO_TIER
   if (row._parent) return tierByGroup.value.get(row._parent.key) || NO_TIER
   return tierByRow.value.get(row) || NO_TIER
+}
+
+/* ---------- 顶栏经营指标（2026-12-18，2027 方针的月度信号；悬停气泡解释口径） ---------- */
+/** 商品经营利润达标线：人民币 / 月 */
+const MONTH_PROFIT_LINE_CNY = 246100
+const healthSignals = computed(() => {
+  const days = dailyFacts.value?.days
+  const T = dailyMeta.value?.salesThrough || days?.at(-1)?.date
+  if (!days?.length || !T) return null
+  const costs = costItems.value
+  const rate = costRate.value || RATE_CNY
+  const refs = referencePrices(days)
+  const total = (from, to) => {
+    const est = estimateProfit({ days, from, to, costs, refPrices: refs })
+    let profit = 0
+    let revenue = 0
+    for (const r of est.rows.values()) {
+      profit += adjustedProfit(r, costs, rate).profit
+      revenue += Number(r.revenue) || 0
+    }
+    return { profit, revenue, missing: est.missingDays.length }
+  }
+  const monthStart = `${T.slice(0, 8)}01`
+  const dayOfMonth = Number(T.slice(8, 10))
+  const [y, mo] = T.slice(0, 7).split('-').map(Number)
+  const monthDays = new Date(Date.UTC(y, mo, 0)).getUTCDate()
+  const month = total(monthStart, T)
+  const monthCny = month.profit * rate
+  const pace = (MONTH_PROFIT_LINE_CNY * dayOfMonth) / monthDays
+  const last7 = total(addDays(T, -6), T)
+  const prev7 = total(addDays(T, -13), addDays(T, -7))
+  const d30 = total(addDays(T, -29), T)
+  const live = allRows.value.filter((r) => rowProduct(r)?.category !== '放弃')
+  const risk = live.filter((r) => rowSupplyStatus(r) === 'stockout-risk')
+  const out = risk.filter((r) => !(Number(rowProduct(r)?.sellable) > 0))
+  return {
+    through: T,
+    rate,
+    month: { cny: monthCny, pace, projected: (monthCny / dayOfMonth) * monthDays, ratio: pace > 0 ? monthCny / pace : null, day: dayOfMonth, days: monthDays, missing: month.missing },
+    daily: { usd: last7.revenue / 7, prevUsd: prev7.revenue / 7, change: prev7.revenue > 0 ? last7.revenue / prev7.revenue - 1 : null },
+    margin30: d30.revenue > 0 ? d30.profit / d30.revenue : null,
+    stockout: { risk: risk.length, out: out.length, rows: risk },
+  }
+})
+const fmtWanCny = (n) => `¥${(n / 10000).toFixed(2)} 万`
+const healthItems = computed(() => {
+  const h = healthSignals.value
+  if (!h) return []
+  const m = h.month
+  const mon = Number(h.through.slice(5, 7))
+  const md = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`
+  const signedPct = (v) => `${v >= 0 ? '+' : ''}${(v * 100).toFixed(0)}%`
+  const usd = (n) => `$${Math.round(n).toLocaleString('en-US')}`
+  return [
+    {
+      id: 'profit',
+      label: `${mon} 月利润`,
+      value: fmtWanCny(m.cny),
+      sub: m.ratio == null ? '' : `进度 ${(m.ratio * 100).toFixed(0)}%`,
+      tone: m.ratio == null ? '' : m.ratio >= 1 ? 'good' : m.ratio >= 0.85 ? 'warn' : 'bad',
+      tip: [
+        `${mon} 月利润（人民币）：${mon}/1 ~ ${md(h.through)} 三店订单估算的商品利润`,
+        `口径：销售额（含 Pending 按价补）减平台费、广告、采购（含票 ×1.05）、头程、货代；未扣工资房租等固定开支；美元按 ${h.rate} 换算`,
+        `月达标线 ${fmtWanCny(MONTH_PROFIT_LINE_CNY)}，按 ${m.day}/${m.days} 天应到 ${fmtWanCny(m.pace)}，现在 ${fmtWanCny(m.cny)}${m.ratio == null ? '' : `，进度 ${(m.ratio * 100).toFixed(0)}%`}`,
+        `照现在的速度，全月约 ${fmtWanCny(m.projected)}`,
+        m.missing ? `本月缺 ${m.missing} 天逐日数据，数字偏低` : '',
+        '颜色：进度 ≥100% 绿、85%~100% 黄、<85% 红。订单估算和结算有差，以月底结算为准；不随店铺筛选变化',
+      ].filter(Boolean),
+    },
+    {
+      id: 'daily',
+      label: '日销',
+      value: usd(h.daily.usd),
+      sub: h.daily.change == null ? '' : signedPct(h.daily.change),
+      tone: h.daily.change == null ? '' : h.daily.change >= 0 ? 'good' : h.daily.change > -0.15 ? 'warn' : 'bad',
+      tip: [
+        `日销（美元）：三店 ${md(addDays(h.through, -6))} ~ ${md(h.through)} 近 7 天销售额 ÷ 7，含 Pending 按价补`,
+        h.daily.change == null ? '' : `前 7 天日均 ${usd(h.daily.prevUsd)}，变化 ${signedPct(h.daily.change)}`,
+        '颜色：不降为绿、降不到 15% 黄、降 15% 以上红；不随店铺筛选变化',
+      ].filter(Boolean),
+    },
+    {
+      id: 'margin',
+      label: '30 天利润率',
+      value: h.margin30 == null ? '—' : `${(h.margin30 * 100).toFixed(1)}%`,
+      sub: '',
+      tone: h.margin30 == null ? '' : h.margin30 > 0.18 ? 'good' : h.margin30 > 0.1 ? 'warn' : 'bad',
+      tip: [
+        `30 天利润率：三店 ${md(addDays(h.through, -29))} ~ ${md(h.through)} 利润合计 ÷ 销售额合计（按金额加权，不是各品平均）`,
+        '利润口径同补货档位：采购含票 ×1.05、扣货代',
+        '颜色：>18%（2027 方针线）绿、10%~18% 黄、≤10% 红；不随店铺筛选变化',
+      ],
+    },
+    {
+      id: 'stockout',
+      label: '断货风险',
+      value: `${h.stockout.risk} 款`,
+      sub: h.stockout.out ? `已断 ${h.stockout.out}` : '',
+      tone: h.stockout.out ? 'bad' : h.stockout.risk ? 'warn' : 'good',
+      tip: [
+        '断货风险：三店（不含放弃）补货状态是「断货风险」（库存撑不到 15 天）的 ASIN 数',
+        `已断：其中 FBA 可售已经是 0 的${h.stockout.out ? `，${h.stockout.out} 款` : '，现在没有'}`,
+        h.stockout.risk ? '点一下：把这几款的 ASIN 填进搜索框（店铺、补货、档位筛选清空，切到它们所在的 Tab）' : '',
+      ].filter(Boolean),
+      action: h.stockout.risk ? 'stockout' : '',
+    },
+  ]
+})
+
+/** 点顶栏「断货风险」：把这几款 ASIN 填进搜索框，清掉别的筛选，切到它们所在的分类 Tab */
+function onKpiClick(h) {
+  if (h.action !== 'stockout') return
+  const rows = healthSignals.value?.stockout.rows || []
+  if (!rows.length) return
+  hideTierTip()
+  const asins = [...new Set(rows.map((r) => getCell(r, 'ASIN')).filter(Boolean))]
+  const viewCount = new Map()
+  for (const r of rows) {
+    const v = CATEGORY_VIEWS.find((x) => x.category === rowProduct(r)?.category)
+    if (v) viewCount.set(v.id, (viewCount.get(v.id) || 0) + 1)
+  }
+  if (viewCount.size && !viewCount.has(viewMode.value)) viewMode.value = [...viewCount].sort((a, b) => b[1] - a[1])[0][0]
+  shopFilter.value = '__all__'
+  supplyFilter.value = '__all__'
+  tierFilter.value = '__all__'
+  asinSearch.value = asins.join(' ')
+  if (viewCount.size > 1) showToast(`这 ${asins.length} 款分在 ${viewCount.size} 个 Tab，切 Tab 能看到其余的`, 'success')
+}
+
+/* ---------- 节前补货 / 采购金额 / 占款（2026-12-18） ---------- */
+const fmtCny = (n) => (Number.isFinite(n) ? `¥${Math.round(n).toLocaleString('en-US')}` : '')
+/** 父体占款超过这个数标红（人民币） */
+const CAPITAL_ALERT_CNY = 23300
+const splitByRow = computed(
+  () =>
+    new Map(
+      allRows.value.map((row) => [
+        row,
+        restockSplit(rowSuggested(row), {
+          unitCostCny: costItems.value[rowFactKey(row)]?.unitCostCny,
+          invoiceUp: INVOICE_UP,
+          blockBuy: rowTier(row).id === 'c',
+        }),
+      ]),
+    ),
+)
+function rowSplit(row) {
+  if (!row || row._parent) return null
+  return splitByRow.value.get(row) ?? null
+}
+/** 父体合计行：把本表里各变体的节前补货加起来 */
+function parentSplit(row) {
+  const parts = (row?._parent?.rows || []).map(rowSplit).filter(Boolean)
+  if (!parts.length) return null
+  const sum = (k) => parts.reduce((a, p) => a + (Number(p[k]) || 0), 0)
+  return {
+    total: sum('total'),
+    fromStock: sum('fromStock'),
+    newBuy: sum('newBuy'),
+    blocked: sum('blocked'),
+    amount: sum('amount'),
+    missingPrice: parts.some((p) => p.newBuy > 0 && p.amount == null),
+    lastDate: parts[0].lastDate,
+    beforeBlackout: parts[0].beforeBlackout,
+    batches: parts[0].batches,
+  }
+}
+function splitOf(row) {
+  return row?._parent ? parentSplit(row) : rowSplit(row)
+}
+function splitView(row) {
+  return restockSplitView(splitOf(row))
+}
+/** 「补货结论」格：子体 = 建议补货 + 节前补货；父体合计行只有节前采购那一行 */
+function conclusionView(row, col) {
+  const sim = row?._parent || !col?.hasSuggested ? null : rowSuggested(row)
+  return restockConclusion(sim, col?.hasSplit ? splitOf(row) : null)
+}
+/** 补货结论的气泡：建议补货的算法 + 节前补货的算式 */
+function conclusionTip(row, col) {
+  const parts = []
+  if (!row?._parent && col?.hasSuggested) parts.push(suggestedTitle(row))
+  if (col?.hasSplit || col?.hasAmount) parts.push(splitTitle(row))
+  return parts.join('\n').split('\n').filter(Boolean)
+}
+function splitTitle(row) {
+  const s = splitOf(row)
+  if (!s) return '没有建议补货模拟，算不出'
+  const lines = [`到 ${fmtMd(s.lastDate)} 一共要发 ${s.total} 件`, `本地仓 + 已下单可发 ${s.fromStock} 件`]
+  if (s.newBuy > 0) lines.push(`需新采购 ${s.newBuy} 件${s.amount ? `，约 ${fmtCny(s.amount)}（含票）` : '，缺采购单价'}`)
+  if (s.blocked > 0) lines.push(`利润率太低（档位「不补」），不新采购：发完存货后会缺 ${s.blocked} 件`)
+  if (s.missingPrice) lines.push('有变体缺采购单价，金额偏低')
+  return lines.join('\n')
+}
+function splitAmountText(row) {
+  const s = splitOf(row)
+  if (!s || !(s.newBuy > 0)) return ''
+  return s.amount ? fmtCny(s.amount) : '缺单价'
+}
+/** 单个 ASIN 的占款（人民币）：(FBA总量 + 本地仓 + 已下单) × (采购单价 × 1.05 + 货代费)；缺单价返回 null */
+function productCapital(product, factKey) {
+  const c = costItems.value[factKey]
+  if (!product || !(Number(c?.unitCostCny) > 0)) return null
+  const unit = Number(c.unitCostCny) * INVOICE_UP + (Number(c.forwarderUnitCny) || Number(c.firstLegCny) || 0)
+  const qty = (Number(product.fbaTotal) || 0) + (Number(product.localWarehouse) || 0) + (Number(product.orderedQty) || 0)
+  return qty * unit
+}
+/** 父 ASIN → 全部变体的占款合计（含放弃变体）、缺单价的变体数 */
+const capitalByParent = computed(() => {
+  const map = new Map()
+  for (const [key, members] of familyByParent.value) {
+    let sum = 0
+    let missing = 0
+    for (const m of members) {
+      const v = productCapital(m.product, m.factKey)
+      if (v == null) {
+        const p = m.product
+        if ((Number(p.fbaTotal) || 0) + (Number(p.localWarehouse) || 0) + (Number(p.orderedQty) || 0) > 0) missing += 1
+      } else sum += v
+    }
+    map.set(key, { sum, missing, size: members.length })
+  }
+  return map
+})
+function rowCapitalInfo(row) {
+  if (!row) return null
+  if (row._parent) return capitalByParent.value.get(row._parent.key) || null
+  const own = productCapital(rowProduct(row), rowFactKey(row))
+  const family = capitalByParent.value.get(groupParentKey(row))
+  // 单品（家族只有自己）就是父体口径，按父体线标红
+  const standalone = !family || family.size <= 1
+  return { sum: own, missing: own == null ? 1 : 0, size: 1, standalone }
+}
+function capitalText(row) {
+  const info = rowCapitalInfo(row)
+  if (!info || info.sum == null) return ''
+  return info.sum > 0 ? fmtCny(info.sum) : ''
+}
+/** 档位格下面那行：近 90 天补货利润率（含票、扣货代），截断到一位小数，和档位门槛对得上 */
+function tierRateText(row) {
+  const r = rowTier(row).rate90
+  return r == null ? '' : `${(Math.trunc(r * 1000) / 10 || 0).toFixed(1)}%`
+}
+function tierRateTone(row) {
+  const r = rowTier(row).rate90
+  return r == null ? '' : r - 0.18 > 1e-9 ? 'tier-line-good' : r - 0.1 > 1e-9 ? 'tier-line-mid' : 'tier-line-bad'
+}
+function capitalShort(row) {
+  const info = rowCapitalInfo(row)
+  if (!info || !(info.sum > 0)) return ''
+  return info.sum >= 10000 ? `¥${(info.sum / 10000).toFixed(2)}万` : fmtCny(info.sum)
+}
+function capitalAlert(row) {
+  const info = rowCapitalInfo(row)
+  if (!info || info.sum == null) return false
+  return (row?._parent || info.standalone) && info.sum > CAPITAL_ALERT_CNY
+}
+function capitalTitle(row) {
+  const info = rowCapitalInfo(row)
+  if (!info) return ''
+  const lines = [HEADER_TITLES.占款]
+  if (row?._parent) lines.push(`父体 ${info.size} 个变体合计 ${fmtCny(info.sum)}`)
+  if (info.missing) lines.push(`${info.missing} 个有库存的变体缺采购单价，没算进去`)
+  return lines.join('\n')
 }
 /**
  * 档位气泡：鼠标移上 / 键盘聚焦色标时立刻出现在它正上方（位置用 fixed，不会被表格滚动容器裁掉）。
  * lines 第一行是档位说明（「≥ 60%：放心补，可加量」），后面是这个产品自己的 ROI。
  */
 const tierTip = ref(null)
+let tierTipSeq = 0
 function showTierTip(event, lines) {
   const list = (lines || []).filter(Boolean)
   const el = event?.currentTarget
   if (!list.length || !el?.getBoundingClientRect) return
   const r = el.getBoundingClientRect()
-  // 太靠上放不下就翻到下面
-  const below = r.top < 72
-  tierTip.value = { lines: list, x: Math.round(r.left + r.width / 2), y: Math.round(below ? r.bottom + 8 : r.top - 8), below }
+  const center = Math.round(r.left + r.width / 2)
+  // 先隐身渲染量出宽高，再决定放上面还是下面（2026-12-18：内容长时顶部被窗口切掉）
+  const seq = ++tierTipSeq
+  tierTip.value = { seq, lines: list, x: center, anchorX: center, top: 0, below: false, arrow: true, measuring: true }
+  nextTick(() => {
+    const tip = tierTipEl.value
+    const t = tierTip.value
+    if (!tip || !t || t.seq !== seq) return
+    const margin = 12
+    const gap = 8
+    const w = tip.offsetWidth
+    const h = tip.offsetHeight
+    const vh = window.innerHeight
+    const x = Math.min(Math.max(t.anchorX, w / 2 + margin), window.innerWidth - w / 2 - margin)
+    const roomAbove = r.top - gap - margin
+    const roomBelow = vh - r.bottom - gap - margin
+    let top
+    let below
+    let arrow = true
+    if (h <= roomAbove) {
+      top = r.top - gap - h
+      below = false
+    } else if (h <= roomBelow) {
+      top = r.bottom + gap
+      below = true
+    } else {
+      // 上下都放不下：贴着窗口放在空间大的一边，箭头对不上就不画
+      below = roomBelow > roomAbove
+      top = Math.min(Math.max(below ? r.bottom + gap : r.top - gap - h, margin), Math.max(margin, vh - h - margin))
+      arrow = false
+    }
+    tierTip.value = { ...t, x: Math.round(x), top: Math.round(top), below, arrow, measuring: false }
+  })
 }
+const tierTipEl = ref(null)
 function hideTierTip() {
   tierTip.value = null
 }
 function rowTierTip(row) {
-  return buildRoiTierTip(rowTier(row), { isParent: !!row?._parent })
+  return buildTierTip(rowTier(row), { isParent: !!row?._parent })
 }
-/** 建议补货有待发件数、但档位是慎补 / 不补 → 'amber' / 'red' */
+/** 档位「不补」、但存货不够发 → 'red'（存货照发不算冲突） */
 function suggestedConflictTone(row) {
-  const s = rowSuggested(row)
-  if (s.state !== 'ship' || !(Number(s.qty) > 0)) return ''
-  return restockConflictTone(rowTier(row).id)
+  const s = rowSplit(row)
+  return restockConflictTone(rowTier(row).id, s?.blocked || 0)
 }
 /** 当前分类 Tab 里各档位的父组数（不受档位筛选本身影响） */
-const tierCounts = computed(() => countRoiTiers(categoryGroups.value.map((g) => tierByGroup.value.get(g.key)?.id)))
+const tierCounts = computed(() => countTiers(categoryGroups.value.map((g) => tierByGroup.value.get(g.key)?.id)))
 /** 档位按钮：选中的档位被搜索 / 补货筛选筛到 0 个时也留着（显示 0），免得筛选还在生效却看不到、点不掉 */
 const tierButtons = computed(() => {
   const list = tierCounts.value
   const on = tierFilter.value
   if (on === '__all__' || list.some((t) => t.id === on)) return list
-  const state = ROI_TIER_STATES.find((s) => s.id === on)
+  const state = TIER_STATES.find((s) => s.id === on)
   if (!state) return list
-  const order = ROI_TIER_STATES.map((s) => s.id)
+  const order = TIER_STATES.map((s) => s.id)
   return [...list, { id: state.id, label: state.label, count: 0 }].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
 })
 const groups = computed(() => {
@@ -1988,7 +2327,7 @@ const displayRows = computed(() => {
       const members = familyByParent.value.get(g.key) || []
       const variants = members.filter((m) => normalizeAsinKey(m.product.asin) !== g.key)
       out.push({
-        row: { asin: `__parent__${g.key}`, values: [], _parent: { key: g.key, members, variants } },
+        row: { asin: `__parent__${g.key}`, values: [], _parent: { key: g.key, members, variants, rows: items.map((it) => it.row) } },
         isSummary: true,
         groupKey: g.key,
         groupSize: items.length,
@@ -2494,7 +2833,7 @@ function loadStoredConfig() {
     if (!raw) return []
     const arr = JSON.parse(raw)
     if (!Array.isArray(arr)) return []
-    const list = arr.filter((x) => x && typeof x.name === 'string')
+    const list = insertRestockSplitCols(arr.filter((x) => x && typeof x.name === 'string'))
     if (!legacy) return list
     const migrated = list.map((c) =>
       legacy.show.includes(c.name) ? { ...c, visible: true } : legacy.hide.includes(c.name) ? { ...c, visible: false } : c,
@@ -2507,6 +2846,17 @@ function loadStoredConfig() {
   } catch {
     return []
   }
+}
+
+/** 2026-12-18 加的节前补货 / 采购金额 / 占款：旧配置里没有就插在「建议补货」后面，默认打开 */
+const RESTOCK_SPLIT_COLS = ['节前补货', '采购金额', '占款']
+function insertRestockSplitCols(list) {
+  const missing = RESTOCK_SPLIT_COLS.filter((name) => !list.some((c) => c.name === name))
+  if (!missing.length || !list.length) return list
+  const out = list.slice()
+  const anchor = out.findIndex((c) => c.name === '建议补货')
+  out.splice(anchor < 0 ? out.length : anchor + 1, 0, ...missing.map((name) => ({ name, visible: true })))
+  return out
 }
 
 function saveCustomCols() {
@@ -2910,9 +3260,10 @@ onBeforeUnmount(() => {
     <div
       v-if="tierTip"
       class="tier-tip"
-      :class="{ below: tierTip.below }"
+      :class="{ below: tierTip.below, 'no-arrow': !tierTip.arrow, measuring: tierTip.measuring }"
       role="tooltip"
-      :style="{ left: `${tierTip.x}px`, top: `${tierTip.y}px` }"
+      ref="tierTipEl"
+      :style="{ left: `${tierTip.x}px`, top: `${tierTip.top}px`, '--arrow-x': `calc(50% + ${tierTip.anchorX - tierTip.x}px)` }"
     >
       <div v-for="(line, i) in tierTip.lines" :key="i" class="tier-tip-line">{{ line }}</div>
     </div>
@@ -2947,8 +3298,28 @@ onBeforeUnmount(() => {
       <NRadioGroup v-model:value="viewMode" class="view-switch" size="medium">
         <NRadioButton v-for="v in VIEWS" :key="v.id" :value="v.id">{{ v.label }}</NRadioButton>
       </NRadioGroup>
-      <span class="topbar-spacer" />
-      <NInput v-model:value="asinSearch" class="top-search" placeholder="搜索 ASIN / FNSKU / 品名" clearable />
+      <div v-if="healthItems.length" class="topbar-kpis" role="status" aria-label="经营指标">
+        <span
+          v-for="h in healthItems"
+          :key="h.id"
+          class="topbar-kpi"
+          :class="[h.tone ? `kpi-${h.tone}` : '', { 'kpi-action': h.action }]"
+          tabindex="0"
+          :role="h.action ? 'button' : undefined"
+          :aria-label="h.tip.join('；')"
+          @mouseenter="showTierTip($event, h.tip)"
+          @mouseleave="hideTierTip"
+          @focus="showTierTip($event, h.tip)"
+          @blur="hideTierTip"
+          @click="onKpiClick(h)"
+          @keydown.enter="onKpiClick(h)"
+        >
+          <span class="topbar-kpi-label">{{ h.label }}</span>
+          <strong class="topbar-kpi-value">{{ h.value }}</strong>
+          <small v-if="h.sub" class="topbar-kpi-sub">{{ h.sub }}</small>
+        </span>
+      </div>
+      <NInput v-model:value="asinSearch" class="top-search" placeholder="搜索 ASIN / FNSKU / 品名，多个用空格分开" clearable />
       <NDropdown trigger="click" :options="moreMenuOptions" @select="onMoreCommand">
         <NButton secondary>⋯ 更多</NButton>
       </NDropdown>
@@ -2971,9 +3342,9 @@ onBeforeUnmount(() => {
           class="tier-filter-btn"
           :class="{ on: tierFilter === t.id }"
           :aria-pressed="tierFilter === t.id"
-          @mouseenter="showTierTip($event, [roiTierSummary(t.id)])"
+          @mouseenter="showTierTip($event, [tierSummary(t.id)])"
           @mouseleave="hideTierTip"
-          @focus="showTierTip($event, [roiTierSummary(t.id)])"
+          @focus="showTierTip($event, [tierSummary(t.id)])"
           @blur="hideTierTip"
           @click="tierFilter = tierFilter === t.id ? '__all__' : t.id"
         >
@@ -3163,18 +3534,41 @@ onBeforeUnmount(() => {
                     </template>
                   </div>
                 </div>
-                <span
-                  v-else-if="col.name === '补货档位' && rowTier(item.row).id"
-                  class="tier-cell"
-                  tabindex="0"
-                  @mouseenter="showTierTip($event, rowTierTip(item.row))"
-                  @mouseleave="hideTierTip"
-                  @focus="showTierTip($event, rowTierTip(item.row))"
-                  @blur="hideTierTip"
-                >
-                  <i v-if="rowTier(item.row).partial" class="tier-warn" aria-label="个别变体缺成本，ROI 偏高">!</i>
-                  <span class="tier-chip" :class="`tier-${rowTier(item.row).id}`">{{ rowTier(item.row).label }}</span>
-                </span>
+                <template v-else-if="col.kind === 'tier-combo'">
+                  <div class="tier-combo-cell">
+                  <span
+                    v-if="col.hasTier && rowTier(item.row).id"
+                    class="tier-cell"
+                    tabindex="0"
+                    @mouseenter="showTierTip($event, rowTierTip(item.row))"
+                    @mouseleave="hideTierTip"
+                    @focus="showTierTip($event, rowTierTip(item.row))"
+                    @blur="hideTierTip"
+                  >
+                    <span class="tier-chip" :class="`tier-${rowTier(item.row).id}`">{{ rowTier(item.row).label }}</span>
+                  </span>
+                  <span v-else-if="col.hasTier" class="v-dim" :title="rowTierTip(item.row)[0] || ''">—</span>
+                  <small v-if="col.hasTier && tierRateText(item.row)" class="tier-line" :class="tierRateTone(item.row)">利润率 {{ tierRateText(item.row) }}</small>
+                  <small v-if="col.hasTier && rowTier(item.row).partial" class="tier-line tier-line-warn">缺成本，偏高</small>
+                  <small v-if="col.hasCapital && capitalText(item.row)" class="tier-line" :class="{ 'v-bad': capitalAlert(item.row) }" :title="capitalTitle(item.row)">占款 {{ capitalShort(item.row) }}</small>
+                </div>
+                </template>
+                <template v-else-if="col.kind === 'plan-combo'">
+                  <div class="plan-combo-cell">
+                    <div
+                      v-if="conclusionView(item.row, col) || (col.hasAmount && splitAmountText(item.row))"
+                      class="conclusion-cell"
+                      tabindex="0"
+                      @mouseenter="showTierTip($event, conclusionTip(item.row, col))"
+                      @mouseleave="hideTierTip"
+                      @focus="showTierTip($event, conclusionTip(item.row, col))"
+                      @blur="hideTierTip"
+                    >
+                      <span v-for="(line, i) in conclusionView(item.row, col)?.lines || []" :key="i" class="conclusion-line" :class="`c-${line.tone}`">{{ line.text }}</span>
+                      <span v-if="col.hasAmount && splitAmountText(item.row)" class="conclusion-line c-muted">约 {{ splitAmountText(item.row) }}</span>
+                    </div>
+                  </div>
+                </template>
               </td>
             </tr>
             <tr
@@ -3350,25 +3744,26 @@ onBeforeUnmount(() => {
                 </template>
                 <template v-else-if="col.kind === 'plan-combo'">
                   <div class="plan-combo-cell">
-                    <template v-if="col.hasSuggested">
-                      <button
-                        v-if="suggestedView(item.row)"
-                        type="button"
-                        class="suggest-cell"
-                        :class="[`tone-${suggestedView(item.row).tone}`, suggestedConflictTone(item.row) ? `tier-conflict-${suggestedConflictTone(item.row)}` : '']"
-                        :title="suggestedTitle(item.row)"
-                        @click="toggleInventoryRow(item.row.asin, 'plan')"
-                      >
-                        <span class="suggest-head">
-                          <i v-if="suggestedView(item.row).blackout" class="restock-flag">春节前末班</i>
-                          <span class="suggest-label">{{ suggestedView(item.row).head }}</span>
-                          <strong v-if="suggestedView(item.row).qty">{{ suggestedView(item.row).qty }}</strong>
-                        </span>
-                        <small class="suggest-lines">
-                          <span v-for="(line, i) in suggestedView(item.row).lines" :key="i">{{ line }}</span>
-                        </small>
-                      </button>
-                    </template>
+                    <button
+                      v-if="(col.hasSuggested || col.hasSplit) && conclusionView(item.row, col)"
+                      type="button"
+                      class="suggest-cell conclusion-cell"
+                      :class="[`tone-${conclusionView(item.row, col).tone}`, suggestedConflictTone(item.row) ? `tier-conflict-${suggestedConflictTone(item.row)}` : '']"
+                      @mouseenter="showTierTip($event, conclusionTip(item.row, col))"
+                      @mouseleave="hideTierTip"
+                      @focus="showTierTip($event, conclusionTip(item.row, col))"
+                      @blur="hideTierTip"
+                      @click="hideTierTip(); toggleInventoryRow(item.row.asin, 'plan')"
+                    >
+                      <span v-if="conclusionView(item.row, col).head" class="suggest-head">
+                        <i v-if="conclusionView(item.row, col).blackout" class="restock-flag">春节前末班</i>
+                        <span class="suggest-label">{{ conclusionView(item.row, col).head.label }}</span>
+                        <strong v-if="conclusionView(item.row, col).head.qty">{{ conclusionView(item.row, col).head.qty }}</strong>
+                      </span>
+                      <small v-if="conclusionView(item.row, col).head?.boxes" class="conclusion-boxes">{{ conclusionView(item.row, col).head.boxes }}</small>
+                      <span v-for="(line, i) in conclusionView(item.row, col).lines" :key="i" class="conclusion-line" :class="`c-${line.tone}`">{{ line.text }}</span>
+                      <span v-if="col.hasAmount && splitAmountText(item.row)" class="conclusion-line c-muted">约 {{ splitAmountText(item.row) }}</span>
+                    </button>
                     <template v-if="col.hasProgress">
                       <div v-if="progressView(item.row)" class="progress-cell" :class="{ overdue: cellAlertClass(item.row, '批次进度') }">
                         <small>{{ progressView(item.row).text }}</small>
@@ -3377,9 +3772,10 @@ onBeforeUnmount(() => {
                     </template>
                   </div>
                 </template>
-                <template v-else-if="col.name === '补货档位'">
+                <template v-else-if="col.kind === 'tier-combo'">
+                  <div class="tier-combo-cell">
                   <span
-                    v-if="rowTier(item.row).id"
+                    v-if="col.hasTier && rowTier(item.row).id"
                     class="tier-cell"
                     tabindex="0"
                     @mouseenter="showTierTip($event, rowTierTip(item.row))"
@@ -3389,7 +3785,11 @@ onBeforeUnmount(() => {
                   >
                     <span class="tier-chip" :class="[`tier-${rowTier(item.row).id}`, { 'tier-chip-sm': item.underSummary }]">{{ rowTier(item.row).label }}</span>
                   </span>
-                  <span v-else class="v-dim" :title="rowTierTip(item.row)[0] || ''">—</span>
+                  <span v-else-if="col.hasTier" class="v-dim" :title="rowTierTip(item.row)[0] || ''">—</span>
+                  <small v-if="col.hasTier && tierRateText(item.row)" class="tier-line" :class="tierRateTone(item.row)">利润率 {{ tierRateText(item.row) }}</small>
+                  <small v-if="col.hasTier && rowTier(item.row).partial" class="tier-line tier-line-warn">缺成本，偏高</small>
+                  <small v-if="col.hasCapital && capitalText(item.row)" class="tier-line" :class="{ 'v-bad': capitalAlert(item.row) }" :title="capitalTitle(item.row)">占款 {{ capitalShort(item.row) }}</small>
+                </div>
                 </template>
                 <template v-else-if="col.name === '静态补货'">
                   <div v-if="restockCell(item.row).view" class="restock-cell" :title="restockCell(item.row).title">

@@ -36,7 +36,16 @@ describe('ASIN 工作台', () => {
   })
 
   it('renders alerts, restock badges and the suggested batch', async () => {
+    // 静态补货 v14 起默认隐藏，这里打开来测
+    localStorage.setItem('opa:dev-session:v1', 'test') // 同一会话，挂载时不清本地配置
+    localStorage.setItem('opa:column-config:v14', JSON.stringify([{ name: '静态补货', visible: true }]))
     const wrapper = await mountApp()
+    const tipOf = async (cell) => {
+      await cell.trigger('mouseenter')
+      const text = document.querySelector('.tier-tip')?.textContent || ''
+      await cell.trigger('mouseleave')
+      return text
+    }
     const a1 = rowOf(wrapper, 'B0A1')
     expect(a1.classes()).toContain('row-need-restock')
     expect(a1.find('.focus-star').exists()).toBe(true)
@@ -62,10 +71,12 @@ describe('ASIN 工作台', () => {
     expect(yExtra.findAll('.win-extra-cell').map((c) => c.text()).slice(0, 2)).toEqual(['$5.50', '1'])
     expect(a1.findAll('.win-line').map((c) => c.text())).not.toContain('—')
     // 建议补货：日均 2 × 72 天（到下一班 12/10 落地 + 15 天）− 现货 10 → 135；现货 10/19 就卖完，比 12/03 落地早 → 红
-    expect(a1.find('.suggest-cell').text()).toBe('本周发135 件10/19 断货海运来不及')
+    expect(a1.find('.suggest-cell .suggest-head').text()).toBe('本周发135 件')
+    expect(a1.findAll('.suggest-cell .conclusion-line').map((l) => l.text()).slice(0, 2)).toEqual(['10/19 断货', '海运来不及'])
     expect(a1.find('.suggest-cell').classes()).toContain('tone-bad')
-    expect(a1.find('.suggest-cell').attributes('title')).toContain('10/17 交货 → 12/03 落地，要补到 12/25')
-    expect(a1.find('.suggest-cell').attributes('title')).toContain('还差 105 件未下单')
+    const a1Tip = await tipOf(a1.find('.suggest-cell'))
+    expect(a1Tip).toContain('10/17 交货 → 12/03 落地，要补到 12/25')
+    expect(a1Tip).toContain('还差 105 件未下单')
     // 批次进度默认不在主表展示（可在字段设置里手动打开）
     expect(a1.find('.progress-cell').exists()).toBe(false)
 
@@ -73,10 +84,11 @@ describe('ASIN 工作台', () => {
     // 毛利润 / ROI 不在主表，负数只在展开行「周利润」里标红
     expect(b1.findAll('.v-bad').map((c) => c.text())).toEqual([])
     // 季节系数：12 月指数 2，落地时 ×2
-    expect(b1.find('.suggest-cell').attributes('title')).toContain('季节系数：现在 ×1.00，落地时 ×2.00')
-    expect(b1.find('.suggest-cell').attributes('title')).toContain('依据：测试词')
+    const b1Tip = await tipOf(b1.find('.suggest-cell'))
+    expect(b1Tip).toContain('季节系数：现在 ×1.00，落地时 ×2.00')
+    expect(b1Tip).toContain('依据：测试词')
     expect(rowOf(wrapper, 'B0A2').find('.suggest-cell').text()).toBe('没销量前 21 天没卖')
-    expect(rowOf(wrapper, 'B0A2').find('.suggest-cell').attributes('title')).not.toContain('点开看之后几班')
+    expect(await tipOf(rowOf(wrapper, 'B0A2').find('.suggest-cell'))).not.toContain('点开看之后几班')
     wrapper.unmount()
   })
 
@@ -86,6 +98,8 @@ describe('ASIN 工作台', () => {
       [30, 30, 30, 30, 0, 0, 0, 0].map((sales, i) => ({ week: `${i + 1}周`, sales })),
     )
     api.db.products.find((p) => p.asin === 'B0B1').fbaTotal = 10
+    localStorage.setItem('opa:dev-session:v1', 'test') // 同一会话，挂载时不清本地配置
+    localStorage.setItem('opa:column-config:v14', JSON.stringify([{ name: '静态补货', visible: true }]))
     const wrapper = await mountApp()
     const b1 = rowOf(wrapper, 'B0B1')
     expect(b1.find('.restock-cell strong').text()).toBe('停滞-人工')

@@ -6,7 +6,11 @@ import {
   dynamicSuggestedTitle,
   dynamicSuggestedView,
   nextSaturday,
+  moqUnits,
   resolveDynamicConfig,
+  restockConclusion,
+  restockSplit,
+  restockSplitView,
   roundBatchQty,
   seasonAge,
   seasonFactor,
@@ -200,5 +204,103 @@ describe('helpers', () => {
     expect(seasonAge('', '2026-12-09')).toBeNull()
     expect(resolveDynamicConfig({ safetyDays: 7 }).safetyDays).toBe(7)
     expect(resolveDynamicConfig().landingDays).toBe(47)
+  })
+})
+
+describe('restockSplit', () => {
+  const b = (date, qty, lastBeforeBlackout = false) => ({ date, qty, lastBeforeBlackout })
+  const sim = (batches, local = 0, ordered = 0) => ({ batches, local, ordered })
+  const SIX = [b('2026-12-19', 100), b('2026-12-26', 50), b('2027-01-02', 50), b('2027-01-09', 50), b('2027-01-16', 300, true), b('2027-02-27', 80)]
+
+  it('sums up to the last shipment before the blackout and takes stock first', () => {
+    expect(restockSplit(sim(SIX, 360, 0), { unitCostCny: 10 })).toEqual({
+      total: 550, fromStock: 360, newBuy: 190, blocked: 0, amount: 1995, lastDate: '2027-01-16', beforeBlackout: true, batches: 5,
+    })
+  })
+
+  it('takes the first five batches when no blackout is near', () => {
+    const plain = SIX.map((x) => ({ ...x, lastBeforeBlackout: false }))
+    expect(restockSplit(sim(plain, 0, 1000))).toMatchObject({ total: 550, fromStock: 550, newBuy: 0, amount: null, beforeBlackout: false, lastDate: '2027-01-16' })
+  })
+
+  it('blocks new buying for C tier and keeps the gap', () => {
+    expect(restockSplit(sim(SIX, 100, 0), { unitCostCny: 10, blockBuy: true })).toMatchObject({ fromStock: 100, newBuy: 0, blocked: 450, amount: 0 })
+  })
+
+  it('returns null without batches and renders the cell', () => {
+    expect(restockSplit({ state: 'no-sales' })).toBeNull()
+    expect(restockSplitView(null)).toBeNull()
+    const texts = (v) => v.lines.map((l) => l.text)
+    expect(texts(restockSplitView({ total: 0, beforeBlackout: true }))).toEqual(['春节前不用发货'])
+    expect(restockSplitView({ total: 550, fromStock: 360, newBuy: 190, blocked: 0, beforeBlackout: true }).lines).toEqual([
+      { text: '春节前共需 550', tone: 'muted' },
+      { text: '存货可发 360', tone: 'muted' },
+      { text: '需新采购 190', tone: 'buy' },
+    ])
+    expect(texts(restockSplitView({ total: 1224, fromStock: 360, newBuy: 0, blocked: 864, beforeBlackout: true }))).toEqual(['春节前共需 1224', '存货可发 360', '利润低，不采购', '会缺 864 件'])
+    expect(texts(restockSplitView({ total: 50, fromStock: 50, newBuy: 0, blocked: 0, beforeBlackout: false, batches: 5 }))).toEqual(['后 5 班共需 50', '存货可发 50', '不用采购'])
+  })
+})
+
+describe('起订量（2026-12-18：整箱 ≥5 箱、混装 ≥200 套）', () => {
+  it('roundBatchQty 补到起订量，不要发时还是 0', () => {
+    expect(roundBatchQty(52, 40, undefined, 'full')).toBe(200) // 2 箱 → 补到 5 箱
+    expect(roundBatchQty(300, 40, undefined, 'full')).toBe(320) // 7.5 箱 → 8 箱，已超起订量
+    expect(roundBatchQty(11, 40, undefined, 'full')).toBe(0) // 不到 0.3 箱：这班不发
+    expect(roundBatchQty(16, '', undefined, 'mixed')).toBe(200)
+    expect(roundBatchQty(233, '', undefined, 'mixed')).toBe(235)
+    expect(roundBatchQty(12, '', undefined, 'mixed')).toBe(0) // 不足 15 件并入下一班
+    // 装箱方式是混装就不按箱规取整
+    expect(roundBatchQty(16, 84, undefined, 'mixed')).toBe(200)
+    expect(roundBatchQty(16, 84)).toBe(0) // 按箱规不到 0.3 箱，这班不发
+    expect(moqUnits('full', 24)).toBe(120)
+    expect(moqUnits('full', '')).toBe(200)
+    expect(moqUnits('mixed', 24)).toBe(200)
+    expect(moqUnits(null, 24)).toBe(0)
+  })
+
+  const key = 'TZH::M'
+  const base = baselineDaily({ daysByDate: facts('2026-11-18', 21, key, () => 1), key, salesThrough: '2026-12-08' })
+  const product = { sellable: 30, reserved: 0, inbound: 0, localWarehouse: 0, orderedQty: 0, category: '正常', maxCartonQty1: 24 }
+
+  it('simulateRestock 记下起订量多发了多少、够卖几天', () => {
+    const plain = simulateRestock({ today: '2026-12-09', product, base })
+    const s = simulateRestock({ today: '2026-12-09', product, base, moq: 'full' })
+    expect(plain.qty).toBeLessThan(120)
+    expect(s.qty).toBe(120)
+    expect(s.moq).toMatchObject({ mode: 'full', min: 120, plain: plain.qty, raised: true, missingCarton: false })
+    expect(Math.round(s.moq.coverDays)).toBe(120)
+    // 日销 1，120 件够卖 120 天，不算偏多；再少卖一点就偏多
+    expect(s.moq.overstock).toBe(false)
+    const slow = baselineDaily({ daysByDate: facts('2026-11-18', 21, key, (i) => (i % 2 ? 1 : 0.5)), key, salesThrough: '2026-12-08' })
+    expect(simulateRestock({ today: '2026-12-09', product, base: slow, moq: 'full' }).moq.overstock).toBe(true)
+    // 后面几班扣掉多发的：第二班不用再发
+    expect(s.batches[1].qty).toBe(0)
+    // 整箱没箱规：按 200 套，提示缺箱规
+    const noCarton = simulateRestock({ today: '2026-12-09', product: { ...product, maxCartonQty1: '' }, base, moq: 'full' })
+    expect(noCarton.qty).toBe(200)
+    expect(noCarton.moq).toMatchObject({ missingCarton: true, min: 200 })
+    expect(simulateRestock({ today: '2026-12-09', product, base }).moq).toBeNull()
+  })
+
+  it('restockConclusion 从上往下：做什么、为什么、春节前要不要买', () => {
+    // 现货 52：撑到 01/28 落地，不断货
+    const s = simulateRestock({ today: '2026-12-09', product: { ...product, sellable: 52 }, base, moq: 'full' })
+    const split = restockSplit(s, { unitCostCny: 10 })
+    const c = restockConclusion(s, split)
+    expect(c.head).toEqual({ label: '本周发', qty: '120 件', boxes: '5 箱' })
+    expect(c.lines.map((l) => l.text)).toEqual(['落地 01/28', '未下单', '按起订量 5 箱', `后 5 班要买 ${split.newBuy} 件`])
+    expect(c.lines.find((l) => l.text === '未下单').tone).toBe('buy')
+    expect(restockConclusion(null, { total: 1224, fromStock: 360, newBuy: 0, blocked: 864, beforeBlackout: true }).lines).toEqual([
+      { text: '不新采购', tone: 'bad' },
+      { text: '春节前会缺 864 件', tone: 'bad' },
+    ])
+    expect(restockConclusion(null, { total: 50, fromStock: 50, newBuy: 0, blocked: 0, beforeBlackout: false, batches: 5 }).lines).toEqual([
+      { text: '后 5 班不用买', tone: 'ok' },
+    ])
+    expect(restockConclusion(null, null)).toBeNull()
+    const warn = restockConclusion(simulateRestock({ today: '2026-12-09', product: { ...product, maxCartonQty1: '' }, base, moq: 'full' }), null)
+    expect(warn.lines.map((l) => l.text)).toContain('缺箱规，按 200 套算')
+    expect(dynamicSuggestedTitle(s)).toContain('起订量：整箱至少 5 箱（120 件）')
   })
 })

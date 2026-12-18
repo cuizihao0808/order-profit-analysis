@@ -28,7 +28,7 @@ function rememberShop(name) {
 
 const emptyText = (wrapper) => wrapper.find('.table-wrap .empty').text()
 
-/** 95 天有销量、金额已收敛的逐日数据：B0A1 / B0A2 有成本（ROI 很高 → 加量），B0B1 没成本 */
+/** 95 天有销量、金额已收敛的逐日数据：B0A1 / B0A2 有成本（利润率很高 → 正常补），B0B1 没成本 */
 function withNinetyDays() {
   api.db.dailyFacts = {
     ...api.db.dailyFacts,
@@ -59,7 +59,7 @@ describe('档位筛选', () => {
   it('搜索筛到 0 个时档位筛选不丢：按钮还在（显示 0）、结果为空，清掉搜索后仍只看这一档', async () => {
     withNinetyDays()
     const wrapper = await mountApp()
-    const add = () => tierButtons(wrapper).find((b) => b.text().includes('加量'))
+    const add = () => tierButtons(wrapper).find((b) => b.text().includes('正常补'))
     expect(add()).toBeTruthy()
     await add().trigger('click')
     expect(asins(wrapper)).toEqual(['B0A1', 'B0A2'])
@@ -80,7 +80,7 @@ describe('档位筛选', () => {
   it('换到没有这一档的 Tab 时退回全部', async () => {
     withNinetyDays()
     const wrapper = await mountApp()
-    await tierButtons(wrapper).find((b) => b.text().includes('加量')).trigger('click')
+    await tierButtons(wrapper).find((b) => b.text().includes('正常补')).trigger('click')
     await wrapper.findAll('.view-switch input[type="radio"]').find((r) => r.element.value === 'cat-abandoned').setValue(true)
     await settle()
     expect(asins(wrapper)).toEqual(['B0D1'])

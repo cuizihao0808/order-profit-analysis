@@ -21,7 +21,7 @@ import {
   decideRestock,
   roundShipQty,
 } from '../src/lib/restockRules.js'
-import { buildRoiTierTip } from '../src/lib/roiTier.js'
+import { buildTierTip } from '../src/lib/marginTier.js'
 import { restockTitle, restockView, suggestedView } from '../src/lib/tableView.js'
 import { buildSeries, findWeekRow, latestKpis } from '../src/lib/trendMetrics.js'
 import { parsePackageDimsCm, toNum, weekCell, weightTypeText } from '../src/lib/weekSnapshot.js'
@@ -354,9 +354,9 @@ describe('restockRules 边界', () => {
   })
 })
 
-describe('roiTier: buildRoiTierTip 百分比截断', () => {
-  it('ROI 截断后为 -0 时显示 0%', () => {
-    expect(buildRoiTierTip({ id: 'stop', roi: -0.004 })[1]).toBe('前 90 天 ROI 0%')
+describe('marginTier: buildTierTip 百分比截断', () => {
+  it('利润率截断后为 -0 时显示 0.0%，没有 30 天数显示 —', () => {
+    expect(buildTierTip({ id: 'c', rate90: -0.0004, rate30: null })[1]).toBe('补货利润率：90 天 0.0% · 30 天 —')
   })
 })
 

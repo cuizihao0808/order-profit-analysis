@@ -258,7 +258,7 @@ describe('more menu', () => {
     expect(sourceCols(wrapper)).not.toContain('Vine赠品销量')
     wrapper.unmount()
 
-    localStorage.removeItem('opa:column-config:v13')
+    localStorage.removeItem('opa:column-config:v14')
     localStorage.setItem(
       'opa:column-config:v7',
       JSON.stringify([
@@ -273,7 +273,7 @@ describe('more menu', () => {
     wrapper.unmount()
 
     // v8 里昨日几列被存成了隐藏：升到 v11 时打开
-    localStorage.removeItem('opa:column-config:v13')
+    localStorage.removeItem('opa:column-config:v14')
     localStorage.setItem(
       'opa:column-config:v8',
       JSON.stringify([
@@ -289,7 +289,7 @@ describe('more menu', () => {
     wrapper.unmount()
 
     // v10 里批次进度被存成了打开：升到 v11 时默认隐藏，主表只显示「建议补货」
-    localStorage.removeItem('opa:column-config:v13')
+    localStorage.removeItem('opa:column-config:v14')
     localStorage.setItem(
       'opa:column-config:v10',
       JSON.stringify([
@@ -298,12 +298,12 @@ describe('more menu', () => {
       ]),
     )
     wrapper = await mountApp()
-    expect(headers(wrapper)).toContain('建议补货')
+    expect(headers(wrapper)).toContain('补货结论')
     expect(sourceCols(wrapper)).not.toContain('批次进度')
     wrapper.unmount()
 
-    // v11 里没有「补货档位」：升到 v12 时插在「静态补货」前面并默认打开
-    localStorage.removeItem('opa:column-config:v13')
+    // v11 里没有「补货档位」：升到 v12 时插在「静态补货」前面并默认打开；升到 v14 时静态补货隐藏，后面就是补货结论
+    localStorage.removeItem('opa:column-config:v14')
     localStorage.removeItem('opa:column-config:v10')
     localStorage.setItem(
       'opa:column-config:v11',
@@ -313,11 +313,12 @@ describe('more menu', () => {
       ]),
     )
     wrapper = await mountApp()
-    expect(headers(wrapper).slice(2, 4)).toEqual(['补货档位', '静态补货'])
+    expect(headers(wrapper).slice(2, 4)).toEqual(['补货档位/占款', '补货结论'])
+    expect(sourceCols(wrapper)).not.toContain('静态补货')
     wrapper.unmount()
 
     // v12 里月订单数 / 日均销量是打开的（以前在补充明细里）：升到 v13 时隐藏，五个窗口的广告 · 订单列默认打开
-    localStorage.removeItem('opa:column-config:v13')
+    localStorage.removeItem('opa:column-config:v14')
     localStorage.removeItem('opa:column-config:v11')
     localStorage.setItem(
       'opa:column-config:v12',
@@ -354,9 +355,8 @@ describe('more menu', () => {
       '退货率',
       '退款率',
       '广告花费/广告单/自然单',
-      '补货档位',
-      '静态补货',
-      '建议补货',
+      '补货档位/占款',
+      '补货结论',
       '备注',
     ])
     expect(sourceCols()).toContain('前7天销量')
@@ -387,12 +387,12 @@ describe('more menu', () => {
     const moveButtons = () => fields.findAll('tbody tr').map((tr) => tr.findAll('button'))
     expect(moveButtons()[0][0].attributes('disabled')).toBeDefined()
     await moveButtons()[1][0].trigger('click')
-    expect(JSON.parse(localStorage.getItem('opa:column-config:v13')).slice(0, 2).map((c) => c.name)).toEqual([
+    expect(JSON.parse(localStorage.getItem('opa:column-config:v14')).slice(0, 2).map((c) => c.name)).toEqual([
       '昨日销量',
       '产品分类',
     ])
     await moveButtons()[0][1].trigger('click')
-    expect(JSON.parse(localStorage.getItem('opa:column-config:v13')).slice(0, 2).map((c) => c.name)).toEqual([
+    expect(JSON.parse(localStorage.getItem('opa:column-config:v14')).slice(0, 2).map((c) => c.name)).toEqual([
       '产品分类',
       '昨日销量',
     ])
@@ -402,7 +402,7 @@ describe('more menu', () => {
     await settle()
     expect(sourceCols()).not.toContain('产品分类')
     expect(wrapper.find('.cell-cat-select').exists()).toBe(false)
-    expect(JSON.parse(localStorage.getItem('opa:column-config:v13'))[0]).toEqual({ name: '产品分类', visible: false })
+    expect(JSON.parse(localStorage.getItem('opa:column-config:v14'))[0]).toEqual({ name: '产品分类', visible: false })
     wrapper.unmount()
   })
 })

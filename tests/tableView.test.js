@@ -299,12 +299,12 @@ describe('header and cells', () => {
     // 只开前30天的广告单 / 自然单 + 建议补货
     const partial = buildCompactTableColumns(['30天广告订单', '30天自然订单', '建议补货'])
     expect(partial.activeWindows).toEqual(['前30天'])
-    expect(partial.columns.map((c) => c.dataLabel)).toEqual(['周期', '广告单/自然单', '建议补货'])
+    expect(partial.columns.map((c) => c.dataLabel)).toEqual(['周期', '广告单/自然单', '补货结论'])
 
     // 纯非时间窗口列时不插入周期列
     const plain = buildCompactTableColumns(['建议补货', '备注'])
     expect(plain.activeWindows).toEqual([])
-    expect(plain.columns.map((c) => c.dataLabel)).toEqual(['建议补货', '备注'])
+    expect(plain.columns.map((c) => c.dataLabel)).toEqual(['补货结论', '备注'])
 
     expect(buildCompactTableColumns(null)).toEqual({
       columns: [],
